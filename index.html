@@ -3393,7 +3393,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 30.11-K13";
+const BUILD_ID="sürüm 05.12-K14";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -4672,7 +4672,9 @@ function bldgDetail(g,x,y,w,d,h,col,o){
 
 /* =================== 🧊 3B KLİNİK — Three.js (r128) =================== */
 const C3D={loading:null};
-function webglOK(){ try{ const c=document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl")||c.getContext("experimental-webgl"))); }catch(e){ return false; } }
+let WEBGL_OK=null;
+function webglOK(){ if(WEBGL_OK!==null) return WEBGL_OK; try{ const c=document.createElement("canvas"); const gl=window.WebGLRenderingContext && (c.getContext("webgl")||c.getContext("experimental-webgl")); WEBGL_OK=!!gl;
+  try{ const ext=gl&&gl.getExtension("WEBGL_lose_context"); if(ext) ext.loseContext(); }catch(e){} }catch(e){ WEBGL_OK=false; } return WEBGL_OK; }
 function loadThree(){ if(window.THREE) return Promise.resolve(window.THREE); if(C3D.loading) return C3D.loading;
   C3D.loading=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
     s.onload=()=>window.THREE? res(window.THREE) : rej(new Error("THREE bulunamadı")); s.onerror=()=>{ C3D.loading=null; rej(new Error("Three.js yüklenemedi")); }; document.head.append(s); });
@@ -4706,6 +4708,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   renderer.setPixelRatio(prFor(Q3)); renderer.shadowMap.enabled=Q3>=1; renderer.shadowMap.type=Q3>=2? T.PCFSoftShadowMap : T.PCFShadowMap;
   renderer.outputEncoding=T.sRGBEncoding; renderer.toneMapping=T.NoToneMapping;
   renderer.domElement.className="c3d-canvas"; stage.prepend(renderer.domElement);
+  renderer.domElement.addEventListener("webglcontextlost",ev=>{ if(!stage.isConnected) return; ev.preventDefault(); ISO_STATE.mode3d=false;
+    try{ toast("3B görünüm bu cihazda durdu, 2B klinik açıldı."); }catch(e){} setTimeout(()=>{ try{ if(opts.redraw) opts.redraw(); }catch(e){} },50); },false);
   const scene=new T.Scene(); const skyC=night?0x18233c:sunset?0xf3c49c:0xcde7f2; { const cv=document.createElement("canvas"); cv.width=4; cv.height=256; const x=cv.getContext("2d"); const g=x.createLinearGradient(0,0,0,256);
     const SK= night? ["#0a1428","#1c2b47","#2b3d5c"] : sunset? ["#5b6fb3","#f08a5d","#fbd7a8"] : ["#6fb1e8","#a9d3f2","#e6f3f8"]; g.addColorStop(0,SK[0]); g.addColorStop(.6,SK[1]); g.addColorStop(1,SK[2]); x.fillStyle=g; x.fillRect(0,0,4,256);
     const bt=new T.CanvasTexture(cv); bt.encoding=T.sRGBEncoding; scene.background=bt; } scene.fog=new T.Fog(skyC,70,170);
@@ -6032,7 +6036,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   const perf={t:0,n:0,warm:0,last:0,told:false};
   let last=performance.now(), alive=true, idle=0; const ro=new ResizeObserver(()=>resize()); ro.observe(stage);
   const frame=(now)=>{ if(!alive) return;
-    if(!stage.isConnected){ idle++; if(idle>120){ alive=false; ro.disconnect(); scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material&&o.material.map) o.material.map.dispose(); }); renderer.dispose(); MC.forEach(m=>m.dispose()); Object.values(GEO).forEach(g=>g.dispose()); return; } requestAnimationFrame(frame); return; } idle=0;
+    if(!stage.isConnected){ idle++; if(idle>120){ alive=false; ro.disconnect(); scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material&&o.material.map) o.material.map.dispose(); }); renderer.dispose(); try{ renderer.forceContextLoss(); }catch(e){} MC.forEach(m=>m.dispose()); Object.values(GEO).forEach(g=>g.dispose()); return; } requestAnimationFrame(frame); return; } idle=0;
     const rawDt=(now-last)/1000; const dt=Math.min(.1,rawDt)*(window.__c3dSpeed||1); last=now;
     // otomatik grafik ayarı: kare hızı ölç, gerekirse kaliteyi düşür
     if(rawDt>0 && rawDt<1 && !window.__c3dSpeed){ perf.t+=rawDt; perf.n++; if(perf.t>=2.5){ const fps=perf.n/perf.t; perf.t=0; perf.n=0; perf.last=fps;
@@ -6333,6 +6337,20 @@ function facilitySection(redraw){
 
 /* ---------- clinic management ---------- */
 function clinic(){
+  try{ return clinicMain.apply(this,arguments); }
+  catch(e){ console.warn("Klinik açılamadı",e); try{ localStorage.setItem("tepsi.lastErr",String(e&&e.stack||e).slice(0,600)); }catch(e2){}
+    if(ISO_STATE.mode3d!==false){ ISO_STATE.mode3d=false; try{ return clinicMain.apply(this,arguments); }catch(e3){ e=e3; } }
+    CUR_TAB=null;
+    screen(h("div",{class:"wrap narrow"},h("section",{class:"panel"},h("h2",null,"Klinik açılamadı"),
+      h("p",null,"Kliniğin yüklenirken bir sorun oluştu. Aşağıdaki düğme klinik kaydını onarır; jetonların, XP’n ve soruların silinmez."),
+      h("p",{class:"small muted"},"Hata: "+String(e&&e.message||e).slice(0,160)),
+      h("button",{class:"btn",onclick:()=>{ clinicRepair(); clinic(); }},"Kliniği onar ve aç"),
+      h("button",{class:"btn ghost",onclick:home},"Ana sayfa")))); }
+}
+function clinicRepair(){ const c=S.clinic&&typeof S.clinic==="object"? S.clinic : {}; const f=freshClinic();
+  const keep={landTier:Number.isFinite(+c.landTier)?+c.landTier:-1, buildTier:Number.isFinite(+c.buildTier)?+c.buildTier:0, owned:Object.assign({},c.owned||{}), invested:+c.invested||0, landInvested:+c.landInvested||0, totalClaimed:+c.totalClaimed||0, skill:Object.assign(f.skill,c.skill||{}), staff:Array.isArray(c.staff)?c.staff:[], mgr:c.mgr&&typeof c.mgr==="object"?c.mgr:{}, up:c.up&&typeof c.up==="object"?c.up:{}, res:c.res&&typeof c.res==="object"?c.res:{}};
+  S.clinic=Object.assign(f,keep); ISO_STATE.mode3d=false; save(); toast("Klinik kaydı onarıldı."); }
+function clinicMain(){
   CUR_TAB="clinic";
   const wrap=h("div",{class:"wrap clinic-shell"});
   function draw(){
@@ -6984,6 +7002,10 @@ function fbKeys(nick,pin){ const ck=localStorage.getItem("tepsi.ck")||""; const 
   return {ck, acc:gateHash(ck+"|"+n+"|"+pin)+gateHash(n+"|"+pin+"|a"), pub:gateHash(ck+"|"+n+"|pub")}; }
 function applyRestored(cloud){
   S=Object.assign(freshProfile(), cloud);
+  try{ S.clinic=Object.assign(freshClinic(), (S.clinic&&typeof S.clinic==="object")?S.clinic:{}); S.clinic.owned=Object.assign({},S.clinic.owned||{});
+    S.clinic.skill=Object.assign({surgery:0,endo:0,perio:0,implant:0,prostho:0},S.clinic.skill||{}); S.clinic.skillSeen=Object.assign({},S.clinic.skillSeen||{});
+    if(!Number.isFinite(Number(S.clinic.landTier))) S.clinic.landTier=-1; if(!Number.isFinite(Number(S.clinic.buildTier))) S.clinic.buildTier=0;
+    S.daily=Object.assign(freshDaily(),S.daily||{}); S.daily.claimed=Object.assign({},S.daily.claimed||{}); if(S.daily.day!==localDayKey()) S.daily=freshDaily(); }catch(e){}
   S.inv=Object.assign({hint:0,half:0,time:0,shield:0,double:0},S.inv||{});
   S.owned=Object.assign({avatar:["🦷"],title:[""],theme:["nane"]},S.owned||{});
   SEL=new Set((S.sel||[]).filter(id=>MOD[id])); if(!SEL.size) MODS.forEach(m=>SEL.add(m.id));
@@ -6994,16 +7016,32 @@ function fbSummary(){ const lv=levelOf(S.xp); const mods={}; Object.entries(S.st
     acc:S.answered?Math.round(100*S.correct/S.answered):0, answered:S.answered||0, week:weekKey(), weekPts:L.pts||0, tier:L.tier||0,
     rep:clinicRep(), snap:clinicSnap(), streak:streakNow(), today:studyToday(), day:new Date().toDateString(), mods, updatedAt:Date.now()}; }
 let fbTimer=null;
-function fbQueue(){ if(!FB.want||DEMO||!FB.acc) return; clearTimeout(fbTimer); fbTimer=setTimeout(fbPushNow,4000); }
-async function fbPushNow(){ if(!FB.ready||!FB.acc||DEMO) return;
-  try{ await fbCls().collection("accounts").doc(FB.acc).set({nick:String(S.nick||""), save:JSON.stringify(S), v:Date.now()});
-       await fbCls().collection("players").doc(FB.pub).set(JSON.parse(JSON.stringify(fbSummary())));
-       FB.lastPush=Date.now(); FB.err=null; }catch(e){ FB.err=String((e&&e.message)||e); console.warn("Bulut kaydı",e); } }
+let fbFirstQ=0;
+function fbQueue(){ if(!FB.want||DEMO||!FB.acc) return; const now=Date.now(); if(!fbFirstQ) fbFirstQ=now;
+  clearTimeout(fbTimer); const wait=Math.max(0,Math.min(4000,fbFirstQ+12000-now)); fbTimer=setTimeout(()=>{ fbFirstQ=0; fbTimer=null; fbPushNow(); },wait); }
+function fbFlush(){ if(!fbTimer && !fbFirstQ) return; clearTimeout(fbTimer); fbTimer=null; fbFirstQ=0; fbPushNow(); }
+try{ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") fbFlush(); }); window.addEventListener("pagehide",fbFlush); }catch(e){}
+function fbSaveStr(){ let str=JSON.stringify(S); if(str.length<880000) return str;
+  const c=JSON.parse(str); c.seen={}; c.activity=[]; str=JSON.stringify(c); if(str.length<880000) return str;
+  c.weak={}; c.clinic=Object.assign({},c.clinic,{decor:(c.clinic&&c.clinic.decor||[]).slice(0,40)}); return JSON.stringify(c); }
+let fbBusy=false, fbAgain=false;
+async function fbPushNow(){ if(!FB.acc||DEMO) return; if(!FB.ready){ const ok=await fbInit(); if(!ok) return; }
+  if(fbBusy){ fbAgain=true; return; } fbBusy=true; let err=null;
+  try{ await fbCls().collection("players").doc(FB.pub).set(JSON.parse(JSON.stringify(fbSummary()))); }catch(e){ err=e; console.warn("Sınıf tablosu kaydı",e); }
+  try{ await fbCls().collection("accounts").doc(FB.acc).set({nick:String(S.nick||""), save:fbSaveStr(), v:Date.now()}); }catch(e){ err=err||e; console.warn("Bulut kaydı",e); }
+  if(err) FB.err=String((err&&err.message)||err); else { FB.lastPush=Date.now(); FB.err=null; }
+  fbBusy=false; if(fbAgain){ fbAgain=false; fbQueue(); } }
 let fbUnsub=null;
+let fbRowsAt=0;
 function fbListen(){ if(!FB.ready||!FB.ck||fbUnsub) return;
-  fbUnsub=fbCls().collection("players").orderBy("xp","desc").limit(200).onSnapshot(snap=>{
-    NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())); NET.uid=FB.pub; NET.db={fb:true}; NET.readOnly=false; NET.status="ok"; refreshBoard();
-  }, err=>{ console.warn(err); NET.status="err"; refreshBoard(); }); }
+  fbUnsub=fbCls().collection("players").orderBy("xp","desc").limit(300).onSnapshot(snap=>{
+    NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())); NET.uid=FB.pub; NET.db={fb:true}; NET.readOnly=false; NET.status="ok"; fbRowsAt=Date.now(); refreshBoard();
+    try{ if(CUR_TAB==="teacher" && !document.querySelector(".modal")) teacherScreen(true); }catch(e){}
+  }, err=>{ console.warn(err); FB.err=String((err&&err.message)||err); NET.status="err"; fbUnsub=null; refreshBoard(); }); }
+async function fbTeacherFetch(){ if(!FB.want) return false; FB.ck=FB.ck||localStorage.getItem("tepsi.ck"); const ok=await fbInit(); if(!ok||!FB.ck) return false;
+  try{ const snap=await fbCls().collection("players").orderBy("xp","desc").limit(300).get({source:"server"});
+    NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())); fbRowsAt=Date.now(); NET.status="ok"; FB.err=null; fbListen(); return true; }
+  catch(e){ FB.err=String((e&&e.message)||e); console.warn("Öğretmen tablosu",e); return false; } }
 async function fbLogin(nick,pin){
   const ok=await fbInit(); if(!ok) throw new Error("Sunucuya bağlanılamadı. İnternetini kontrol edip tekrar dene.");
   const k=fbKeys(nick,pin); FB.ck=k.ck;
@@ -7056,8 +7094,9 @@ function teacherPanel(){
     h("div",{class:"row",style:{justifyContent:"flex-end",gap:"8px",marginTop:"10px"}}, h("button",{class:"btn ghost",onclick:close},"Vazgeç"), h("button",{class:"btn",onclick:open},"Aç"))));
   document.body.append(m); setTimeout(()=>inp.focus(),50);
 }
-function teacherScreen(){
-  CUR_TAB=null;
+function teacherScreen(live){
+  if(!live){ fbTeacherFetch().then(()=>{ if(CUR_TAB==="teacher") teacherScreen(true); }); }
+  CUR_TAB="teacher"; const keepY=live? window.scrollY : 0;
   const TODAY=new Date().toDateString(); const tdy=r=>r.day===TODAY?(r.today||0):0;
   const rows=(NET.rows||[]).slice().sort((a,b)=>String(a.nick||"").localeCompare(String(b.nick||""),"tr"));
   const ago=t=>{ if(!t) return "—"; const mi=Math.round((Date.now()-t)/60000); return mi<60? `${mi} dk önce` : mi<1440? `${Math.round(mi/60)} sa önce` : `${Math.round(mi/1440)} gün önce`; };
@@ -7068,8 +7107,10 @@ function teacherScreen(){
     rows.length? null : h("p",{class:"muted"}, FB.want? "Henüz kayıtlı öğrenci yok ya da bağlantı kuruluyor. Birkaç saniye sonra ↻ Yenile’ye bas." : "Öğretmen paneli GitHub sitesinde, Firebase bağlantısıyla çalışır."),
     h("div",{class:"t-scroll"}, h("table",{class:"t-table"}, h("thead",null,h("tr",null,...["Takma ad","Seviye","XP","Soru","Doğruluk","Bugün","Seri","Son giriş","En zayıf bölüm"].map(t=>h("th",null,t)))),
       h("tbody",null, rows.map(r=>h("tr",{class:tdy(r)>=STUDY_GOAL?"ok":""}, h("td",null,String(r.nick||"")), h("td",null,String(r.level||"")), h("td",null,fmt(r.xp||0)), h("td",null,fmt(r.answered||0)), h("td",null,`%${r.acc||0}`), h("td",null,`${tdy(r)}/${STUDY_GOAL}`), h("td",null,(r.streak?`🔥 ${r.streak}`:"—")), h("td",null,ago(r.updatedAt)), h("td",null,weak(r))))))),
-    h("div",{class:"row",style:{gap:"8px",marginTop:"12px",flexWrap:"wrap"}}, h("button",{class:"btn",onclick:async()=>{ try{ await navigator.clipboard.writeText(csv); toast("Tablo kopyalandı; Excel’e yapıştırabilirsin."); }catch(e){ toast("Kopyalanamadı."); } }},"📋 Tabloyu kopyala (Excel)"), h("button",{class:"btn ghost",onclick:teacherScreen},"↻ Yenile")),
-    h("p",{class:"small muted"},"Yeşil satırlar bugünkü çalışma hedefini tamamlayan öğrencilerdir.")));
+    h("div",{class:"row",style:{gap:"8px",marginTop:"12px",flexWrap:"wrap"}}, h("button",{class:"btn",onclick:async()=>{ try{ await navigator.clipboard.writeText(csv); toast("Tablo kopyalandı; Excel’e yapıştırabilirsin."); }catch(e){ toast("Kopyalanamadı."); } }},"📋 Tabloyu kopyala (Excel)"), h("button",{class:"btn ghost",onclick:()=>teacherScreen()},"↻ Yenile")),
+    h("p",{class:"small muted"},"Yeşil satırlar bugünkü çalışma hedefini tamamlayan öğrencilerdir."),
+    h("p",{class:"small muted"}, FB.err? "⚠️ Sunucu bağlantı sorunu: "+FB.err : fbRowsAt? "Tablo canlı güncelleniyor · son veri "+new Date(fbRowsAt).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "Sunucudan veri bekleniyor…")));
+  if(live) try{ window.scrollTo(0,keepY); }catch(e){}
 }
 
 /* =================== 🏙 SINIF ŞEHRİ — Canvas 2.5D motoru =================== */
@@ -7436,7 +7477,7 @@ function city3D(stage, L, opts){
     renderer.render(scene,cam); };
   raf=requestAnimationFrame(frame);
   const ro=new ResizeObserver(()=>{ fit(); }); ro.observe(stage);
-  function dispose(){ alive=false; cancelAnimationFrame(raf); try{ ro.disconnect(); }catch(e){} try{ renderer.dispose(); }catch(e){} }
+  function dispose(){ alive=false; cancelAnimationFrame(raf); try{ ro.disconnect(); }catch(e){} try{ renderer.dispose(); renderer.forceContextLoss(); }catch(e){} }
   window.__city3={st,upd,list:L.list};
   return {dispose, zoom:f=>{ st.dist=Math.max(8,Math.min(L.size*2.2,st.dist/f)); upd(); }, home:()=>fly(meE?{tx:meE.gx+meE.pw/2,tz:meE.gy+meE.pd/2,dist:L.size*(mob?1.35:.8),yaw:Math.PI/4,pitch:.85}:{tx:L.size/2,tz:L.size/2,dist:L.size*1.25,yaw:Math.PI/4,pitch:.85}),
     rot:d=>fly({yaw:st.yaw+d*Math.PI/2}), canvas:renderer.domElement};
