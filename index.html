@@ -2,6 +2,10 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta name="tepsi-build" content="05.12-K16">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tepsi · diş hekimliği bilgi oyunu</title>
@@ -1166,6 +1170,8 @@ html.m-mode{
 html.m-mode body{color:var(--ink)}
 /* soru ve şıklar her zaman koyu ve belirgin yazı */
 .qtext,.q-text,.question,.qcard h2,.qcard .q{color:var(--ink)}
+.upd-banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:2000;display:flex;gap:10px;align-items:center;background:#12302B;color:#fff;padding:10px 12px 10px 16px;border-radius:16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font-weight:600;max-width:calc(100vw - 20px)}
+.upd-banner .btn{white-space:nowrap}
 </style>
 <script>/**
  * @license
@@ -3407,7 +3413,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 05.12-K15";
+const BUILD_ID="sürüm 05.12-K16";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -10258,6 +10264,31 @@ profileScreen=function(){ _idProfPr.apply(this,arguments); try{ const l=$app.que
     try{ toast("⚠️ Bir hata oldu: "+msg.slice(0,120)+" · "+BUILD_ID); }catch(e){} };
   window.addEventListener("error",e=>show(e&&(e.message||(e.error&&e.error.message))));
   window.addEventListener("unhandledrejection",e=>{ const r=e&&e.reason; if(r&&/firebase|firestore|network|offline|unavailable/i.test(String(r.message||r))) return; show(r&&(r.message||r)); });
+})();
+/* ---------- yeni sürüm denetimi (ana ekrana eklenen uygulama eski sürümde kalmasın) ---------- */
+(function(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  const base=location.origin+location.pathname;
+  const t0=Date.now(); let lastCheck=0, shown=false;
+  async function remoteBuild(){
+    const r=await fetch(base+"?vc="+Date.now(),{cache:"no-store"}); if(!r.ok||!r.body) return null;
+    const rd=r.body.getReader(), dec=new TextDecoder(); let txt="";
+    while(txt.length<20000){ const {done,value}=await rd.read(); if(done) break; txt+=dec.decode(value,{stream:true});
+      const m=txt.match(/<meta name="tepsi-build" content="([^"]+)"/); if(m){ try{ rd.cancel(); }catch(e){} return m[1]; } if(/<\/head>/i.test(txt)) break; }
+    try{ rd.cancel(); }catch(e){} return null; }
+  function go(){ try{ if(typeof fbFlush==="function") fbFlush(); }catch(e){} setTimeout(()=>location.replace(base+"?v="+Date.now()+location.hash),400); }
+  function banner(v){ if(shown) return; shown=true;
+    const b=h("div",{class:"upd-banner",role:"status"}, h("span",null,"🔄 Oyunun yeni sürümü hazır ("+v+")."), h("button",{class:"btn sm",onclick:go},"Şimdi güncelle"));
+    document.body.append(b); }
+  async function check(){ const now=Date.now(); if(now-lastCheck<60000) return; lastCheck=now;
+    let v=null; try{ v=await remoteBuild(); }catch(e){ return; }
+    const mt=document.querySelector('meta[name="tepsi-build"]'); const mine=(mt&&mt.content)||BUILD_ID.replace(/^sürüm\s*/,""); if(!v || v===mine) return;
+    let tried=null; try{ tried=sessionStorage.getItem("tepsi.upd"); }catch(e){}
+    if(Date.now()-t0<20000 && tried!==v){ try{ sessionStorage.setItem("tepsi.upd",v); }catch(e){} go(); return; }
+    banner(v); }
+  setTimeout(check,2500);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
+  setInterval(check,10*60000);
 })();
 /* ---------- boot ---------- */
 let ckOk=true; try{ ckOk=!!localStorage.getItem("tepsi.ck"); }catch(e){}
