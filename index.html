@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="tepsi-build" content="05.12-K16">
+<meta name="tepsi-build" content="05.12-K17">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3413,7 +3413,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 05.12-K16";
+const BUILD_ID="sürüm 05.12-K17";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -7039,18 +7039,24 @@ let fbTimer=null;
 let fbFirstQ=0;
 function fbQueue(){ if(!FB.want||DEMO||!FB.acc) return; const now=Date.now(); if(!fbFirstQ) fbFirstQ=now;
   clearTimeout(fbTimer); const wait=Math.max(0,Math.min(4000,fbFirstQ+12000-now)); fbTimer=setTimeout(()=>{ fbFirstQ=0; fbTimer=null; fbPushNow(); },wait); }
-function fbFlush(){ if(!fbTimer && !fbFirstQ) return; clearTimeout(fbTimer); fbTimer=null; fbFirstQ=0; fbPushNow(); }
+function fbFlush(){ if(!FB.acc||DEMO) return; clearTimeout(fbTimer); fbTimer=null; fbFirstQ=0; fbForce=true; fbPushNow(); }
 try{ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") fbFlush(); }); window.addEventListener("pagehide",fbFlush); }catch(e){}
 function fbSaveStr(){ let str=JSON.stringify(S); if(str.length<880000) return str;
   const c=JSON.parse(str); c.seen={}; c.activity=[]; str=JSON.stringify(c); if(str.length<880000) return str;
   c.weak={}; c.clinic=Object.assign({},c.clinic,{decor:(c.clinic&&c.clinic.decor||[]).slice(0,40)}); return JSON.stringify(c); }
-let fbBusy=false, fbAgain=false;
+let fbBusy=false, fbAgain=false, fbLastSum="", fbLastSumAt=0, fbLastSave="", fbLastSaveAt=0, fbForce=false, fbLater=null;
 async function fbPushNow(){ if(!FB.acc||DEMO) return; if(!FB.ready){ const ok=await fbInit(); if(!ok) return; }
-  if(fbBusy){ fbAgain=true; return; } fbBusy=true; let err=null;
-  try{ await fbCls().collection("players").doc(FB.pub).set(JSON.parse(JSON.stringify(fbSummary()))); }catch(e){ err=e; console.warn("Sınıf tablosu kaydı",e); }
-  try{ await fbCls().collection("accounts").doc(FB.acc).set({nick:String(S.nick||""), save:fbSaveStr(), v:Date.now()}); }catch(e){ err=err||e; console.warn("Bulut kaydı",e); }
-  if(err) FB.err=String((err&&err.message)||err); else { FB.lastPush=Date.now(); FB.err=null; }
-  fbBusy=false; if(fbAgain){ fbAgain=false; fbQueue(); } }
+  if(fbBusy){ fbAgain=true; return; } fbBusy=true; let err=null; const now=Date.now(); const force=fbForce; fbForce=false; let pending=false;
+  try{ const sum=JSON.parse(JSON.stringify(fbSummary())); const cmp=Object.assign({},sum); delete cmp.updatedAt; const key=JSON.stringify(cmp);
+    if(key!==fbLastSum){ if(force || now-fbLastSumAt>=30000){ await fbCls().collection("players").doc(FB.pub).set(sum); fbLastSum=key; fbLastSumAt=Date.now(); } else pending=true; } }
+  catch(e){ err=e; console.warn("Sınıf tablosu kaydı",e); }
+  try{ const str=fbSaveStr(); if(str!==fbLastSave){ if(force || now-fbLastSaveAt>=120000){ await fbCls().collection("accounts").doc(FB.acc).set({nick:String(S.nick||""), save:str, v:Date.now()}); fbLastSave=str; fbLastSaveAt=Date.now(); } else pending=true; } }
+  catch(e){ err=err||e; console.warn("Bulut kaydı",e); }
+  if(err){ FB.err=String((err&&err.message)||err); if(/quota|exhausted|resource/i.test(FB.err)) FB.err="Firebase günlük ücretsiz kullanım sınırı doldu (Türkiye saatiyle 11:00'de sıfırlanır)."; }
+  else { FB.lastPush=Date.now(); FB.err=null; }
+  fbBusy=false;
+  if(pending){ clearTimeout(fbLater); fbLater=setTimeout(()=>fbPushNow(),31000); }
+  if(fbAgain){ fbAgain=false; fbQueue(); } }
 let fbUnsub=null;
 let fbRowsAt=0;
 function fbListen(){ if(!FB.ready||!FB.ck||fbUnsub) return;
@@ -7058,6 +7064,14 @@ function fbListen(){ if(!FB.ready||!FB.ck||fbUnsub) return;
     NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.level!=="__moved"); NET.uid=FB.pub; NET.db={fb:true}; NET.readOnly=false; NET.status="ok"; fbRowsAt=Date.now(); refreshBoard();
     try{ if(CUR_TAB==="teacher" && !document.querySelector(".modal")) teacherScreen(true); }catch(e){}
   }, err=>{ console.warn(err); FB.err=String((err&&err.message)||err); NET.status="err"; fbUnsub=null; refreshBoard(); }); }
+let fbRowsBusy=false;
+async function fbRowsRefresh(force){ if(!FB.ready||!FB.ck||fbUnsub||fbRowsBusy) return; if(!force && Date.now()-fbRowsAt<300000) return; fbRowsBusy=true;
+  try{ const snap=await fbCls().collection("players").orderBy("xp","desc").limit(300).get();
+    NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.level!=="__moved"); NET.uid=FB.pub; NET.db={fb:true}; NET.readOnly=false; NET.status="ok"; fbRowsAt=Date.now(); refreshBoard(); }
+  catch(e){ console.warn(e); FB.err=String((e&&e.message)||e); NET.status="err"; refreshBoard(); }
+  fbRowsBusy=false; }
+try{ setInterval(()=>{ if(document.visibilityState==="visible") fbRowsRefresh(false); },60000);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") fbRowsRefresh(false); }); }catch(e){}
 async function fbTeacherFetch(){ if(!FB.want) return false; FB.ck=FB.ck||localStorage.getItem("tepsi.ck"); const ok=await fbInit(); if(!ok||!FB.ck) return false;
   try{ const snap=await fbCls().collection("players").orderBy("xp","desc").limit(300).get({source:"server"});
     NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.level!=="__moved"); fbRowsAt=Date.now(); NET.status="ok"; FB.err=null; fbListen(); return true; }
@@ -7075,7 +7089,7 @@ async function fbLogin(nick,pin){
     if(p.exists) throw new Error("Bu takma ad sınıfta kullanılıyor. PIN’in yanlışsa tekrar dene; yeni hesapsa başka bir ad seç."); }
   S.nick=String(keepNick||nick).trim().slice(0,24); S.onBoard=true;
   localStorage.setItem("tepsi.acc",JSON.stringify({nick:S.nick,acc:k.acc,pub:k.pub}));
-  FB.acc=k.acc; FB.pub=k.pub; save(); await fbPushNow(); fbListen(); }
+  FB.acc=k.acc; FB.pub=k.pub; save(); fbForce=true; await fbPushNow(); fbRowsRefresh(true); }
 async function fbBoot(){
   const ok=await fbInit(); if(!ok) return;
   let a=null; try{ a=JSON.parse(localStorage.getItem("tepsi.acc")||"null"); }catch(e){} if(!a) return;
@@ -7085,7 +7099,7 @@ async function fbBoot(){
     if(mv && mv.movedTo){ try{ localStorage.removeItem("tepsi.acc"); }catch(e){} FB.acc=null; toast(`Hesabın adı “${mv.movedTo}” olarak değiştirilmiş. Yeni adınla tekrar gir.`); accountScreen(); return; }
     if(d.exists && (d.data().v||0) > (S._savedAt||0)+3000){ const c=JSON.parse(d.data().save||"null");
       if(c){ applyRestored(c); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} if(CUR_TAB==="home") home(); toast("☁️ İlerlemen buluttan yüklendi."); } } }catch(e){ console.warn(e); }
-  fbListen(); fbQueue(); }
+  fbRowsRefresh(true); fbQueue(); }
 function fbLogout(){ ask("Hesaptan çıkılsın mı?","Bu cihazdaki ilerleme silinir; buluttaki kaydın durur. Aynı takma ad ve PIN ile istediğin zaman geri girebilirsin.","Çıkış yap",()=>{ try{ localStorage.removeItem("tepsi.acc"); localStorage.removeItem(KEY); }catch(e){} location.reload(); }); }
 function accountScreen(){
   CUR_TAB=null;
