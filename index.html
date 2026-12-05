@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="tepsi-build" content="05.12-K17">
+<meta name="tepsi-build" content="05.12-K18">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3413,7 +3413,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 05.12-K17";
+const BUILD_ID="sürüm 05.12-K18";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -7048,11 +7048,17 @@ let fbBusy=false, fbAgain=false, fbLastSum="", fbLastSumAt=0, fbLastSave="", fbL
 async function fbPushNow(){ if(!FB.acc||DEMO) return; if(!FB.ready){ const ok=await fbInit(); if(!ok) return; }
   if(fbBusy){ fbAgain=true; return; } fbBusy=true; let err=null; const now=Date.now(); const force=fbForce; fbForce=false; let pending=false;
   try{ const sum=JSON.parse(JSON.stringify(fbSummary())); const cmp=Object.assign({},sum); delete cmp.updatedAt; const key=JSON.stringify(cmp);
-    if(key!==fbLastSum){ if(force || now-fbLastSumAt>=30000){ await fbCls().collection("players").doc(FB.pub).set(sum); fbLastSum=key; fbLastSumAt=Date.now(); } else pending=true; } }
+    if(key!==fbLastSum){ if(force || now-fbLastSumAt>=30000){
+        try{ await fbCls().collection("players").doc(FB.pub).set(sum); }
+        catch(e1){ if(!/permission|insufficient/i.test(String(e1&&e1.message||e1))) throw e1;
+          /* Firebase kuralları yeni alanları (ör. bossWk/bossDmg) henüz tanımıyorsa yalnızca izinli alanlarla yaz */
+          const OK=['nick','xp','level','games','avatar','title','acc','answered','week','weekPts','tier','rep','snap','streak','today','day','mods','updatedAt'];
+          const lite={}; OK.forEach(k=>{ if(sum[k]!==undefined) lite[k]=sum[k]; }); await fbCls().collection("players").doc(FB.pub).set(lite); FB.rulesOld=true; }
+        fbLastSum=key; fbLastSumAt=Date.now(); } else pending=true; } }
   catch(e){ err=e; console.warn("Sınıf tablosu kaydı",e); }
   try{ const str=fbSaveStr(); if(str!==fbLastSave){ if(force || now-fbLastSaveAt>=120000){ await fbCls().collection("accounts").doc(FB.acc).set({nick:String(S.nick||""), save:str, v:Date.now()}); fbLastSave=str; fbLastSaveAt=Date.now(); } else pending=true; } }
   catch(e){ err=err||e; console.warn("Bulut kaydı",e); }
-  if(err){ FB.err=String((err&&err.message)||err); if(/quota|exhausted|resource/i.test(FB.err)) FB.err="Firebase günlük ücretsiz kullanım sınırı doldu (Türkiye saatiyle 11:00'de sıfırlanır)."; }
+  if(err){ FB.err=String((err&&err.message)||err); if(/quota|exhausted|resource/i.test(FB.err)) FB.err="Firebase günlük ücretsiz kullanım sınırı doldu (gece 10:00'da sıfırlanır)."; }
   else { FB.lastPush=Date.now(); FB.err=null; }
   fbBusy=false;
   if(pending){ clearTimeout(fbLater); fbLater=setTimeout(()=>fbPushNow(),31000); }
@@ -10296,7 +10302,7 @@ profileScreen=function(){ _idProfPr.apply(this,arguments); try{ const l=$app.que
     document.body.append(b); }
   async function check(){ const now=Date.now(); if(now-lastCheck<60000) return; lastCheck=now;
     let v=null; try{ v=await remoteBuild(); }catch(e){ return; }
-    const mt=document.querySelector('meta[name="tepsi-build"]'); const mine=(mt&&mt.content)||BUILD_ID.replace(/^sürüm\s*/,""); if(!v || v===mine) return;
+    const mine=BUILD_ID.replace(/^sürüm\s*/,""); if(!v || v===mine) return;
     let tried=null; try{ tried=sessionStorage.getItem("tepsi.upd"); }catch(e){}
     if(Date.now()-t0<20000 && tried!==v){ try{ sessionStorage.setItem("tepsi.upd",v); }catch(e){} go(); return; }
     banner(v); }
