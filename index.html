@@ -1153,6 +1153,19 @@ html.m-mode .m-sheet-head{position:sticky;top:0;z-index:3;background:var(--bg)}
 
 .shift-page,.shift-card{margin:1rem auto;padding:clamp(1rem,4vw,2rem);border-top:4px solid #267b6d}.shift-page>button{margin:6px 8px 0 0}.shift-photo,.shift-room{display:block;width:100%;max-height:220px;object-fit:contain;background:#faf8f2;border-radius:12px}.shift-page h1{font-size:clamp(1.5rem,5vw,2.2rem)}.shift-card h2{margin:.3rem 0 .8rem}
 .cash-panel{background:#fbfaf6;color:#153c36;border:1px solid #c4d5ce;border-radius:16px;padding:14px 18px;margin:12px 0}.cash-panel h2{margin:0 0 8px;font-size:1.16rem}.cash-panel h3{font-size:.86rem;margin:14px 0 4px}.cash-panel small{display:block;color:#406058}.cash-panel small b{font-weight:400}.cash-collect,.cash-panel dl div{display:flex;align-items:center;justify-content:space-between;gap:10px}.cash-panel dl{margin:0 0 10px}.cash-panel dl div{padding:4px 0;border-bottom:1px solid #dde4df}.cash-panel dd{margin:0;white-space:nowrap}.m-clinic .cash-panel{position:relative}body.mview .cash-panel{margin-bottom:80px}
+
+/* 05.12: mobil oyun görünümü açık renk için tasarlandı; telefon koyu moddayken de açık palet kullanılsın (beyaz üstüne beyaz yazı sorunu) */
+html.m-mode{
+  --bg:#E9EFEC!important; --surface:#FFFFFF!important; --surface-2:#DDE7E3!important; --ink:#0F2925!important; --ink-2:#3F5953!important; --line:#C3D3CD!important;
+  --accent:#1C7562; --accent-ink:#FFFFFF!important; --accent-soft:#CFE6DE;
+  --good:#1B8048!important; --good-soft:#D3EEDD!important; --bad:#C2352B!important; --bad-soft:#F6D9D5!important; --warn:#9A6A12!important; --warn-soft:#F5E6C6!important;
+  --steel-1:#F3F6F5!important; --steel-2:#B9C4C1!important; --steel-3:#8D9A97!important;
+  --shadow: 0 1px 0 rgba(18,48,43,.06), 0 8px 24px -12px rgba(18,48,43,.25)!important;
+  color-scheme:light!important;
+}
+html.m-mode body{color:var(--ink)}
+/* soru ve şıklar her zaman koyu ve belirgin yazı */
+.qtext,.q-text,.question,.qcard h2,.qcard .q{color:var(--ink)}
 </style>
 <script>/**
  * @license
@@ -2975,7 +2988,8 @@ function applyTheme(){
   const th = SHOP.theme.find(t=>t.id===S.theme) || SHOP.theme[0];
   const root = document.documentElement;
   if(th.id==="nane"){ root.style.removeProperty("--accent"); root.style.removeProperty("--accent-soft"); return; }
-  const dark = root.dataset.theme==="dark" || (root.dataset.theme!=="light" && darkMQ && darkMQ.matches);
+  let mob=false; try{ mob=IS_M(); }catch(e){}
+  const dark = !mob && (root.dataset.theme==="dark" || (root.dataset.theme!=="light" && darkMQ && darkMQ.matches));
   const c = dark? th.d : th.l;
   root.style.setProperty("--accent", c);
   root.style.setProperty("--accent-soft", `color-mix(in srgb, ${c} 20%, var(--surface))`);
@@ -3393,7 +3407,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 05.12-K14";
+const BUILD_ID="sürüm 05.12-K15";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -6742,7 +6756,7 @@ const VIEW_KEY="tepsi.view";
 let VIEW=(()=>{ try{ const v=localStorage.getItem(VIEW_KEY); if(v==="mobile"||v==="web") return v; }catch(e){} return (window.innerWidth<760)?"mobile":"web"; })();
 let CUR_TAB=null, tabBarEl=null;
 function IS_M(){ return VIEW==="mobile"; }
-function applyViewMode(){ document.documentElement.classList.toggle("m-mode",IS_M()); document.documentElement.classList.toggle("is-demo",!!DEMO); }
+function applyViewMode(){ document.documentElement.classList.toggle("m-mode",IS_M()); try{ applyTheme(); }catch(e){} document.documentElement.classList.toggle("is-demo",!!DEMO); }
 function setView(v){ VIEW=v; ISO_STATE.init=false; try{ localStorage.setItem(VIEW_KEY,v); }catch(e){} applyViewMode(); toast(IS_M()?"📱 Mobil görünüm açıldı":"🖥 Web görünümü açıldı"); home(); }
 function updateTabBar(){
   try{ gameHud(); }catch(e){}
@@ -7035,12 +7049,12 @@ let fbUnsub=null;
 let fbRowsAt=0;
 function fbListen(){ if(!FB.ready||!FB.ck||fbUnsub) return;
   fbUnsub=fbCls().collection("players").orderBy("xp","desc").limit(300).onSnapshot(snap=>{
-    NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())); NET.uid=FB.pub; NET.db={fb:true}; NET.readOnly=false; NET.status="ok"; fbRowsAt=Date.now(); refreshBoard();
+    NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.level!=="__moved"); NET.uid=FB.pub; NET.db={fb:true}; NET.readOnly=false; NET.status="ok"; fbRowsAt=Date.now(); refreshBoard();
     try{ if(CUR_TAB==="teacher" && !document.querySelector(".modal")) teacherScreen(true); }catch(e){}
   }, err=>{ console.warn(err); FB.err=String((err&&err.message)||err); NET.status="err"; fbUnsub=null; refreshBoard(); }); }
 async function fbTeacherFetch(){ if(!FB.want) return false; FB.ck=FB.ck||localStorage.getItem("tepsi.ck"); const ok=await fbInit(); if(!ok||!FB.ck) return false;
   try{ const snap=await fbCls().collection("players").orderBy("xp","desc").limit(300).get({source:"server"});
-    NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())); fbRowsAt=Date.now(); NET.status="ok"; FB.err=null; fbListen(); return true; }
+    NET.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.level!=="__moved"); fbRowsAt=Date.now(); NET.status="ok"; FB.err=null; fbListen(); return true; }
   catch(e){ FB.err=String((e&&e.message)||e); console.warn("Öğretmen tablosu",e); return false; } }
 async function fbLogin(nick,pin){
   const ok=await fbInit(); if(!ok) throw new Error("Sunucuya bağlanılamadı. İnternetini kontrol edip tekrar dene.");
@@ -7048,6 +7062,7 @@ async function fbLogin(nick,pin){
   const a=await fbCls().collection("accounts").doc(k.acc).get();
   let keepNick=null;
   if(a.exists){ let cloud=null; try{ cloud=JSON.parse(a.data().save||"null"); }catch(e){}
+    if(cloud && cloud.movedTo) throw new Error(`Bu hesabın adı “${cloud.movedTo}” olarak değiştirildi. Yeni adınla ve aynı PIN ile gir.`);
     keepNick=(cloud&&cloud.nick)||a.data().nick||null;
     if(cloud && (cloud.xp||0) >= (S.xp||0)) applyRestored(cloud); }
   else { const p=await fbCls().collection("players").doc(k.pub).get();
@@ -7060,6 +7075,8 @@ async function fbBoot(){
   let a=null; try{ a=JSON.parse(localStorage.getItem("tepsi.acc")||"null"); }catch(e){} if(!a) return;
   FB.acc=a.acc; FB.pub=a.pub; FB.ck=localStorage.getItem("tepsi.ck");
   try{ const d=await fbCls().collection("accounts").doc(FB.acc).get();
+    let mv=null; try{ mv=d.exists && JSON.parse(d.data().save||"null"); }catch(e){}
+    if(mv && mv.movedTo){ try{ localStorage.removeItem("tepsi.acc"); }catch(e){} FB.acc=null; toast(`Hesabın adı “${mv.movedTo}” olarak değiştirilmiş. Yeni adınla tekrar gir.`); accountScreen(); return; }
     if(d.exists && (d.data().v||0) > (S._savedAt||0)+3000){ const c=JSON.parse(d.data().save||"null");
       if(c){ applyRestored(c); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} if(CUR_TAB==="home") home(); toast("☁️ İlerlemen buluttan yüklendi."); } } }catch(e){ console.warn(e); }
   fbListen(); fbQueue(); }
@@ -7081,6 +7098,41 @@ function accountScreen(){
     h("p",{class:"muted"},"Bir takma ad ve 4 haneli PIN belirle. Başka bir telefondan ya da bilgisayardan aynı ad ve PIN ile girersen ilerlemen kaldığı yerden devam eder. Gerçek adını yazma; PIN’ini kimseyle paylaşma."),
     nk, pin, btn, msg, skip)));
   setTimeout(()=>nk.focus(),50);
+}
+function renameAccount(newNick){
+  const pin=h("input",{type:"tel",inputmode:"numeric",maxlength:"4",placeholder:"4 haneli PIN","aria-label":"PIN",autocomplete:"off"});
+  const msg=h("p",{class:"small gate-msg","aria-live":"polite"});
+  const close=()=>m.remove();
+  const go=h("button",{class:"btn"},"Adımı değiştir");
+  go.onclick=async()=>{ const p=pin.value.trim(); if(!/^\d{4}$/.test(p)){ msg.textContent="PIN 4 rakamdan oluşmalı."; return; }
+    if(newNick.length<3){ msg.textContent="Takma ad en az 3 harf olmalı."; return; }
+    go.disabled=true; msg.textContent="Değiştiriliyor…";
+    try{ await fbRename(newNick,p); close(); toast(`Adın “${S.nick}” oldu. Başka cihazdan girerken yeni adını ve aynı PIN’i kullan.`); home(); }
+    catch(e){ msg.textContent=(e&&e.message)||"Değiştirilemedi."; go.disabled=false; } };
+  pin.addEventListener("keydown",e=>{ if(e.key==="Enter") go.onclick(); });
+  const m=h("div",{class:"modal",role:"dialog","aria-modal":"true",onclick:e=>{ if(e.target===m) close(); }}, h("div",{class:"box"},
+    h("h3",null,"✏️ Takma adı değiştir"), h("p",{class:"small muted"},`Yeni adın: “${newNick}”. Hesabın senin olduğunu doğrulamak için PIN’ini yaz. İlerlemen, jetonların ve kliniğin aynen kalır.`),
+    pin, msg, h("div",{class:"row",style:{justifyContent:"flex-end",gap:"8px",marginTop:"10px"}}, h("button",{class:"btn ghost",onclick:close},"Vazgeç"), go)));
+  document.body.append(m); setTimeout(()=>pin.focus(),50);
+}
+async function fbRename(newNick,pin){
+  const ok=await fbInit(); if(!ok) throw new Error("Sunucuya bağlanılamadı. İnternetini kontrol et.");
+  let a=null; try{ a=JSON.parse(localStorage.getItem("tepsi.acc")||"null"); }catch(e){} if(!a) throw new Error("Bu cihazda bulut hesabı yok.");
+  FB.ck=FB.ck||localStorage.getItem("tepsi.ck");
+  const names=[a.nick,S.nick].filter(Boolean); const k0=names.map(n=>fbKeys(n,pin)).find(k=>k.acc===a.acc);
+  if(!k0) throw new Error("PIN yanlış.");
+  const k1=fbKeys(newNick,pin);
+  if(k1.acc===a.acc){ S.nick=newNick; a.nick=newNick; localStorage.setItem("tepsi.acc",JSON.stringify(a)); save(); await fbPushNow(); return; }
+  const [p1,a1]=await Promise.all([fbCls().collection("players").doc(k1.pub).get(), fbCls().collection("accounts").doc(k1.acc).get()]);
+  if(p1.exists && !((p1.data()||{}).level==="__moved")) throw new Error("Bu takma ad sınıfta kullanılıyor. Başka bir ad seç.");
+  if(a1.exists){ let c=null; try{ c=JSON.parse(a1.data().save||"null"); }catch(e){} if(!(c&&c.movedTo)) throw new Error("Bu takma ad sınıfta kullanılıyor. Başka bir ad seç."); }
+  const oldNick=S.nick; S.nick=newNick; FB.acc=k1.acc; FB.pub=k1.pub;
+  localStorage.setItem("tepsi.acc",JSON.stringify({nick:newNick,acc:k1.acc,pub:k1.pub})); save();
+  await fbCls().collection("players").doc(k1.pub).set(JSON.parse(JSON.stringify(fbSummary())));
+  await fbCls().collection("accounts").doc(k1.acc).set({nick:newNick, save:fbSaveStr(), v:Date.now()});
+  try{ await fbCls().collection("players").doc(a.pub).set({nick:String(oldNick||"").slice(0,24), xp:0, level:"__moved", updatedAt:Date.now()}); }catch(e){ console.warn(e); }
+  try{ await fbCls().collection("accounts").doc(a.acc).set({nick:String(oldNick||""), save:JSON.stringify({movedTo:newNick}), v:Date.now()}); }catch(e){ console.warn(e); }
+  FB.lastPush=Date.now(); FB.err=null;
 }
 function cloudStatusRow(){ if(!FB.want) return null; let a=null; try{ a=JSON.parse(localStorage.getItem("tepsi.acc")||"null"); }catch(e){}
   return h("div",{class:"cloud-row"}, h("span",null, a? (FB.err? `⚠️ Bulut: ${a.nick} · bağlantı sorunu, tekrar denenecek` : `☁️ Bulut: ${a.nick} olarak bağlı`+(FB.lastPush?` · son kayıt ${new Date(FB.lastPush).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}`:"")) : "☁️ Bulut hesabı yok"),
@@ -8430,7 +8482,9 @@ function openSettings(){
 
       h("div",{class:"row",style:{justifyContent:"space-between",marginTop:"16px"}},
         h("button",{class:"btn ghost",onclick:()=>{ close(); ask("İlerleme sıfırlansın mı?","Puan, jeton, satın alınanlar, rozetler ve tekrar listen bu cihazdan silinir; sınıf tablosundaki satırın da kaldırılır. Takma adın kalır.","Sıfırla",()=>{ const keepNick=S.nick; S=freshProfile(); S.nick=keepNick; SEL=new Set(S.sel); save(); applyTheme(); removeFromBoard(); home(); }); }},"İlerlemeyi sıfırla"),
-        h("button",{class:"btn",onclick:()=>{ const was=S.onBoard; if(!(FB.want && accSaved())) S.nick=inp.value.trim().slice(0,24); S.onBoard=chk.checked; save(); if(was && !S.onBoard) removeFromBoard(); else pushBoard(); close(); home(); }},"Kaydet"))));
+        h("button",{class:"btn",onclick:()=>{ const was=S.onBoard; const nn=inp.value.trim().slice(0,24);
+          if(FB.want && accSaved() && nn && nn!==S.nick){ S.onBoard=chk.checked; save(); close(); renameAccount(nn); return; }
+          if(!(FB.want && accSaved())) S.nick=nn; S.onBoard=chk.checked; save(); if(was && !S.onBoard) removeFromBoard(); else pushBoard(); close(); home(); }},"Kaydet"))));
   const esc = e=>{ if(e.key==="Escape") close(); };
   document.addEventListener("keydown",esc);
   document.body.append(m); inp.focus();
@@ -10197,6 +10251,14 @@ const _idProfPr=profileScreen;
 profileScreen=function(){ _idProfPr.apply(this,arguments); try{ const l=$app.querySelector(".m-plist"); if(l) l.prepend(h("button",{class:"m-row",onclick:idPrestige},`⭐ Prestij (${prestigeState().stars} yıldız)`)); }catch(e){} };
 /* ==================== /IDLE+ prestij ==================== */
 
+(function(){ let last=0;
+  const show=(msg)=>{ msg=String(msg||""); if(!msg || /ResizeObserver loop|^Script error/i.test(msg)) return;
+    try{ localStorage.setItem("tepsi.lastErr",new Date().toISOString()+" "+msg.slice(0,400)); }catch(e){}
+    const now=Date.now(); if(now-last<6000) return; last=now;
+    try{ toast("⚠️ Bir hata oldu: "+msg.slice(0,120)+" · "+BUILD_ID); }catch(e){} };
+  window.addEventListener("error",e=>show(e&&(e.message||(e.error&&e.error.message))));
+  window.addEventListener("unhandledrejection",e=>{ const r=e&&e.reason; if(r&&/firebase|firestore|network|offline|unavailable/i.test(String(r.message||r))) return; show(r&&(r.message||r)); });
+})();
 /* ---------- boot ---------- */
 let ckOk=true; try{ ckOk=!!localStorage.getItem("tepsi.ck"); }catch(e){}
 if(!gateOk() || (FB.want && !ckOk)) gateScreen(); else if(FB.want && !accSaved()) accountScreen(); else home();
