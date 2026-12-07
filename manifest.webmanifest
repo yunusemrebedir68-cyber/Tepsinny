@@ -1,0 +1,23 @@
+{
+ "name": "Tepsi · diş hekimliği bilgi oyunu",
+ "short_name": "Tepsi",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#E9EFEC",
+ "theme_color": "#1C7562",
+ "lang": "tr",
+ "icons": [
+  {
+   "src": "gorseller/simge-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "gorseller/simge-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
