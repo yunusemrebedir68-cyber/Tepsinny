@@ -356,6 +356,7 @@ applyTheme();
 const $app = document.getElementById("app");
 function h(tag, attrs, ...kids){
   const el = document.createElement(tag);
+  if(attrs!=null && (typeof attrs!=="object" || Array.isArray(attrs) || attrs.nodeType)){ kids.unshift(attrs); attrs=null; }
   if(attrs) for(const k in attrs){
     const v = attrs[k]; if(v==null || v===false) continue;
     if(k==="class") el.className=v;
@@ -762,7 +763,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 06.12-K34";
+const BUILD_ID="sürüm 07.12-K35";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -3750,10 +3751,10 @@ function competeSection(redraw){
   let res=null; if(L.lastResult && !L.seenResult){ const R=L.lastResult; res=h("div",{class:"newb"}, `Geçen hafta ${R.place}. oldun (${fmt(R.pts)} puan) · ödül 🪙 ${R.reward}. ${R.to>R.from?"Üst lige çıktın! 🎉":R.to<R.from?"Bir alt lige düştün.":"Ligde kaldın."}`); L.seenResult=true; save(); }
   const leagueCard=h("section",{class:"clinic-panel compete-card"}, h("h2",null,`${lg.ic} Haftalık lig: ${lg.t}`),
     h("p",{class:"small muted"},`Oyun puanının onda biri ve tedavi ettiğin hastalar lig puanı kazandırır. Hafta sonunda ilk 3 üst lige çıkar (1.: 300, 2.: 200, 3.: 150 jeton), son 3 düşer. Kalan: ${Math.max(0,Math.ceil((1-weekProgress())*7))} gün.`), res,
-    h("ol",{class:"league"}, rows.map((r,i)=>h("li",{class:(r.me?"me ":"")+(i<3?"up ":"")+(i>=7&&L.tier>0?"down":"")}, h("span",{class:"rk"},String(i+1)), h("span",{class:"av"},r.av), h("span",{class:"nk"},r.nick), h("span",{class:"pt"},fmt(r.pts)), r.b? h("button",{class:"linkbtn",onclick:()=>visitClinic(r.nick, botSnap(r.b), redraw)},"Ziyaret et") : h("span"," ")))));
+    h("ol",{class:"league"}, rows.map((r,i)=>h("li",{class:(r.me?"me ":"")+(i<3?"up ":"")+(i>=7&&L.tier>0?"down":"")}, h("span",{class:"rk"},String(i+1)), h("span",{class:"av"},r.av), h("span",{class:"nk"},r.nick), h("span",{class:"pt"},fmt(r.pts)), r.b? h("button",{class:"linkbtn",onclick:()=>visitClinic(r.nick, botSnap(r.b), redraw)},"Ziyaret et") : h("span",null," ")))));
   const cls=(NET.rows||[]).filter(r=>r.week===wk && r.id!==NET.uid).sort((a,b)=>(b.weekPts||0)-(a.weekPts||0)).slice(0,10);
   const classCard=h("section",{class:"clinic-panel compete-card"}, h("h2",null,"🏥 Sınıf klinikleri"),
-    cls.length? h("ol",{class:"league"}, cls.map((r,i)=>{ const nk=String(r.nick||"Adsız").slice(0,24); return h("li",null, h("span",{class:"rk"},String(i+1)), h("span",{class:"av"},String(r.avatar||"🦷").slice(0,8)), h("span",{class:"nk"},nk, h("small",null," "+repStars(r.rep))), h("span",{class:"pt"},fmt(r.weekPts||0)), (r.snap&&r.snap.owned)? h("button",{class:"linkbtn",onclick:()=>visitClinic(nk, r.snap, redraw)},"Ziyaret et") : h("span"," ")); }))
+    cls.length? h("ol",{class:"league"}, cls.map((r,i)=>{ const nk=String(r.nick||"Adsız").slice(0,24); return h("li",null, h("span",{class:"rk"},String(i+1)), h("span",{class:"av"},String(r.avatar||"🦷").slice(0,8)), h("span",{class:"nk"},nk, h("small",null," "+repStars(r.rep))), h("span",{class:"pt"},fmt(r.weekPts||0)), (r.snap&&r.snap.owned)? h("button",{class:"linkbtn",onclick:()=>visitClinic(nk, r.snap, redraw)},"Ziyaret et") : h("span",null," ")); }))
       : h("p",{class:"small muted"}, NET.db? "Bu hafta lig puanı olan sınıf arkadaşın henüz yok. Onlar oynadıkça klinikleri burada görünür ve ziyaret edebilirsin." : "Ortak sınıf tablosu bu ortamda çalışmıyor; lig tablosundaki rakip klinikleri ziyaret edebilirsin."));
   return h("div",{class:"compete-grid"}, casesCard, leagueCard, classCard);
 }
