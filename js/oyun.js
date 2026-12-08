@@ -354,6 +354,9 @@ applyTheme();
 
 /* ---------- helpers ---------- */
 const $app = document.getElementById("app");
+/* boş (null/false) çocuklar sayfaya "null" yazısı olarak düşmesin */
+(()=>{ const P=[Element.prototype, DocumentFragment.prototype]; ["append","prepend","replaceChildren","after","before"].forEach(fn=>P.forEach(pr=>{ const o=pr[fn]; if(typeof o!=="function"||o.__safe) return;
+  const w=function(...a){ return o.apply(this, a.filter(x=>x!=null&&x!==false)); }; w.__safe=1; try{ Object.defineProperty(pr,fn,{value:w,writable:true,configurable:true}); }catch(e){} })); })();
 function h(tag, attrs, ...kids){
   const el = document.createElement(tag);
   if(attrs!=null && (typeof attrs!=="object" || Array.isArray(attrs) || attrs.nodeType)){ kids.unshift(attrs); attrs=null; }
@@ -688,7 +691,7 @@ function home(){
   if(!DEMO && !S.firstShift && !S.tutDone && !S.games && !S.xp && S.clinic.landTier<0)return firstShift();
   CUR_TAB="home";
   const files = h("div",{class:"files",role:"group","aria-label":"Konular"});
-  const modes = h("div",{class:"modes"}), studyModes = h("div",{class:"modes"});
+  const modes = h("div",{class:"modes play3"}), studyModes = h("div",{class:"modes"});
   const allBtn = h("button",{onclick:()=>{ SEL = new Set(MODS.map(m=>m.id)); S.sel=[...SEL]; save(); renderFiles(); renderModes(); }}, "Hepsini seç");
   function renderFiles(){
     files.replaceChildren(...SECTIONS.map(sc=>{
@@ -713,7 +716,7 @@ function home(){
   function renderModes(){
     const weakN = Object.keys(S.weak).filter(id=>BYID[id] && (BYID[id].o || BYID[id].src)).length;
     modes.replaceChildren(
-      modeRow("gorsel","star"), modeRow("quiz"), modeRow("exam"), modeRow("sira"));
+      modeRow("gorsel"), modeRow("exam"), modeRow("sira"));
     studyModes.replaceChildren(
       h("button",{class:"mode study",onclick:atlas},
         h("span",{class:"ic"}, svg(ICON.atlas)),
@@ -758,12 +761,12 @@ function home(){
         files,
         h("p",{class:"isonote"},"9 ana bölüm, sap renkleri gerçek ISO kanal eğesi renk koduyla: 06 pembe, 08 gri, 10 mor, 15 beyaz, 20 sarı, 25 kırmızı, 30 mavi, 35 yeşil, 40 siyah. Bir sapa dokununca o bölümün tüm alt konuları seçilir."))),
     h("div",{class:"cols"},
-      h("section",null, h("h2",{class:"sect-t"},"Oyunlar"), modes, h("div",{class:"study-sec"}, h("h2",{class:"sect-t",style:{marginTop:"18px"}},"Çalış"), studyModes)),
+      h("section",null, h("h2",{class:"sect-t"},"Diğer oyunlar"), modes, h("div",{class:"study-sec"}, h("h2",{class:"sect-t",style:{marginTop:"18px"}},"Çalış"), studyModes)),
       h("aside",null, (setTimeout(()=>{ try{ tutorialRun(); }catch(e){} },900), null), careerCard(), studyGoalCard(), questCard(), spinCard(), cityCard(), renderCompeteTeaser(), clinicBox, boardEl, renderDailyContest(), renderClinicShowcase(), renderActivityFeed(), badgeBox))
   ));
 }
 
-const BUILD_ID="sürüm 07.12-K35";
+const BUILD_ID="sürüm 07.12-K36";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -1058,7 +1061,24 @@ const DECOR={
  yunus:{t:"Yunuslu çeşme heykeli",p:1400,rk:3,a:16,yaz:true,draw:d2Dolphin}
 };
 const ROOM_COLORS=[["Nane","#d9eef0"],["Gök","#dcecf7"],["Lavanta","#e8e4f2"],["Şeftali","#f6e0d3"],["Kum","#f3ead8"],["Limon","#f4f1c9"],["Gül","#f6dde5"],["Gri","#e5e8ea"]];
-function clinicAmbiance(){ return Math.min(100,(S.clinic.decor||[]).reduce((a,d)=>a+((DECOR[d.t]||{}).a||0),0)+(typeof themeAmb==="function"?themeAmb():0)); }
+/* 🛋 bekleme salonu donanımı: eskiden haritaya tek tek konan bekleme eşyaları artık resepsiyonun yükseltmesi */
+const REC_UP=[
+  {k:"tv",ic:"📺",t:"Dev ekran ve sağlık yayını",d:"Bekleme TV'si büyür, ekranda ağız sağlığı yayını döner."},
+  {k:"akvaryum",ic:"🐠",t:"Büyük akvaryum",d:"Akvaryum büyür; ışıklı ve daha kalabalık olur."},
+  {k:"su",ic:"💧",t:"Sebil ve bardaklık",d:"Su sebiline bardaklık gelir; hastalar daha sık su içer."},
+  {k:"dergilik",th:"kitaplik",ic:"📚",t:"Broşür ve kitap rafı",d:"Dergiliğin yanına ağız sağlığı broşürleri ve kitap rafı kurulur."},
+  {k:"kahve",ic:"☕",t:"Kahve-çay köşesi",d:"Bekleme salonuna ikram tezgâhı kurulur."},
+  {k:"boyama",ic:"🖍️",t:"Çocuk boyama masası",d:"Çocuk köşesinin yanına boyama masası gelir."},
+  {k:"oyun",ic:"🛝",t:"Kaydıraklı oyun alanı",d:"Çocuk köşesi kaydıraklı oyun alanıyla büyür."}
+].map(u=>Object.assign(u,{p:DECOR[u.k].p,a:DECOR[u.k].a,rk:DECOR[u.k].rk}));
+const REC_BY={}; REC_UP.forEach(u=>{ REC_BY[u.k]=u; });
+function recUpAmb(){ const ru=(S.clinic&&S.clinic.recUp)||{}; return REC_UP.reduce((a,u)=>a+(ru[u.k]?u.a:0),0); }
+function recUpMigrate(){ const c=S.clinic; if(!c) return null; c.recUp=c.recUp||{}; let refund=0, moved=[];
+  const keep=[]; (c.decor||[]).forEach(d=>{ if(REC_BY[d.t]){ if(!c.recUp[d.t]){ c.recUp[d.t]=1; moved.push(d.t); } else refund+=REC_BY[d.t].p; } else keep.push(d); });
+  if(c.decor && keep.length!==c.decor.length) c.decor=keep;
+  Object.keys(c.decorInv||{}).forEach(k=>{ if(!REC_BY[k]) return; const n=Math.max(0,c.decorInv[k]|0); delete c.decorInv[k]; if(!n) return; if(!c.recUp[k]){ c.recUp[k]=1; moved.push(k); refund+=REC_BY[k].p*(n-1); } else refund+=REC_BY[k].p*n; });
+  if(!moved.length && !refund) return null; S.coins+=refund; save(); return {moved:[...new Set(moved)],refund}; }
+function clinicAmbiance(){ return Math.min(100,(S.clinic.decor||[]).reduce((a,d)=>a+((DECOR[d.t]||{}).a||0),0)+recUpAmb()+(typeof themeAmb==="function"?themeAmb():0)); }
 function decorTileOk(tx,ty,ignoreId){
   if(tx<0||ty<0||tx>=ISO.PW||ty>=ISO.PD-1) return false;
   if(S.facExp && ISO.PW0 && tx>=ISO.PW0) return false;
@@ -1067,7 +1087,16 @@ function decorTileOk(tx,ty,ignoreId){
   if(inFoot && !(S.clinic.buildTier>=3)) return false;
   return true;
 }
-function decorThumb(type){
+/* dekor küçük resmi: 3B sahne açıksa gerçek modelden (sırayla, takılmadan), değilse çizim */
+const THUMBQ=[]; let THUMBQ_RUN=false;
+function queueThumb(t,cb){ THUMBQ.push([t,cb]); if(THUMBQ_RUN) return; THUMBQ_RUN=true;
+  const step=()=>{ const it=THUMBQ.shift(); if(!it){ THUMBQ_RUN=false; return; } let url=null; try{ const c3=window.__c3d; url=c3&&c3.thumb? c3.thumb(it[0]) : null; }catch(e){ url=null; } try{ it[1](url); }catch(e){} setTimeout(step,12); };
+  setTimeout(step,40); }
+function decorThumb(type){ const svg=decorThumb2D(type); const T=DECOR[type];
+  const TC=window.__decorThumbs; if(TC && TC.has(type)) return h("img",{class:"decor-thumb d3",src:TC.get(type),alt:T.t,draggable:"false"});
+  if(window.__c3d && window.__c3d.thumb) queueThumb(type,url=>{ if(url && svg.isConnected) svg.replaceWith(h("img",{class:"decor-thumb d3",src:url,alt:T.t,draggable:"false"})); });
+  return svg; }
+function decorThumb2D(type){
   const T=DECOR[type]; const g=T.draw(0,0,false);
   const HZ={sezlong:.5,plajset:1.8,cansimidi:1.2,sorf:1.3,hamak:1.3,dondurma:1.3,capa:1.2,fenermaket:1.6,yunus:1.3,kusevi:1.85,tasyol:.15,cam:2.1,kiraz:2.1,limon:1.6,palmiye:2.6,piknik:.7,bisiklet:.8,boyama:.5,gulkemer:2.2,golet:.3,vitrin:1.3,agizmaketi:.9,discfircasi:2.0,cardak:2.2,saksi:.7,cit:.7,cicek:.5,hali:.15,sehpa:.5,koltuk:.65,sandalye:.65,dergilik:.8,tv:.95,kahve:1.05,su:1.0,bitki:1.25,bank:.7,agac:2.2,balon:2.1,lamba:1.85,bayrak:2.2,semsiye:1.7,kitaplik:1.1,otomat:1.25,akvaryum:.95,oyun:.8,fiskiye:1.35,heykel:1.75,tabela:1.2}; const hz=HZ[type]||1.4;
   const pts=[isoP(0,0,0),isoP(1,0,0),isoP(1,1,0),isoP(0,1,0),isoP(0,0,hz),isoP(1,0,hz)];
@@ -1519,6 +1548,7 @@ function renderClinic3D(opts, fallback){
 }
 function scene3D(T,stage,tools,overlay,opts,snap){
   const C=snap.c, build=Number(C.buildTier)||0, hasLand=Number(C.landTier)>=0, built=build>=1, W=snap.area.W, D=snap.area.D;
+  const JB=(()=>{ const j=ISO_STATE.justBuilt; if(!j || snap.edit || opts.readOnly) return null; ISO_STATE.justBuilt=null; return (Date.now()-j.at<9000 && j.tier===build)? j : null; })(); const RISE=[];
   const night=(ISO_STATE.night!=null)?ISO_STATE.night:todIsNight(), sunset=!night && todIsSunset();
   const mob=IS_M()||window.innerWidth<700;
   const NB=[];
@@ -1644,6 +1674,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       else if(top.t==="blouse"){ chestP.push(P(box(),"#ffffff",0,.27,.08,.07,.03,.03,-.3)); }
       else if(top.t==="hawaii"){ chestP.push(P(box(),shade2(top.c,-.12),0,.27,.085,.05,.05,.012,-.32)); [[-.07,.2],[.06,.23],[-.03,.12],[.08,.1],[0,.05],[-.09,.06],[.04,.17]].forEach(([x,y],k)=>chestP.push(P(sph(6,5),k%2?(top.c2||"#fff59d"):"#ffffff",x,y,.1,.022,.022,.008))); }
       else if(tank){ chestP.push(P(box(),sk,0,.27,.07,.07,.05,.03,-.3)); [-1,1].forEach(s3=>chestP.push(P(box(),top.c,s3*.07,.27,0,.025,.06,.11))); }
+      else if(top.t==="vest"){ [.1,.19].forEach(y=>{ chestP.push(P(box(),top.c2||"#eceff1",0,y,.096,.125,.022,.014,-.06)); chestP.push(P(box(),top.c2||"#eceff1",0,y,-.096,.125,.022,.014,.06)); }); chestP.push(P(box(),shade2(top.c,-.15),0,.29,.06,.06,.012,.02,-.3)); }
       else { chestP.push(P(box(),shade2(top.c,-.15),0,.295,.06,.06,.012,.02,-.3)); }
       G.chest=merge(chestP);
       // baş (yüz + saç)
@@ -1668,6 +1699,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       if(sp.sunglasses){ hd.push(P(sph(8,6),"#101418",-.043,.115,.112,.034,.026,.012)); hd.push(P(sph(8,6),"#101418",.043,.115,.112,.034,.026,.012)); hd.push(P(box(),"#101418",0,.12,.113,.03,.006,.006)); hd.push(P(box(),"#101418",-.1,.12,.06,.004,.006,.09)); hd.push(P(box(),"#101418",.1,.12,.06,.004,.006,.09)); }
       if(sp.hat && sp.hat.t==="sun"){ hd.push(P(cyl(),sp.hat.c,0,.165,-.005,.205,.014,.2)); hd.push(P(cyl(),shade2(sp.hat.c,-.1),0,.157,-.005,.19,.006,.185)); hd.push(P(cap(),sp.hat.c,0,.13,-.006,.128,.15,.125)); hd.push(P(cyl(),sp.hat.c2||"#5d4037",0,.18,-.006,.13,.022,.127)); }
       if(sp.hat && sp.hat.t==="cap"){ hd.push(P(cap(),sp.hat.c,0,.13,-.006,.124,.11,.122)); hd.push(P(box(),sp.hat.c,0,.17,.12,.09,.01,.08,-.12)); }
+      if(sp.hat && sp.hat.t==="helmet"){ hd.push(P(cap(),sp.hat.c,0,.135,-.006,.136,.125,.134)); hd.push(P(cyl(),sp.hat.c,0,.142,.012,.152,.012,.158)); hd.push(P(box(),shade2(sp.hat.c,-.1),0,.2,-.004,.022,.05,.21)); }
       if(sp.glasses){ hd.push(P(tor(),"#37474f",-.042,.115,.112,.03,.03,.02)); hd.push(P(tor(),"#37474f",.042,.115,.112,.03,.03,.02)); hd.push(P(box(),"#37474f",0,.118,.114,.024,.006,.006)); }
       G.head=merge(hd);
       // kollar
@@ -1738,6 +1770,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     if(kind==="cay") return {h:.98+r(1)*.06, sh:1+r(2)*.1, belly:.3+r(3)*.5, skin:sk, hair:{st:["short","wavy","bald","short"][seed%4], col:hc}, mus:r(6)<.6, top:{t:"tee",c:"#fafafa",c2:"#8d6e63"}, pants:"#3e2723", shoes:"#3e2723"};
     if(kind==="tech") return {h:.98+r(1)*.06, sh:.92+r(2)*.1, belly:.15+r(3)*.4, skin:sk, hair:{st:["short","pony","bun","wavy"][seed%4], col:hc}, glasses:r(7)<.4, top:{t:"scrub",c:"#3949ab",c2:"#283593"}, pants:"#3949ab", shoes:"#eeeeee", glove:"#dcecf7"};
     if(kind==="desk") return {h:.97, sh:.94, belly:.2, skin:sk, hair:{st:seed%2?"short":"long", col:hc}, top:{t:"blouse",c:"#1c7562"}, pants:"#263238", shoes:"#3e2723"};
+    if(kind==="worker") return {h:1+r(1)*.06, sh:1.02+r(2)*.1, belly:.2+r(3)*.5, skin:sk, hair:{st:"short", col:hc}, beard:r(5)<.4, mus:r(6)<.4, hat:{t:"helmet",c:seed%3===1?"#ffffff":"#fdd835"}, top:{t:"vest",c:"#ff8f00",c2:"#eceff1"}, pants:"#3e4a5c", shoes:"#5d4037", glove:"#a1887f"};
     if(kind==="tourist"){ const fem=r(8)<.5, SK=["#f5d0b5","#f1c7a4","#e0ac87","#c98f6b","#f7d9c4"];
       return {h:.98+r(1)*.08, sh:fem? .88+r(2)*.08 : 1+r(2)*.12, belly:r(3)*.6, skin:SK[seed%5],
         hair:{st: fem? ["long","pony","bun","long"][seed%4] : ["short","wavy","bald","short"][seed%4], col:["#e8c66a","#c9a46a","#7a4b2a","#3b2a20","#d84315"][(seed>>1)%5]},
@@ -2296,6 +2329,152 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   /* ---------- 🌳 AĞAÇ, LAMBA, BANK (sokak + dekor) ---------- */
   const ICO1=new T.IcosahedronGeometry(1,1);
   const LEAFM=c=>M(c,{roughness:.85,flatShading:true});
+  /* --- dekorlar (yeniden tasarım) --- */
+  const DCW=()=>finish("oak","#e2b37d",1.4,.6), DCW2=()=>M("#8d5a2b",{roughness:.7}), DIRON=()=>M("#2f3b40",{roughness:.45,metalness:.4}), DSTONE=()=>M("#cfd2cd",{roughness:.85}), DWATER=()=>M("#4fc3f7",{transparent:true,opacity:.78,roughness:.05,metalness:.2});
+  const dPot=(g,s)=>{ const p=new T.Mesh(new T.LatheGeometry([[0,0],[.12,0],[.15,.03],[.17,.24],[.19,.27],[.18,.29]].map(q=>new T.Vector2(q[0]*s,q[1]*s)),18),CERAM()); p.castShadow=true; p.receiveShadow=true; g.add(p); Cy(g,.165*s,.01,"#5d4037",0,.27*s,0); return .28*s; };
+  const dFlower=(g,x,y,z,c,hh)=>{ Cy(g,.006,hh,"#558b2f",x,y,z); const b=Sp(g,.042,M(c,{roughness:.5}),x,y+hh+.02,z); b.scale.y*=.8; Sp(g,.016,"#fff59d",x,y+hh+.05,z); const lf=Sp(g,.03,"#7cb342",x+.02,y+hh*.45,z); lf.scale.multiply(new T.Vector3(1.2,.3,.6)); };
+  const BOOKC=["#c62828","#1565c0","#2e7d32","#f9a825","#6a1b9a","#ef6c00","#00838f"];
+  /* ✨ K36 yeni dekor modelleri: kilim, taş yol, dev diş, yunuslu çeşme, ağız maketi, dev fırça, oyun köşesi */
+  const DX={};
+  const kilimTex=()=>{ if(DX.kilim) return DX.kilim; const S=CANV(256,256), x=S.ctx; S.tx.generateMipmaps=true; S.tx.minFilter=T.LinearMipmapLinearFilter; S.tx.anisotropy=4;
+    const R="#a8322d", N="#1f3a5f", CR="#f3e3c3", O="#e08a2c", G2="#2f6b4f";
+    x.fillStyle=N; x.fillRect(0,0,256,256); x.fillStyle=CR; x.fillRect(10,10,236,236); x.fillStyle=R; x.fillRect(14,14,228,228);
+    // kenar şeridi: küçük baklavalar
+    x.fillStyle=N; x.fillRect(14,14,228,22); x.fillRect(14,220,228,22); x.fillRect(14,14,22,228); x.fillRect(220,14,22,228);
+    const dia=(cx,cy,w,h,c)=>{ x.fillStyle=c; x.beginPath(); x.moveTo(cx,cy-h); x.lineTo(cx+w,cy); x.lineTo(cx,cy+h); x.lineTo(cx-w,cy); x.closePath(); x.fill(); };
+    for(let k=0;k<11;k++){ const p=25+k*20.6; [[p,25],[p,231],[25,p],[231,p]].forEach(([a,b],i)=>dia(a,b,7,7,(k+i)%2?O:CR)); }
+    x.fillStyle=CR; x.fillRect(38,38,180,3); x.fillRect(38,215,180,3); x.fillRect(38,38,3,180); x.fillRect(215,38,3,180);
+    // orta madalyon: kancalı baklava
+    dia(128,128,74,86,N); dia(128,128,64,76,CR); dia(128,128,54,64,O); dia(128,128,42,50,R); dia(128,128,28,34,CR); dia(128,128,16,20,N); dia(128,128,7,9,O);
+    [[-1,0],[1,0]].forEach(([s])=>{ dia(128+s*70,128,9,9,CR); dia(128+s*70,128,4,4,N); });
+    [[128,46],[128,210]].forEach(([a,b])=>{ dia(a,b,10,10,CR); dia(a,b,5,5,N); });
+    // köşe motifleri
+    [[64,64],[192,64],[64,192],[192,192]].forEach(([a,b])=>{ dia(a,b,15,15,G2); dia(a,b,9,9,CR); dia(a,b,4,4,R); });
+    // dokuma dokusu
+    x.globalAlpha=.08; for(let y=0;y<256;y+=2){ x.fillStyle=y%4?"#000":"#fff"; x.fillRect(0,y,256,1); } x.globalAlpha=1;
+    S.tx.needsUpdate=true; DX.kilim=new T.MeshStandardMaterial({map:S.tx,roughness:1,metalness:0}); return DX.kilim; };
+  function kilim(par,w,d){ w=w||.92; d=d||.92; const g=new T.Group(); par.add(g);
+    B(g,w,.012,d,M("#1f3a5f",{roughness:1}),0,0,0).castShadow=false;
+    const m=new T.Mesh(GK("Plane|kilim|"+w+"|"+d,()=>new T.PlaneGeometry(w-.006,d-.006)),kilimTex()); m.rotation.x=-Math.PI/2; m.position.y=.0125; m.receiveShadow=true; g.add(m);
+    const FR=M("#efe2c6",{roughness:1}); [-1,1].forEach(s=>{ for(let k=0;k<12;k++){ const t=B(g,.016,.006,.07,FR,-w/2+.04+k*(w-.08)/11,0,s*(d/2+.03)); t.castShadow=false; } });
+    return g; }
+  const stoneGeo=v=>GK("Stone|"+v,()=>{ const g=new T.CylinderGeometry(1,1,1,10,1); const P=g.attributes.position; const rnd=k=>{ const s=Math.sin((k+1)*12.9898+v*78.233)*43758.5453; return s-Math.floor(s); };
+      for(let i=0;i<P.count;i++){ const x=P.getX(i), z=P.getZ(i), y=P.getY(i); if(Math.hypot(x,z)<.01) continue; const a=Math.atan2(z,x), k=Math.round((a+Math.PI)/(Math.PI*2)*10)%10; const f=.78+rnd(k)*.3, tb=y>0? .9 : 1; P.setXYZ(i,Math.cos(a)*f*tb,y,Math.sin(a)*f*tb); }
+      g.computeVertexNormals(); return g; });
+  function stonePath(g){ const C=["#8f877b","#7f776c","#9c9384","#746d64","#a39886"];
+    B(g,.94,.012,.94,M("#b9a47c",{roughness:1}),0,0,0).castShadow=false;
+    [[-.22,-.2,.21,.2],[.21,-.23,.19,1.1],[-.2,.21,.2,2.3],[.22,.2,.2,.6],[0,0,.13,1.7],[-.02,-.41,.08,.4],[.42,.0,.07,2.8],[-.42,.02,.07,1.3],[.02,.42,.08,3.1]].forEach(([px,pz,r,ro],i)=>{
+      const s=new T.Mesh(stoneGeo(i%4),M(C[i%5],{roughness:.92,flatShading:true})); s.scale.set(r,.045,r*(.85+(i%3)*.08)); s.rotation.y=ro; s.position.set(px,.026,pz); s.castShadow=false; s.receiveShadow=true; g.add(s); });
+    const GR=LEAFM("#5d9c45"); [[-.02,-.2],[.0,.22],[-.23,.0],[.24,-.01],[.36,.33],[-.36,-.35]].forEach(([px,pz],i)=>{ for(let k=0;k<3;k++){ const bl=new T.Mesh(GEO.cone,GR); bl.scale.set(.018,.07+k*.012,.018); bl.position.set(px+(k-1)*.025,.045,pz+(k%2)*.02); bl.rotation.z=(k-1)*.35; bl.castShadow=false; g.add(bl); } });
+    return g; }
+  function toothMascot(par,s){ const th=new T.Group(); th.scale.setScalar(s||1); par.add(th); const EN=M("#fbfaf4",{roughness:.2,metalness:.02});
+    const cr=new T.Mesh(GK("RB|crown2",()=>rbox(.6,.4,.5,.17)),EN); cr.position.y=.8; cr.castShadow=true; th.add(cr);
+    const nk=new T.Mesh(GK("Cyl|tneck",()=>new T.CylinderGeometry(.27,.22,.14,20)),EN); nk.scale.z=.82; nk.position.y=.56; th.add(nk);
+    [[-.14,.12],[.14,.12],[-.14,-.12],[.14,-.12]].forEach(([px,pz])=>{ const cu=new T.Mesh(GEO.sph,EN); cu.scale.set(.16,.1,.15); cu.position.set(px,.99,pz); cu.castShadow=true; th.add(cu); });
+    [-1,1].forEach(sd=>{ const rt=new T.Mesh(GK("Root2",()=>new T.CylinderGeometry(.15,.075,.46,16)),EN); rt.scale.z=.85; rt.position.set(sd*.13,.3,0); rt.rotation.z=sd*.16; rt.castShadow=true; th.add(rt);
+      const tp=new T.Mesh(GEO.sph,EN); tp.scale.set(.075,.06,.065); tp.position.set(sd*.17,.08,0); th.add(tp); });
+    // sevimli yüz
+    const BL=M("#263238",{roughness:.3}), WH=M("#ffffff",{roughness:.2});
+    [-1,1].forEach(sd=>{ const e=new T.Mesh(GEO.sph,BL); e.scale.set(.055,.07,.03); e.position.set(sd*.12,.86,.245); th.add(e); const hl=new T.Mesh(GEO.sph,WH); hl.scale.setScalar(.018); hl.position.set(sd*.12+.018,.885,.272); th.add(hl);
+      const ck=new T.Mesh(GEO.sph,M("#f48fb1",{roughness:.6})); ck.scale.set(.055,.032,.014); ck.position.set(sd*.21,.76,.248); th.add(ck); });
+    const sm=new T.Mesh(GK("Smile",()=>new T.TorusGeometry(.075,.016,8,18,Math.PI)),BL); sm.rotation.z=Math.PI; sm.position.set(0,.77,.252); th.add(sm);
+    return th; }
+  function sparkle(par,x,y,z,sc,c){ const m=GLOW(c||"#fff59d",1.8); [0,Math.PI/2].forEach(r=>{ const a=new T.Mesh(GEO.cone,m); a.scale.set(.03*sc,.2*sc,.012*sc); a.position.set(x,y,z); a.rotation.z=r; par.add(a); const b2=a.clone(); b2.rotation.z=r+Math.PI; par.add(b2); }); }
+  const DOLPH={};
+  function dolphin(par){ const R=.95, L=1.0;
+    const prof=[[0,.016],[.06,.026],[.16,.05],[.3,.088],[.45,.118],[.58,.13],[.68,.128],[.77,.118],[.84,.104],[.89,.084],[.925,.056],[.95,.04],[.985,.03],[1,.01]];
+    const bend=(x,y,z)=>{ const th=y/R; return new T.Vector3(R-R*Math.cos(th)+x*Math.cos(th), R*Math.sin(th)-x*Math.sin(th), z); };
+    const geo=GK("Dolphin|v3",()=>{ const g=new T.LatheGeometry(prof.map(([t,r])=>new T.Vector2(r,t*L)),18); const P=g.attributes.position, n=P.count, col=new Float32Array(n*3);
+      const cB=new T.Color("#4f7f9e"), cW=new T.Color("#e7eef2"), cc=new T.Color();
+      for(let i=0;i<n;i++){ const x=P.getX(i), y=P.getY(i), z=P.getZ(i)*.84, r=Math.hypot(x,z)||1; const k=Math.min(1,Math.max(0,(x/r+.15)/.75)); cc.copy(cB).lerp(cW,k*k*(3-2*k)); col[i*3]=cc.r; col[i*3+1]=cc.g; col[i*3+2]=cc.b; const v=bend(x,y,z); P.setXYZ(i,v.x,v.y,v.z); }
+      g.setAttribute("color",new T.BufferAttribute(col,3)); g.computeVertexNormals(); return g; });
+    const g=new T.Group(); par.add(g); const BM=M("#ffffff",{vertexColors:true,roughness:.28,metalness:.08}); const body=new T.Mesh(geo,BM); body.castShadow=true; g.add(body);
+    const FM=M("#4f7f9e",{roughness:.3,metalness:.08});
+    const rAt=t=>{ for(let i=1;i<prof.length;i++){ if(prof[i][0]>=t){ const a=prof[i-1], b=prof[i], k=(t-a[0])/(b[0]-a[0]); return a[1]+(b[1]-a[1])*k; } } return .01; };
+    const frame=t=>{ const th=t*L/R; return {p:bend(0,t*L,0), tan:new T.Vector3(Math.sin(th),Math.cos(th),0), nin:new T.Vector3(Math.cos(th),-Math.sin(th),0)}; };
+    // sırt yüzgeci (dış yüz)
+    { const f=frame(.55), sh=new T.Shape(); sh.moveTo(-.1,0); sh.quadraticCurveTo(-.02,.06,.07,.15); sh.quadraticCurveTo(.03,.05,.1,0); sh.lineTo(-.1,0);
+      const fg=GK("DFin",()=>new T.ExtrudeGeometry(sh,{depth:.018,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1,curveSegments:6})); const fin=new T.Mesh(fg,FM); fin.castShadow=true;
+      const o=f.p.clone().addScaledVector(f.nin,-rAt(.55)*.9); fin.position.copy(o); fin.position.z-=.009; const ang=Math.atan2(-f.nin.y,-f.nin.x); fin.rotation.z=ang-Math.PI/2; g.add(fin); }
+    // göğüs yüzgeçleri
+    [-1,1].forEach(sd=>{ const f=frame(.7), pf=new T.Mesh(GEO.sph,FM); pf.scale.set(.03,.1,.012); const o=f.p.clone().addScaledVector(f.nin,rAt(.7)*.45); o.z=sd*rAt(.7)*.75; pf.position.copy(o); pf.rotation.set(sd*.9,0,Math.atan2(f.tan.y,f.tan.x)+.6*sd*0-1.9); pf.castShadow=true; g.add(pf); });
+    // kuyruk (yatay)
+    [-1,1].forEach(sd=>{ const f=frame(.02), fl=new T.Mesh(GEO.sph,FM); fl.scale.set(.05,.016,.13); fl.position.copy(f.p); fl.position.z=sd*.1; fl.position.y-=.02; fl.rotation.y=sd*.5; fl.castShadow=true; g.add(fl); });
+    // gözler
+    [-1,1].forEach(sd=>{ const f=frame(.885), e=new T.Mesh(GEO.sph,M("#1b2329",{roughness:.2})); e.scale.setScalar(.016); const o=f.p.clone().addScaledVector(f.nin,rAt(.885)*.15); o.z=sd*rAt(.885)*.8; e.position.copy(o); g.add(e); });
+    const tip=frame(1); DOLPH.mouth=tip.p.clone(); DOLPH.dir=tip.tan.clone(); return g; }
+  function dolphinFountain(g){ const ST=M("#d9d4c7",{roughness:.8}), ST2=M("#bdb6a6",{roughness:.85});
+    const bs=new T.Mesh(GK("Cyl|bas8",()=>new T.CylinderGeometry(.47,.5,.24,8)),ST); bs.position.y=.12; bs.castShadow=true; g.add(bs);
+    const rim=new T.Mesh(GK("Cyl|rim8",()=>new T.CylinderGeometry(.5,.5,.05,8,1,true)),ST2); rim.position.y=.255; g.add(rim);
+    const wt=new T.Mesh(GK("Circle|w8",()=>new T.CircleGeometry(.44,8)),DWATER()); wt.rotation.x=-Math.PI/2; wt.rotation.z=Math.PI/8; wt.position.y=.235; g.add(wt);
+    // dalga kaidesi
+    const FO=M("#e3f2fd",{roughness:.25}), WV=M("#81c3e8",{roughness:.2,metalness:.1});
+    [[0,.3,0,.2,.12,.18,WV],[-.1,.36,.04,.13,.1,.12,FO],[.07,.38,-.05,.11,.09,.1,FO],[0,.43,0,.08,.08,.08,FO]].forEach(([px,py,pz,sx,sy,sz,m])=>{ const s=new T.Mesh(GEO.sph,m); s.scale.set(sx,sy,sz); s.position.set(px,py,pz); s.castShadow=true; g.add(s); });
+    const d=new T.Group(); d.position.set(-.2,.36,0); d.rotation.z=-.12; d.scale.setScalar(.82); g.add(d); dolphin(d);
+    // ağzından su
+    d.updateMatrixWorld(true); const m0=DOLPH.mouth.clone().applyMatrix4(d.matrix), dir=DOLPH.dir.clone().transformDirection(d.matrix);
+    const p2=new T.Vector3(Math.min(.34,m0.x+dir.x*.3),.25,m0.z*.5), p1=new T.Vector3((m0.x+p2.x)/2+dir.x*.08,Math.max(m0.y,p2.y)+.1,(m0.z+p2.z)/2);
+    const jet=new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(m0,p1,p2),14,.014,6,false),M("#cdeeff",{transparent:true,opacity:.6,roughness:.05})); g.add(jet);
+    const spl=new T.Mesh(GK("Tor|spl",()=>new T.TorusGeometry(.06,.012,6,18)),M("#ffffff",{transparent:true,opacity:.55})); spl.rotation.x=Math.PI/2; spl.position.set(p2.x,.245,p2.z); g.add(spl);
+    for(let k=0;k<4;k++){ const dr=new T.Mesh(GEO.sph,M("#e1f5fe",{transparent:true,opacity:.7})); dr.scale.setScalar(.014); dr.position.set(p2.x+Math.cos(k*1.6)*.07,.28+k%2*.03,p2.z+Math.sin(k*1.6)*.07); g.add(dr); }
+    return g; }
+  function typodont(g){ // ağız maketi standı
+    const WH=M("#f4f6f7",{roughness:.35}), TL=M("#1c7562",{roughness:.4}), GUM=M("#f08fa6",{roughness:.45}), TO=M("#fffdf6",{roughness:.22});
+    RBc(g,.56,.62,.44,.05,WH,0,0,0); B(g,.57,.06,.45,TL,0,.46,0); RBc(g,.62,.05,.5,.02,M("#cfd8dc",{roughness:.3,metalness:.3}),0,.62,0);
+    const pl=CANV(256,64); pl.ctx.fillStyle="#1c7562"; pl.ctx.fillRect(0,0,256,64); pl.ctx.fillStyle="#fff"; pl.ctx.font="800 30px system-ui,sans-serif"; pl.ctx.textAlign="center"; pl.ctx.textBaseline="middle"; pl.ctx.fillText("AĞIZ MAKETİ",128,34); pl.tx.needsUpdate=true;
+    const sg=new T.Mesh(new T.PlaneGeometry(.4,.1),new T.MeshBasicMaterial({map:pl.tx,toneMapped:false})); sg.position.set(0,.3,.222); g.add(sg);
+    const arch=GK("Arch",()=>{ const pts=[]; for(let k=0;k<=10;k++){ const a=Math.PI*.1+k/10*Math.PI*.8; pts.push(new T.Vector3(Math.cos(a)*.2,0,Math.sin(a)*.22-.08)); } return new T.CatmullRomCurve3(pts); });
+    const jaw=(up)=>{ const j=new T.Group(); const gum=new T.Mesh(GK("ArchTube",()=>new T.TubeGeometry(arch,30,.052,10,false)),GUM); gum.scale.y=.85; gum.castShadow=true; j.add(gum);
+      for(let k=0;k<14;k++){ const u=.04+k/13*.92, p=arch.getPointAt(u), tg=arch.getTangentAt(u); const fr=Math.abs(u-.5)*2; // 0=ön, 1=arka
+        const w=.034+fr*.03, hgt=.075-fr*.01, dd=.03+fr*.03; const t=new T.Mesh(GK("Tooth|"+k%7,()=>rbox(1,1,1,.3)),TO); t.scale.set(w,hgt,dd); t.position.set(p.x,(up?-1:1)*.06,p.z); t.rotation.y=Math.atan2(tg.x,tg.z)+Math.PI/2; t.castShadow=true; j.add(t); }
+      return j; };
+    const low=jaw(false); low.position.set(0,.72,0); g.add(low);
+    const hinge=new T.Group(); hinge.position.set(0,.76,-.2); hinge.rotation.x=-.5; g.add(hinge); const upj=jaw(true); upj.position.set(0,.1,.2); hinge.add(upj);
+    [-.17,.17].forEach(px=>{ Cy(g,.018,.12,M("#90a4ae",{metalness:.6,roughness:.3}),px,.66,-.2); Sp(g,.024,M("#90a4ae",{metalness:.6,roughness:.3}),px,.78,-.2); });
+    // dil
+    const tg=new T.Mesh(GEO.sph,M("#e57373",{roughness:.5})); tg.scale.set(.1,.03,.13); tg.position.set(0,.735,.0); g.add(tg);
+    return g; }
+  function bigBrush(g){ const PD=M("#e8eef1",{roughness:.4}), BL=M("#1e88e5",{roughness:.3}), BL2=M("#90caf9",{roughness:.4}), WH=M("#ffffff",{roughness:.35}), RD=M("#e53935",{roughness:.4}), TE=M("#26a69a",{roughness:.4});
+    const ped=new T.Mesh(GK("Cyl|ped",()=>new T.CylinderGeometry(.44,.47,.16,28)),PD); ped.position.y=.08; ped.castShadow=true; g.add(ped); Cy(g,.4,.02,TE,0,.16,0);
+    // fırça
+    const br=new T.Group(); br.position.set(-.08,.18,-.05); br.rotation.y=Math.PI/4; br.rotation.z=.14; g.add(br);
+    const hd=new T.Mesh(GK("Cyl|hnd2",()=>new T.CylinderGeometry(.068,.088,1.0,18)),BL); hd.position.y=.5; hd.castShadow=true; br.add(hd);
+    for(let k=0;k<4;k++){ const gr=new T.Mesh(GK("Cyl|grip2",()=>new T.CylinderGeometry(.092,.092,.045,18)),BL2); gr.position.y=.12+k*.08; gr.scale.setScalar(1-k*.03); br.add(gr); }
+    const nk=new T.Mesh(GK("Cyl|neck",()=>new T.CylinderGeometry(.035,.052,.32,14)),BL); nk.position.y=1.16; br.add(nk);
+    const head=new T.Mesh(GK("RB|bhead2",()=>rbox(.18,.38,.08,.05)),BL); head.position.set(0,1.46,0); head.castShadow=true; br.add(head);
+    for(let i=0;i<3;i++) for(let j=0;j<6;j++){ const t=new T.Mesh(GEO.cyl,(i+j)%3?WH:M("#4fc3f7",{roughness:.4})); t.scale.set(.022,.075,.022); t.rotation.x=Math.PI/2; t.position.set(-.054+i*.054,1.32+j*.056,.08); br.add(t); }
+    // çizgili diş macunu
+    const sw=[]; for(let k=0;k<=24;k++){ const a=k/24*Math.PI*3.2, r=.055*(1-k/30); sw.push(new T.Vector3(Math.cos(a)*r,1.33+k/24*.27,.12+Math.sin(a)*r*.6+(k/24)*.03)); }
+    const cv=new T.CatmullRomCurve3(sw); const pst=new T.Mesh(new T.TubeGeometry(cv,48,.03,8,false),WH); pst.castShadow=true; br.add(pst);
+    [[RD,.012],[TE,-.012]].forEach(([m,o])=>{ const c2=new T.CatmullRomCurve3(sw.map(p=>new T.Vector3(p.x+o,p.y+.012,p.z+.016))); const s2=new T.Mesh(new T.TubeGeometry(c2,48,.011,6,false),m); br.add(s2); });
+    // yatan dev macun tüpü
+    const tb=new T.Group(); tb.position.set(.17,.17,.12); tb.rotation.y=-.55; g.add(tb);
+    const body=new T.Mesh(GK("Cyl|tube",()=>{ const gg=new T.CylinderGeometry(.1,.1,.46,20,4); const P=gg.attributes.position; for(let i=0;i<P.count;i++){ const y=P.getY(i); const k=Math.max(0,(y+.05)/.28); P.setZ(i,P.getZ(i)*(1-.85*Math.min(1,k))); P.setX(i,P.getX(i)*(1+.25*Math.min(1,k))); } gg.computeVertexNormals(); return gg; }),WH);
+    body.rotation.z=Math.PI/2; body.position.y=.1; body.castShadow=true; tb.add(body);
+    const band=new T.Mesh(GK("Cyl|band",()=>new T.CylinderGeometry(.102,.102,.14,20,1,true)),TE); band.rotation.z=Math.PI/2; band.position.set(.07,.1,0); tb.add(band);
+    B(tb,.04,.03,.3,M("#eceff1",{roughness:.4}),-.25,.085,0);
+    const cap=new T.Mesh(GK("Cyl|cap",()=>new T.CylinderGeometry(.05,.05,.09,16)),RD); cap.rotation.z=Math.PI/2; cap.position.set(.28,.1,0); tb.add(cap);
+    sparkle(g,-.35,1.55,.05,1,"#fff59d"); sparkle(g,.28,1.2,.1,.6,"#b3e5fc");
+    return g; }
+  function playCorner(g){ const COLS=["#ef5350","#42a5f5","#ffca28","#66bb6a"];
+    [[-.235,-.235],[.235,-.235],[-.235,.235],[.235,.235]].forEach(([px,pz],i)=>{ RBc(g,.46,.035,.46,.012,M(COLS[i],{roughness:.9}),px,0,pz); });
+    // kaydırak
+    const sl=new T.Group(); sl.position.set(-.18,.035,-.12); g.add(sl); const PU=M("#8e5bd6",{roughness:.5}), YE=M("#ffca28",{roughness:.35}), RE=M("#ef5350",{roughness:.5});
+    [[-.12,-.14],[.12,-.14],[-.12,.08],[.12,.08]].forEach(([px,pz])=>Cy(sl,.018,.42,RE,px,0,pz)); RBc(sl,.3,.04,.3,.02,PU,0,.4,-.03);
+    for(let k=0;k<4;k++) B(sl,.24,.022,.03,YE,0,.08+k*.09,-.19);
+    [-.12,.12].forEach(px=>B(sl,.025,.45,.03,RE,px,0,-.2));
+    const ch=new T.Group(); ch.position.set(0,.42,.11); ch.rotation.x=.72; sl.add(ch); RBc(ch,.24,.02,.5,.01,YE,0,0,.25); [-.12,.12].forEach(px=>RBc(ch,.025,.06,.5,.01,YE,px,0,.25));
+    // top havuzu
+    const pit=new T.Group(); pit.position.set(.24,.035,.22); g.add(pit);
+    const wall=new T.Mesh(GK("Tor|pit",()=>new T.TorusGeometry(.17,.045,10,24)),M("#4dd0e1",{roughness:.4})); wall.rotation.x=Math.PI/2; wall.position.y=.06; wall.castShadow=true; pit.add(wall);
+    const BC=["#ef5350","#42a5f5","#ffca28","#66bb6a","#ab47bc","#ff7043"]; for(let k=0;k<16;k++){ const a=k*2.4, r=(k%4)*.04+.02; Sp(pit,.035,M(BC[k%6],{roughness:.3}),Math.cos(a)*r,.05+(k%3)*.03,Math.sin(a)*r); }
+    // harf küpleri
+    const cube=(px,py,pz,c,ry)=>{ const b=RBc(g,.12,.12,.12,.02,M(c,{roughness:.55}),px,py,pz); if(b) b.rotation.y=ry||0; };
+    cube(.24,.035,-.25,"#ffca28",.3); cube(.34,.035,-.12,"#42a5f5",-.2); cube(.27,.155,-.2,"#ef5350",.5);
+    // oyuncak ayı
+    const tb=new T.Group(); tb.position.set(-.32,.035,.3); tb.rotation.y=.6; g.add(tb); const BR=M("#b07a4f",{roughness:.8});
+    const bd=Sp(tb,.07,BR,0,.09,0); bd.scale.y*=1.1; Sp(tb,.055,BR,0,.2,0); [-1,1].forEach(s=>{ Sp(tb,.022,BR,s*.04,.25,0); Sp(tb,.03,BR,s*.06,.04,.03); Sp(tb,.026,BR,s*.075,.11,.02); }); Sp(tb,.022,M("#e0c3a5"),0,.19,.045); Sp(tb,.008,M("#222"),0,.2,.066);
+    return g; }
   function tree(par,x,z,s,kind){ s=s||1; const g=G(x,z,0,par);
     const trunk=(hh,r)=>{ const t=new T.Mesh(GK("Cylinder|"+[r*.65,r,hh,8].join(),()=>new T.CylinderGeometry(r*.65,r,hh,8)),M("#7a5236",{roughness:.9})); t.position.y=hh/2; t.castShadow=true; g.add(t); return t; };
     const blob=(r,c,px,py,pz)=>{ const m=new T.Mesh(ICO1,LEAFM(c)); m.scale.set(r,r*.9,r); m.position.set(px,py,pz); m.rotation.y=px*3+pz; m.castShadow=true; m.receiveShadow=true; g.add(m); return m; };
@@ -2376,8 +2555,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     B(scene,.3,6,.3,"#f9a825",2,0,2); B(scene,7,.3,.3,"#f9a825",4.5,6,2); B(scene,.6,.6,.6,"#455a64",7.5,4.5,2); const s=label("İNŞAAT ALANI","#e0a030"); s.position.set(W/2,1.6,D+.5); scene.add(s); }
   else {
     const LD=D-MAR;
-    mk(GEO.box,M(build>=2?"#c7cbcc":"#b58a5f",{roughness:.95}),W+.4,.1,LD+.2,W/2,.05,MAR+LD/2+.1,null,false);
-    if(build>=3) mk(GEO.box,TM(texTerr(),W/2,LD/2,{roughness:.45}),W,.02,LD,W/2,.11,MAR+LD/2,null,false);
+    { const sl=mk(GEO.box,M(build>=2?"#c7cbcc":"#b58a5f",{roughness:.95}),W+.4,.1,LD+.2,W/2,.05,MAR+LD/2+.1,null,false); if(JB && build<=2){ sl.userData.keep=true; RISE.push({o:sl,kind:"pour"}); } }
+    if(build>=3){ const tf=mk(GEO.box,TM(texTerr(),W/2,LD/2,{roughness:.45}),W,.02,LD,W/2,.11,MAR+LD/2,null,false); if(JB && build===3){ tf.userData.keep=true; RISE.push({o:tf,kind:"pour"}); } }
     if(MAR>0){ mk(GEO.box,TM(texWood(),W/1.2,MAR/1.2,{roughness:.7}),W+.4,.12,MAR+.2,W/2,.06,MAR/2-.1,null,false); }
     const COAST=!!(CITY&&CITY.coast);
     if(build>=3){ const wc=COAST?"#fbfaf6":build>=7?"#f7f3ec":"#e9e4da";
@@ -2403,9 +2582,10 @@ function scene3D(T,stage,tools,overlay,opts,snap){
           op+=((near?1:0)-op)*Math.min(1,dt*(near?6:2.6)); LL.position.x=ent.x+.25-op*.47; RR.position.x=ent.x+.75+op*.47; sens.material=near? GLOW("#69f0ae",1.6) : GLOW("#ef5350",.8); }); }
       B(WG.e[0],.25,2.4,D+.25,wc,W+.12,0,D/2); B(WG.e[0],.31,.08,D+.3,capC,W+.12,2.4,D/2); for(let j=1.2;j<D-.6;j+=2.4) B(WG.e[0],.02,.9,1.2,winM,W-.005,.9,j);
       B(WG.e[1],.25,.55,D+.25,wc,W+.12,0,D/2); B(WG.e[1],.31,.07,D+.3,capC,W+.12,.55,D/2);
+      if(JB && build===3) ["n","s","w","e"].forEach(k=>WG[k].forEach(g=>RISE.push({o:g,kind:"wall"})));
       const can=G(ent.x+.5,D+.6); B(can,1.9,.1,1.2,COAST?"#1e3a5f":"#1c7562",0,1.55,0); if(COAST){ for(let k=0;k<5;k++) B(can,.38,.04,1.22,k%2?"#ffffff":"#29b6f6",-.76+k*.38,1.61,0); } B(can,.06,1.55,.06,"#90a4ae",-.85,0,.5); B(can,.06,1.55,.06,"#90a4ae",.85,0,.5); B(can,1.3,1.3,.03,GLASS,0,.1,-.6);
       const sg=label(COAST?"⚓ MAVİ LİMAN":"🦷 TEPSİ KLİNİK", COAST?"#1e3a5f":undefined); if(COAST) sg.scale.multiplyScalar(.75); sg.position.set(ent.x+.5,2.05,D+.6); scene.add(sg); }
-    rooms.forEach(r=>{ if(!r.ok && build<3) return;
+    rooms.forEach(r=>{ if(!r.ok && build<3) return; const c0=scene.children.length;
       const fc=(C.roomColors&&C.roomColors[r.id])||(COAST&&CITY.floors&&CITY.floors[r.id])||r.floor;
       const fst=(snap.floorStyle&&snap.floorStyle[r.id])||(r.id==="reception"||r.id==="rest"?"parke":"karo");
       const fl=mk(GEO.box, r.ok? (fst==="parke"? TM(texWood(),r.w/1.5,r.d/1.5,{roughness:.5}) : fst==="mermer"? TM(texMarble(),r.w/2,r.d/2,{color:new T.Color(shade(fc,.25)),roughness:.18,metalness:.05}) : fst==="hali"? TM(texCarpet(),r.w,r.d,{color:new T.Color(shade(fc,-.02)),roughness:1}) : TM(texTile(),r.w*1.5,r.d*1.5,{color:new T.Color(shade(fc,-.06)),roughness:.32})) : M("#c9cfd1",{roughness:.55}),r.w-.04,.03,r.d-.04,r.x+r.w/2,.125,r.y+r.d/2,null,false); fl.userData.room=r.id; fl.userData.keep=true; pickable.push(fl);
@@ -2429,8 +2609,124 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         const g=person(scene,Math.min(Math.max(px,r.x+.3),r.x+r.w-.3),Math.min(Math.max(pz,r.y+.3),r.y+r.d-.3), ch? (q.role==="hekim"?Math.PI/2:-Math.PI/2) : Math.PI, q.role==="hekim"?"dentist":"assistant",(q.name||"x").length*3+qi); g.position.y=.12; g.userData.dyn=true;
         LIVE.push({g,seed:(q.name||"x").length*3+qi,kind:q.role,lv:q.lv,st:ch||null,room:r.id,box:{x:r.x,y:r.y,w:r.w,d:r.d}});
         if(q.lv>=3){ const sp=label("★".repeat(Math.min(5,q.lv)),"#b8860b"); sp.position.set(Math.min(px,r.x+r.w-.5),1.55,pz); sp.scale.multiplyScalar(.45); scene.add(sp); } }); }
+      if(JB && r.ok && (ROOM_DEF[r.id]||{}).tier===build) scene.children.slice(c0).forEach(o=>{ if(o.isLight||o.isSprite) return; o.userData.keep=true; if(!o.isMesh) o.userData.dyn=true; RISE.push({o,kind:"rise"}); });
     });
   }
+  /* 🏗 ŞANTİYE: gelecek odaların kat planı (kesik çizgi + zemine yazı), sıradaki aşamanın iskelesi, malzemeler ve çalışan işçiler */
+  const SITE={workers:[]};
+  (function constructionSite(){
+    if(!hasLand || snap.edit || RO) return;
+    const lim=CLINIC_BUILDS.length, nextT=build+1;
+    const locked=rooms.filter(r=>!r.ok);
+    // zemin yüksekliği: arsa toprağı / şantiye döşemesi / kaba inşaat zemini
+    const fy= !built? .05 : build<3? .105 : .14;
+    const tierOf=r=>(ROOM_DEF[r.id]||{}).tier||1;
+    // ---- kat planı: kesik çizgi ve zemine boyanmış oda adı
+    const DK=night||sunset; const DASH=M(DK?"#ffffff":"#546e7a",{roughness:.8,transparent:true,opacity:DK?.78:.6}), DASH2=M(DK?"#ffd54f":"#ef6c00",{roughness:.8,transparent:true,opacity:.85});
+    const planRooms= built? locked : rooms;
+    planRooms.forEach(r=>{ const soon=tierOf(r)<=nextT, mat=soon? DASH2 : DASH, ins=.12;
+      const x0=r.x+ins, x1=r.x+r.w-ins, z0=r.y+ins, z1=r.y+r.d-ins;
+      const dashLine=(ax,az,bx,bz)=>{ const L=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.floor(L/.34)); for(let k=0;k<n;k++){ const t0=(k+.18)/n, t1=(k+.72)/n; const cx=ax+(bx-ax)*(t0+t1)/2, cz=az+(bz-az)*(t0+t1)/2, len=L*(t1-t0);
+          const m=mk(GEO.box,mat,Math.abs(bx-ax)>.01?len:.05,.006,Math.abs(bz-az)>.01?len:.05,cx,fy+.004,cz,null,false); m.receiveShadow=false; } };
+      dashLine(x0,z0,x1,z0); dashLine(x1,z0,x1,z1); dashLine(x1,z1,x0,z1); dashLine(x0,z1,x0,z0);
+      // zemine yazı
+      const nm=(ROOM_DEF[r.id]||{}).t||r.id, tr=tierOf(r);
+      const cv=document.createElement("canvas"); cv.width=512; cv.height=200; const x=cv.getContext("2d");
+      x.textAlign="center"; x.textBaseline="middle"; x.lineJoin="round";
+      const ink=soon? (DK?"rgba(255,213,79,.96)":"rgba(230,81,0,.92)") : (DK?"rgba(255,255,255,.9)":"rgba(55,71,79,.82)"), halo=DK? "rgba(0,0,0,.35)" : "rgba(255,255,255,.55)";
+      const txt=(t2,y)=>{ x.strokeStyle=halo; x.lineWidth=9; x.strokeText(t2,256,y); x.fillStyle=ink; x.fillText(t2,256,y); };
+      let fs=58; x.font=`900 ${fs}px system-ui,sans-serif`; const up=nm.toLocaleUpperCase("tr-TR"); while(x.measureText(up).width>470 && fs>24){ fs-=4; x.font=`900 ${fs}px system-ui,sans-serif`; }
+      txt(up,78); x.font="700 38px system-ui,sans-serif";
+      txt(!built&&tr===1? "1. aşamada kurulur" : soon? `Sıradaki aşama · ${tr}. aşama` : `${tr}. aşamada açılır`,148);
+      const tx=new T.CanvasTexture(cv); tx.encoding=T.sRGBEncoding; tx.anisotropy=4;
+      const pw=Math.min(r.w-.35,3.2), ph=pw*200/512; if(pw>.6 && ph<r.d-.3){ const pl=new T.Mesh(new T.PlaneGeometry(pw,ph),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,toneMapped:false}));
+        pl.rotation.x=-Math.PI/2; pl.position.set(r.x+r.w/2,fy+.008,r.y+r.d/2); pl.renderOrder=2; pl.userData.dyn=true; scene.add(pl); } });
+    // ---- sıradaki aşamanın şantiyesi
+    if(build>=lim) return;
+    let target=rooms.filter(r=>tierOf(r)===nextT && !r.ok);
+    if(!target.length) target=locked.slice().sort((a,b)=>tierOf(a)-tierOf(b)).slice(0,1);
+    if(!target.length) return;
+    const tr0=target[0];
+    const SCF=M("#90a4ae",{metalness:.55,roughness:.35}), PLK=M("#c8a165",{roughness:.85}), NET=M("#43a047",{transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false});
+    target.slice(0,2).forEach((r,ri)=>{ const x0=r.x+.08, x1=r.x+r.w-.08, z0=r.y+.08, z1=r.y+r.d-.08, H=1.45;
+      const poles=[]; for(let x=x0;x<=x1+.001;x+=Math.max(.9,(x1-x0)/Math.ceil((x1-x0)/1.1))){ poles.push([x,z0],[x,z1]); }
+      for(let z=z0+1;z<z1-.4;z+=1.1){ poles.push([x0,z],[x1,z]); }
+      poles.forEach(([px,pz])=>Cy(scene,.022,H,SCF,px,fy,pz));
+      [[x0,z0,x1,z0],[x0,z1,x1,z1]].forEach(([ax,az,bx,bz])=>{ [.62,H].forEach(hy=>{ B(scene,bx-ax,.035,.03,SCF,(ax+bx)/2,fy+hy,az); });
+        B(scene,bx-ax,.035,.26,PLK,(ax+bx)/2,fy+.6,az+(az===z0?-.13:.13)); });
+      [[x0,z0,x0,z1],[x1,z0,x1,z1]].forEach(([ax,az,bx,bz])=>{ [.62,H].forEach(hy=>{ B(scene,.03,.035,bz-az,SCF,ax,fy+hy,(az+bz)/2); }); });
+      // çapraz destek ve güvenlik filesi
+      for(let x=x0;x<x1-.5;x+=1.6){ const br=B(scene,.025,1.25,.025,SCF,x+.45,fy+.1,z1); br.rotation.z=.62; }
+      const net=new T.Mesh(new T.PlaneGeometry(x1-x0,H),NET); net.position.set((x0+x1)/2,fy+H/2,z1+.02); net.userData.dyn=true; scene.add(net);
+      // yükselen kaba duvar (tuğla), aşama aşama
+      if(ri===0){ const BR=M("#c46a4a",{roughness:.9}), MOR=M("#d7ccc8",{roughness:1}); const wl=Math.min(x1-x0-.6,2.2), cx=(x0+x1)/2;
+        for(let row=0;row<4;row++){ const n=Math.floor(wl/.24); for(let k=0;k<n-(row===3?3:0);k++) B(scene,.22,.1,.12,BR,cx-wl/2+.12+k*.24+(row%2?.12:0),fy+row*.115,z0+.55); }
+        B(scene,wl+.1,.012,.13,MOR,cx,fy+.46,z0+.55); }
+    });
+    const cx=tr0.x+tr0.w/2, cz=tr0.y+tr0.d/2, pick=(dx,dz)=>[Math.min(Math.max(cx+dx,tr0.x+.35),tr0.x+tr0.w-.35), Math.min(Math.max(cz+dz,tr0.y+.35),tr0.y+tr0.d-.35)];
+    const RX0=tr0.x+.08, RX1=tr0.x+tr0.w-.08, RZ0=tr0.y+.08, RZ1=tr0.y+tr0.d-.08, BIG=tr0.w*tr0.d>=10, WL=Math.min(RX1-RX0-.6,2.2);
+    const at=(fx,fz)=>[RX0+(RX1-RX0)*fx, RZ0+(RZ1-RZ0)*fz];
+    // malzemeler: tuğla paleti, kum yığını, çimento torbaları, beton karıştırıcı, dubalar
+    { const [px,pz]=at(.2,.78), g=G(px,pz,.3); g.position.y=fy; B(g,.62,.08,.46,PLK,0,0,0); const BR=M("#c46a4a",{roughness:.9});
+      for(let l=0;l<3;l++) for(let i=0;i<3;i++) for(let j=0;j<2;j++) B(g,.19,.1,.21,BR,-.2+i*.2,.08+l*.105,-.11+j*.22); blobAt(g,.8,.6,.8); }
+    if(BIG){ const [px,pz]=at(.84,.8), g=G(px,pz,0); g.position.y=fy; const sand=new T.Mesh(GEO.cone,M("#d9b779",{roughness:1})); sand.scale.set(.42,.34,.36); sand.position.y=.17; g.add(sand);
+      for(let k=0;k<3;k++){ const bg=RB(g,.32,.09,.2,.04,M("#eceff1",{roughness:.9}),-.55,.05+k*.095,-.15+k*.02); bg.rotation.y=k*.2; } blobAt(g,1,.7,.7); }
+    const mixer=(()=>{ const [px,pz]=at(.86,BIG?.42:.72), g=G(px,pz,.6); g.position.y=fy; const OR=M("#f57c00",{roughness:.45}), DK=M("#37474f",{roughness:.5,metalness:.3});
+      B(g,.5,.08,.3,DK,0,.12,0); [[-.2,.16],[.2,.16]].forEach(([x,z])=>{ const w=Cy(g,.1,.05,DK,x,.1,z); w.rotation.x=Math.PI/2; w.position.set(x,.1,z); });
+      B(g,.05,.42,.05,DK,.22,.12,0); const drum=new T.Group(); drum.position.set(-.02,.5,0); drum.rotation.z=.55; g.add(drum);
+      const d1=new T.Mesh(GEO.cyl,OR); d1.scale.set(.2,.24,.2); drum.add(d1); const d2=new T.Mesh(GEO.cone,OR); d2.scale.set(.2,.18,.2); d2.position.y=.21; drum.add(d2); const d3=new T.Mesh(GEO.cone,OR); d3.scale.set(.2,.14,.2); d3.position.y=-.19; d3.rotation.x=Math.PI; drum.add(d3);
+      for(let k=0;k<4;k++){ const f=B(drum,.03,.36,.02,M("#e65100"),Math.cos(k*1.57)*.205,-.18,Math.sin(k*1.57)*.205); f.rotation.y=-k*1.57; }
+      drum.userData.dyn=true; blobAt(g,.7,.5,.8); return drum; })();
+    { const CN=M("#ff6d00",{roughness:.5}), WH=M("#ffffff",{roughness:.5}); [[RX0-.25,RZ1+.3],[RX1+.25,RZ1+.3]].forEach(([px,pz])=>{ const g=G(px,pz,0); g.position.y=fy; B(g,.2,.02,.2,M("#263238"),0,0,0); const c=new T.Mesh(GEO.cone,CN); c.scale.set(.08,.3,.08); c.position.y=.17; g.add(c); const s=new T.Mesh(GEO.cyl,WH); s.scale.set(.06,.04,.06); s.position.y=.2; g.add(s); }); }
+    // şantiye tabelası
+    { const px=Math.min(RX1-.5,RX0+.75), pz=RZ1+.32, g=G(px,pz,0); g.position.y=fy; [-.32,.32].forEach(dx=>Cy(g,.02,.9,"#5d4037",dx,0,0));
+      const cv=document.createElement("canvas"); cv.width=256; cv.height=120; const x=cv.getContext("2d"); x.fillStyle="#fdd835"; x.fillRect(0,0,256,120); x.fillStyle="#212121";
+      for(let k=0;k<9;k++){ x.beginPath(); x.moveTo(k*32,0); x.lineTo(k*32+16,0); x.lineTo(k*32-4,22); x.lineTo(k*32-20,22); x.fill(); }
+      x.font="900 34px system-ui,sans-serif"; x.textAlign="center"; x.fillText("ŞANTİYE",128,58); x.font="700 21px system-ui,sans-serif"; x.fillText(`Aşama ${nextT}: ${CLINIC_BUILDS[build].t}`.slice(0,26),128,92);
+      const tx=new T.CanvasTexture(cv); tx.encoding=T.sRGBEncoding; const pl=new T.Mesh(new T.PlaneGeometry(.78,.37),new T.MeshBasicMaterial({map:tx,toneMapped:false})); pl.position.set(0,.72,.012); g.add(pl); B(g,.8,.39,.02,"#424242",0,.535,0); }
+    // gece: projektör direkleri
+    if(night||sunset){ [[RX0-.2,RZ0-.2],[RX1+.2,RZ1+.2]].forEach(([px,pz])=>{ const g=G(px,pz,0); g.position.y=fy; Cy(g,.03,1.9,"#455a64",0,0,0); const hd=B(g,.24,.12,.1,"#37474f",0,1.86,0); B(g,.2,.09,.02,GLOW("#fff3c4",night?2.6:1.4),0,1.87,.06); poolAt(px,pz,1.9,"#ffe7a8"); }); }
+    // ---- işçiler
+    if(mob && Q3===0) return;
+    const nW= mob? 2 : 3;
+    const mkHammer=()=>{ const g=new T.Group(); const hd=new T.Mesh(GEO.cyl,M("#8d6e63",{roughness:.6})); hd.scale.set(.012,.17,.012); hd.rotation.x=Math.PI/2; hd.position.z=.05; g.add(hd); B(g,.03,.035,.075,M("#455a64",{metalness:.6,roughness:.35}),0,-.017,.135); g.position.set(0,-.25,.03); return g; };
+    const mkBarrow=()=>{ const g=new T.Group(); const GR=M("#2e7d32",{roughness:.5}), DK=M("#263238",{roughness:.5});
+      const tray=new T.Mesh(rbox(.36,.14,.44,.04),GR); tray.position.set(0,.3,.26); g.add(tray); B(g,.3,.02,.38,M("#9e9e9e",{roughness:1}),0,.37,.26);
+      const wh=Cy(g,.08,.04,DK,0,0,0); wh.rotation.z=Math.PI/2; wh.position.set(0,.08,.52);
+      [-.13,.13].forEach(x=>{ const hd=B(g,.025,.025,.62,DK,x,.33,.02); hd.rotation.x=.18; }); [-.13,.13].forEach(x=>B(g,.025,.18,.025,DK,x,.06,.12)); return {g,wheel:wh}; };
+    for(let i=0;i<nW;i++){
+      const kind= i===0? "hammer" : i===1? "barrow" : "brick";
+      let px,pz,rot;
+      const wz=RZ0+.55;
+      if(kind==="hammer"){ px=cx-WL*.28; pz=Math.min(wz+.42,RZ1-.3); rot=Math.PI; }
+      else if(kind==="barrow"){ px=RX0+.45; pz=Math.max(RZ1-.42,wz+1.1); rot=Math.PI/2; }
+      else { px=cx+WL*.3; pz=Math.min(wz+.42,RZ1-.3); rot=Math.PI; }
+      const p=person(scene,px,pz,rot,"worker",31+i*17); p.position.y=fy; p.userData.dyn=true; const c=p.userData.char;
+      const W0={g:p,c,kind,t:Math.random()*3,seed:i};
+      if(kind==="hammer"){ W0.tool=mkHammer(); c.fore[0].add(W0.tool); W0.wall=[px,pz-.55]; }
+      if(kind==="barrow"){ const bw=mkBarrow(); p.add(bw.g); W0.bw=bw; W0.A=[RX0+.45,pz]; W0.B=[Math.max(RX0+.9,RX1-(BIG?1.15:.5)),pz]; W0.dir=1; W0.ph=0; }
+      if(kind==="brick"){ const br=B(new T.Group(),.19,.09,.1,M("#c46a4a",{roughness:.9}),0,0,0); const bg=new T.Group(); bg.add(br); bg.position.set(0,-.27,.06); c.fore[1].add(bg); W0.brick=bg; }
+      SITE.workers.push(W0);
+    }
+    const V1=new T.Vector3();
+    TICKS.push((dt,now)=>{ const t=now/1000;
+      if(mixer && !RM) mixer.rotation.y+=dt*2.4;
+      SITE.workers.forEach(w=>{ const c=w.c; w.t+=dt;
+        if(RM){ AN.stand(c,t,6,dt,0); return; }
+        if(w.kind==="hammer"){ AN.stand(c,t,7,dt,0); const ph=(w.t*1.7)%1, up=ph<.62, k=up? ph/.62 : (ph-.62)/.38;
+          const sx= up? -1.15-1.15*Math.sin(k*Math.PI/2) : -2.3+1.35*Math.sin(k*Math.PI/2), fx= up? -.35-1.25*k : -1.6+1.3*k;
+          AN.arm(c,0,sx,0,-.12,fx,up?9:26,dt); AN.arm(c,1,-1.05,0,.25,-1.25,6,dt); c.spine.rotation.x+=(.2-c.spine.rotation.x)*AN.fk(5,dt); c.head.rotation.x+=(.35-c.head.rotation.x)*AN.fk(5,dt); }
+        else if(w.kind==="brick"){ const ph=(w.t*.45)%1; AN.stand(c,t,6,dt,0); const bend= ph<.5? Math.sin(ph*2*Math.PI) : 0;
+          c.spine.rotation.x+=((.15+bend*.6)-c.spine.rotation.x)*AN.fk(6,dt); AN.arm(c,1,-.9-bend*.5,0,.1,-.9+bend*.6,6,dt); AN.arm(c,0,-.7-bend*.5,0,-.1,-1+bend*.6,6,dt); w.brick.visible= ph<.75; }
+        else if(w.kind==="barrow"){ const A=w.A, Bp=w.B, tg=w.dir>0? Bp : A, p=w.g.position, dx=tg[0]-p.x, dz=tg[1]-p.z, d=Math.hypot(dx,dz);
+          if(w.pause>0){ w.pause-=dt; AN.stand(c,t,6,dt,0); AN.arm(c,0,-.55,0,-.12,-.25,6,dt); AN.arm(c,1,-.55,0,.12,-.25,6,dt); return; }
+          if(d<.06){ w.dir*=-1; w.pause=1.2; return; }
+          const sp=.55*Math.min(1,d*3), mv=Math.min(d,sp*dt); p.x+=dx/d*mv; p.z+=dz/d*mv; w.ph+=mv*7.3;
+          w.g.rotation.y=AN.dang(w.g.rotation.y,Math.atan2(dx,dz),6,dt); AN.walk(c,w.ph,1,14,dt,true); AN.arm(c,0,-.55,0,-.12,-.25,8,dt); AN.arm(c,1,-.55,0,.12,-.25,8,dt);
+          if(w.bw) w.bw.wheel.rotation.x+=mv/.08; } });
+    });
+  })();
+
   function furnish(r){
     const dr=r.door, used=new Set(); DOORS(r).forEach(o=>{ used.add(o.x+","+o.y); used.add((o.x-o.nx)+","+(o.y-o.ny)); });
     (C.decor||[]).forEach(dc=>{ const x=dc.x-snap.BX, y=dc.y-snap.BY; if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.d) used.add(x+","+y); });
@@ -2514,7 +2810,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const faceScore=t=>{ const rr=wallDir(t); if(rr==null||nearDoor(t)) return -99; const fx=Math.sin(rr), fz=Math.cos(rr), vx=sc0[0]-(t[0]+.5), vz=sc0[1]-(t[1]+.5), L=Math.hypot(vx,vz)||1; return (fx*vx+fz*vz)/L*3+Math.min(3,L)*.6; };
       const wallOnly=t=>(wallDir(t)==null||nearDoor(t))? -99 : 0;
       /* TV duvarı: oturanların karşısına */
-      const tvT=safeTake(faceScore); if(tvT){ const g=at(tvT,wallDir(tvT)); const tv=tvWall(g); blobAt(g,1,.5,.7); if(ANIM) REC.tv={S:tv.S,hands:tv.hands,pos:[tvT[0]+.5,tvT[1]+.5],t:0}; }
+      const RU=C.recUp||{};
+      const tvT=safeTake(faceScore); if(tvT){ const g=at(tvT,wallDir(tvT)); const tv=tvWall(g); if(RU.tv){ tv.g? tv.g.scale.setScalar(1.18) : g.scale.set(1.16,1.16,1.05); const sb=B(g,.62,.06,.08,M("#263238",{roughness:.4}),0,.62,-.3); sb.castShadow=false; [-.42,.42].forEach(dx=>{ RB(g,.12,.5,.12,.03,M("#37474f",{roughness:.45}),dx,.25,-.3); Sp(g,.035,M("#90a4ae",{metalness:.5,roughness:.3}),dx,.42,-.24); }); } blobAt(g,1,.5,.7); if(ANIM) REC.tv={S:tv.S,hands:tv.hands,pos:[tvT[0]+.5,tvT[1]+.5],t:0}; }
       /* sıra ekranı: bankonun yanında ayaklı dijital pano, oturanlara dönük */
       if(ANIM && dk){ const side=inR(dk[0]+2,dk[1])&&!BLOCK.has((dk[0]+2)+","+dk[1])? 1 : inR(dk[0]-1,dk[1])&&!BLOCK.has((dk[0]-1)+","+dk[1])? -1 : 0;
         if(side){ const bx=dk[0]+1+side*1.13, bz=dk[1]+.42, g=G(bx,bz,Math.atan2(sc0[0]-bx,sc0[1]-bz)); g.position.y=.12; const qb=qBoard(g); REC.q={S:qb.S,list:[],flash:0,dirty:true}; } }
@@ -2525,11 +2822,20 @@ function scene3D(T,stage,tools,overlay,opts,snap){
             REC.kiosk={x:g.position.x+(p[0]<ent.x? .42 : -.42), z:p[1]+.5, face:ry+Math.PI, tk:ki.tk, kx:g.position.x, kz:p[1]+.5}; break; } OCC.delete(k2); } }
       /* çocuk köşesi: bankodan uzak köşe */
       const kidT=safeTake(t=>{ if(nearDoor(t)) return -99; const dd=dk? Math.abs(t[0]-dk[0])+Math.abs(t[1]-dk[1]) : 3; return walls(t)*2+dd*.4; });
-      if(kidT){ const g=at(kidT,0); kidsCorner(g); if(ANIM){ [[-.1,.12,-.75,0],[.2,.14,.55,1]].forEach(([dx,dz,ry,k])=>SEATS.push({x:kidT[0]+.5+dx,z:kidT[1]+.5+dz,tile:kidT,busy:false,rot:ry,kid:true,toy:k? [kidT[0]+.82,kidT[1]+.8] : [kidT[0]+.24,kidT[1]+.82]})); } }
+      if(kidT){ const g=at(kidT,0); if((C.recUp||{}).oyun) playCorner(g); else kidsCorner(g); if(ANIM){ [[-.1,.12,-.75,0],[.2,.14,.55,1]].forEach(([dx,dz,ry,k])=>SEATS.push({x:kidT[0]+.5+dx,z:kidT[1]+.5+dz,tile:kidT,busy:false,rot:ry,kid:true,toy:k? [kidT[0]+.82,kidT[1]+.8] : [kidT[0]+.24,kidT[1]+.82]})); } }
       /* su sebili, akvaryum, dergilik, bitkiler */
       const wcT=safeTake(t=>wallOnly(t)>-50? 2-Math.min(4,Math.hypot(t[0]+.5-sc0[0],t[1]+.5-sc0[1])) : -99); if(wcT){ const rr=wallDir(wcT), g=at(wcT,rr); waterCooler(g); blobAt(g,.5,.5,.8); if(ANIM) REC.water={x:wcT[0]+.5+Math.sin(rr)*.12, z:wcT[1]+.5+Math.cos(rr)*.12, face:rr+Math.PI, tile:wcT, sx:wcT[0]+.5+Math.sin(rr)*.62, sz:wcT[1]+.5+Math.cos(rr)*.62}; }
-      const aqT=safeTake(wallOnly); if(aqT){ const g=at(aqT,wallDir(aqT)); const aq=aquariumM(g); blobAt(g,1,.5,.8); if(ANIM) REC.aq=aq; }
-      const mgT=safeTake(wallOnly); if(mgT){ const g=at(mgT,wallDir(mgT)); magRack(g); blobAt(g,.6,.4,.8); }
+      if(wcT && RU.su){ const rr=wallDir(wcT), g=at(wcT,rr); const cp=G(.3,-.32,0,g); RB(cp,.13,.34,.12,.03,M("#eceff1",{roughness:.35}),0,.62,0); for(let k=0;k<5;k++) Cy(cp,.04,.02,M("#ffffff",{roughness:.5}),0,.5+k*.022,.08); B(cp,.16,.03,.14,M("#90a4ae",{roughness:.4}),0,.46,0); if(REC.water) REC.water.fast=true; }
+      const aqT=safeTake(wallOnly); if(aqT){ const g=at(aqT,wallDir(aqT)); const aq=aquariumM(g); if(RU.akvaryum){ g.scale.set(1.22,1.25,1.12); const lt=B(g,.9,.03,.32,GLOW("#b3e5fc",night?2.2:1.2),0,1.02,-.22); lt.castShadow=false; if(night) poolAt(aqT[0]+.5,aqT[1]+.5,1.4,"#9fd8ff"); } blobAt(g,1,.5,.8); if(ANIM) REC.aq=aq; }
+      const mgT=safeTake(wallOnly); if(mgT){ if(RU.dergilik){ const g2=decorNew("kitaplik",mgT[0]+.5,mgT[1]+.5); g2.rotation.y=wallDir(mgT)||0; blobAt(g2,.9,.4,.8); } else { const g=at(mgT,wallDir(mgT)); magRack(g); blobAt(g,.6,.4,.8); } }
+      /* 🛋 bekleme salonu yükseltmeleri: satın alınan donanım boş duvar/köşe kutucuklarına yerleşir */
+      const recPut=(k,pref)=>{ const t2=safeTake(pref)||safeTake(t=>nearDoor(t)? -99 : 1-Math.min(3,Math.hypot(t[0]+.5-sc0[0],t[1]+.5-sc0[1]))*.1); if(!t2) return null; const rr=wallDir(t2);
+        const g2=decorNew(k,t2[0]+.5,t2[1]+.5); g2.rotation.y=rr!=null? rr : Math.atan2(sc0[0]-(t2[0]+.5),sc0[1]-(t2[1]+.5)); blobAt(g2,.8,.6,.8); return g2; };
+      const nearKid=t=>{ if(nearDoor(t)) return -99; return kidT? 4-Math.abs(t[0]-kidT[0])-Math.abs(t[1]-kidT[1]) : walls(t); };
+      if(RU.kahve) recPut("kahve",wallOnly);
+      if(RU.oyun && !kidT) recPut("oyun",nearKid);
+      if(RU.boyama) recPut("boyama",nearKid);
+      if(RU.dergilik && !mgT) recPut("kitaplik",wallOnly);
       for(let k=0;k<2;k++){ const tp2=safeTake(t=>walls(t)>=2&&!nearDoor(t)? 2 : -99); if(!tp2) break; const g3=at(tp2,0); plant(g3,1.5); blobAt(g3,.6,.6,1); }
       const tt=safeTake(t=>wallDir(t)==null? 1 : -99); if(tt){ const g2=at(tt,0); rug(g2); coffeeTable(g2); blobAt(g2,.8,.8,.8); }
     }
@@ -2673,11 +2979,6 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const kind=nk%4; OCC.add(x+","+y); if(kind===3) nookItem(px,pz,ro,Math.floor(nk/4)%3); else seatRow(px,pz,ro,COLS[nk%COLS.length], ANIM&&nk%3===1? nk*11+5 : 0);
       nk++; }
   }
-  /* --- dekorlar (yeniden tasarım) --- */
-  const DCW=()=>finish("oak","#e2b37d",1.4,.6), DCW2=()=>M("#8d5a2b",{roughness:.7}), DIRON=()=>M("#2f3b40",{roughness:.45,metalness:.4}), DSTONE=()=>M("#cfd2cd",{roughness:.85}), DWATER=()=>M("#4fc3f7",{transparent:true,opacity:.78,roughness:.05,metalness:.2});
-  const dPot=(g,s)=>{ const p=new T.Mesh(new T.LatheGeometry([[0,0],[.12,0],[.15,.03],[.17,.24],[.19,.27],[.18,.29]].map(q=>new T.Vector2(q[0]*s,q[1]*s)),18),CERAM()); p.castShadow=true; p.receiveShadow=true; g.add(p); Cy(g,.165*s,.01,"#5d4037",0,.27*s,0); return .28*s; };
-  const dFlower=(g,x,y,z,c,hh)=>{ Cy(g,.006,hh,"#558b2f",x,y,z); const b=Sp(g,.042,M(c,{roughness:.5}),x,y+hh+.02,z); b.scale.y*=.8; Sp(g,.016,"#fff59d",x,y+hh+.05,z); const lf=Sp(g,.03,"#7cb342",x+.02,y+hh*.45,z); lf.scale.multiply(new T.Vector3(1.2,.3,.6)); };
-  const BOOKC=["#c62828","#1565c0","#2e7d32","#f9a825","#6a1b9a","#ef6c00","#00838f"];
   function decorNew(t,x,z){ const inB= built && x>=0 && x<W && z>=0 && z<D; const g=G(x,z); g.position.y= inB? .12 : 0;
     switch(t){
       case "saksi": { const top=dPot(g,1); const C=["#e53935","#fdd835","#ab47bc","#ff7043","#f06292"]; for(let k=0;k<7;k++){ const a=k*.9, r=k?.09:0; dFlower(g,Math.cos(a)*r,top,Math.sin(a)*r,C[k%5],.12+(k%3)*.05); } break; }
@@ -2718,20 +3019,9 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         for(let k=0;k<4;k++){ const sgm=new T.Mesh(GK("Cyl|"+k,()=>new T.CylinderGeometry(.16-k*.015,.18-k*.015,.3,12)),M(k%2?"#ffffff":"#d32f2f",{roughness:.5})); sgm.position.y=.4+k*.3; sgm.castShadow=true; g.add(sgm); }
         const ln=new T.Mesh(GK("Cyl|lan",()=>new T.CylinderGeometry(.11,.11,.2,10)),night? GLOW("#fff59d",2.5) : M("#fffde7",{roughness:.1})); ln.position.y=1.65; g.add(ln);
         const cp=new T.Mesh(GK("Cone|.15,.18,10",()=>new T.ConeGeometry(.15,.18,10)),M("#d32f2f")); cp.position.y=1.84; g.add(cp); break; }
-      case "yunus": { const bs=new T.Mesh(GK("Cylinder|.46,.5,.22,20",()=>new T.CylinderGeometry(.46,.5,.22,20)),DSTONE()); bs.position.y=.11; bs.castShadow=true; g.add(bs);
-        const wt=new T.Mesh(GK("Circle|.42,20",()=>new T.CircleGeometry(.42,20)),DWATER()); wt.rotation.x=-Math.PI/2; wt.position.y=.225; g.add(wt);
-        const dm=M("#90a4ae",{metalness:.5,roughness:.3}); const body=new T.Mesh(GK("Sphere|1,14,10",()=>new T.SphereGeometry(1,14,10)),dm); body.scale.set(.12,.32,.12); body.position.set(0,.62,0); body.rotation.z=.5; body.castShadow=true; g.add(body);
-        const sn=new T.Mesh(GK("Cone|.05,.18,8",()=>new T.ConeGeometry(.05,.18,8)),dm); sn.position.set(.2,.9,0); sn.rotation.z=-1.1; g.add(sn);
-        const fin=new T.Mesh(GK("Cone|.06,.14,4",()=>new T.ConeGeometry(.06,.14,4)),dm); fin.position.set(-.08,.66,0); fin.rotation.z=1.2; g.add(fin);
-        const tail=B(g,.22,.03,.1,dm,-.14,.3,0); tail.rotation.z=.5;
-        const jet=new T.Mesh(GK("Cylinder|.015,.03,.3,8,1,true",()=>new T.CylinderGeometry(.015,.03,.3,8,1,true)),M("#e1f5fe",{transparent:true,opacity:.6})); jet.position.set(.28,.98,0); jet.rotation.z=-1.0; g.add(jet); break; }
-      case "heykel": { RBc(g,.8,.3,.8,.04,DSTONE(),0,0,0); RBc(g,.66,.12,.66,.03,M("#eceff1",{roughness:.3}),0,.3,0); B(g,.32,.1,.012,M("#c9a24a",{metalness:.8,roughness:.3}),0,.12,.405);
-        const th=new T.Group(); th.position.y=.42; g.add(th); const TM2=M("#ffffff",{roughness:.25,metalness:.05});
-        const body=new T.Mesh(GK("Sphere|"+[.32,20,14].join(),()=>new T.SphereGeometry(.32,20,14)),TM2); body.scale.set(1,.85,.9); body.position.y=.78; body.castShadow=true; th.add(body);
-        [-.13,.13].forEach(px=>{ const rt=new T.Mesh(GK("Cone|"+[.11,.55,14].join(),()=>new T.ConeGeometry(.11,.55,14)),TM2); rt.rotation.x=Math.PI; rt.position.set(px,.36,0); rt.castShadow=true; th.add(rt); });
-        [[-.14,.1],[.14,.1],[-.14,-.1],[.14,-.1]].forEach(([px,pz])=>{ const cu=Sp(th,.12,TM2,px,1.02,pz); cu.scale.y*=.7; });
-        const rg=new T.Mesh(GK("Torus|"+[.3,.03,8,28].join(),()=>new T.TorusGeometry(.3,.03,8,28)),M("#d4af37",{metalness:.85,roughness:.25})); rg.rotation.x=Math.PI/2; rg.position.y=.62; th.add(rg);
-        Sp(th,.04,GLOW("#fff59d",1.6),.2,1.14,.15); break; }
+      case "yunus": dolphinFountain(g); break;
+      case "heykel": { RBc(g,.8,.3,.8,.04,DSTONE(),0,0,0); RBc(g,.66,.12,.66,.03,M("#eceff1",{roughness:.3}),0,.3,0); B(g,.34,.11,.012,M("#c9a24a",{metalness:.8,roughness:.3}),0,.1,.405);
+        const th=toothMascot(g,.95); th.position.y=.4; th.rotation.y=Math.PI/4; th.rotation.x=-.12; sparkle(g,.33,1.42,.2,1); sparkle(g,-.3,1.2,.25,.6,"#b3e5fc"); break; }
       case "koltuk": sofa(g,"#7b6cc2"); break;
       case "sandalye": { RBc(g,.95,.04,.1,.02,DIRON(),0,.34,-.05); [-.42,.42].forEach(dx=>B(g,.04,.34,.32,DIRON(),dx,0,-.02)); const C=["#26a69a","#ef8354","#5c6bc0"]; [-.3,0,.3].forEach((dx,i)=>{ RBc(g,.27,.06,.32,.04,M(C[i],{roughness:.6}),dx,.38,0); RBc(g,.27,.3,.05,.04,M(C[i],{roughness:.6}),dx,.42,-.15); }); break; }
       case "dergilik": { RBc(g,.5,.85,.26,.03,DCW(),0,0,-.05); for(let k=0;k<3;k++){ const sh=B(g,.46,.02,.18,DCW2(),0,.2+k*.24,.05); sh.rotation.x=-.25; ["#e57373","#64b5f6","#ffd54f","#81c784"].forEach((c,i)=>{ const mg=B(g,.1,.15,.012,M(c),-.16+i*.11,.24+k*.24,.12); mg.rotation.x=-.3; }); } break; }
@@ -2741,7 +3031,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       case "su": { RBc(g,.34,.86,.34,.05,M("#f5f5f5",{roughness:.35}),0,0,0); const bt=new T.Mesh(new T.LatheGeometry([[0,0],[.06,0],[.15,.05],[.15,.33],[.06,.4],[.04,.44],[0,.44]].map(q=>new T.Vector2(q[0],q[1])),20),DWATER()); bt.position.y=.86; g.add(bt);
         B(g,.24,.12,.02,"#b0bec5",0,.48,.171); Sp(g,.025,"#1e88e5",-.06,.58,.18); Sp(g,.025,"#e53935",.06,.58,.18); B(g,.2,.015,.1,"#90a4ae",0,.44,.13); break; }
       case "sehpa": coffeeTable(g); break;
-      case "hali": rug(g,.96,.96); break;
+      case "hali": kilim(g,.92,.92); break;
       case "tabela": { [-.36,.36].forEach(dx=>Cy(g,.03,1.0,DIRON(),dx,0,0)); RBc(g,.86,.6,.05,.03,M("#1c7562"),0,.72,0); RBc(g,.76,.5,.02,.02,M("#ffffff"),0,.77,.025); const to=Sp(g,.08,"#ffffff",-.18,1.05,.05); to.scale.z*=.4; B(g,.3,.03,.01,"#26a69a",.12,1.1,.04); B(g,.3,.03,.01,"#90a4ae",.12,1.02,.04); B(g,.3,.03,.01,"#90a4ae",.12,.94,.04);
         const sp=label("🦷 Günde 2 kez fırçala","#1c7562"); sp.position.set(x,1.75+g.position.y,z); sp.scale.multiplyScalar(.42); scene.add(sp); break; }
       case "kitaplik": { B(g,.92,1.4,.04,DCW2(),0,0,-.15); [-.44,.44].forEach(dx=>B(g,.04,1.4,.34,DCW(),dx,0,0)); B(g,.92,.04,.34,DCW(),0,1.4,0); let n=0; for(let k=0;k<4;k++){ B(g,.84,.025,.3,DCW(),0,.04+k*.33,0); let px=-.4; while(px<.36){ const w=.045+(n%3)*.015, hh=.2+(n%4)*.025; const bk=B(g,w,hh,.22,M(BOOKC[(n+k)%7],{roughness:.6}),px+w/2,.065+k*.33,.02); if(n%7===3) bk.rotation.z=.12; px+=w+.008; n++; } } break; }
@@ -2751,11 +3041,9 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         for(let k=0;k<5;k++){ const pl=new T.Mesh(GK("Cone|"+[.03,.2+k%2*.08,6].join(),()=>new T.ConeGeometry(.03,.2+k%2*.08,6)),M(k%2?"#43a047":"#2e7d32")); pl.position.set(-.35+k*.17,.75,-.1+(k%2)*.08); g.add(pl); } Sp(g,.06,DSTONE(),.25,.68,.05);
         [["#ff7043",-.2,.9,.05],["#fdd835",.12,.82,-.06],["#42a5f5",0,.98,.1],["#ec407a",.3,.88,-.02]].forEach(([c,px,py,pz])=>{ const f=Sp(g,.04,M(c,{emissive:c,emissiveIntensity:.3}),px,py,pz); f.scale.x*=1.7; const tl=new T.Mesh(GK("Cone|"+[.025,.05,6].join(),()=>new T.ConeGeometry(.025,.05,6)),M(c)); tl.rotation.z=Math.PI/2; tl.position.set(px-.08,py,pz); g.add(tl); });
         for(let k=0;k<4;k++) Sp(g,.012,M("#e1f5fe",{transparent:true,opacity:.7}),.3,.75+k*.08,.05); B(g,.8,.02,.36,GLOW("#e1f5fe",.6),0,1.1,0); break; }
-      case "oyun": { RBc(g,.96,.05,.96,.03,M("#ffecb3",{roughness:.9}),0,0,0); [["#e53935",-.28,-.25,.26],["#1e88e5",.05,-.3,.22],["#fdd835",-.3,.05,.2]].forEach(([c,px,pz,s])=>RBc(g,s,s,s,.04,M(c,{roughness:.6}),px,.05,pz));
-        const sl=new T.Group(); sl.position.set(.25,.05,.1); g.add(sl); RBc(sl,.3,.4,.24,.04,M("#ab47bc"),0,0,-.2); const ramp=new T.Mesh(rbox(.24,.04,.6,.02),M("#ffca28")); ramp.position.set(0,.2,.1); ramp.rotation.x=.6; sl.add(ramp);
-        for(let k=0;k<7;k++) Sp(g,.05,["#ef5350","#66bb6a","#42a5f5","#ffee58"][k%4],-.15+(k%4)*.08,.1,.25+(k>3?.07:0)); break; }
+      case "oyun": playCorner(g); break;
       case "kusevi": { Cy(g,.03,1.2,DCW2(),0,0,0); RBc(g,.3,.3,.28,.03,M("#ffb74d"),0,1.2,0); const rf=new T.Mesh(GK("Cone|"+[.28,.2,4].join(),()=>new T.ConeGeometry(.28,.2,4)),M("#c62828")); rf.rotation.y=Math.PI/4; rf.position.y=1.6; rf.castShadow=true; g.add(rf); const hl=new T.Mesh(GK("Circle|"+[.05,16].join(),()=>new T.CircleGeometry(.05,16)),M("#3e2723")); hl.position.set(0,1.36,.141); g.add(hl); Sp(g,.05,"#42a5f5",.1,1.53,.12); break; }
-      case "tasyol": for(let k=0;k<5;k++){ const s2=new T.Mesh(new T.CylinderGeometry(.14+(k%2)*.03,.15+(k%2)*.03,.04,7),DSTONE()); s2.position.set(-.32+k*.16,.02,((k*37)%5-2)*.06); s2.rotation.y=k; s2.receiveShadow=true; g.add(s2); } break;
+      case "tasyol": stonePath(g); break;
       case "piknik": { RBc(g,.95,.05,.5,.02,DCW(),0,.62,0); [-.36,.36].forEach(dz=>RBc(g,.95,.05,.2,.02,DCW(),0,.38,dz)); [-.38,.38].forEach(dx=>{ const a=B(g,.05,.66,.06,DCW2(),dx,0,.16); a.rotation.x=.35; const b2=B(g,.05,.66,.06,DCW2(),dx,0,-.16); b2.rotation.x=-.35; }); Cy(g,.07,.12,"#ef5350",.2,.67,0); Sp(g,.05,"#ffca28",-.15,.71,.05); break; }
       case "bisiklet": { B(g,.95,.05,.05,DIRON(),0,.45,-.25); for(let k=0;k<3;k++){ const rk=new T.Mesh(GK("Torus|"+[.18,.015,6,20,Math.PI].join(),()=>new T.TorusGeometry(.18,.015,6,20,Math.PI)),DIRON()); rk.position.set(-.32+k*.32,0,-.1); rk.rotation.y=Math.PI/2; g.add(rk); }
         [[-.16,"#e53935"],[.16,"#1e88e5"]].forEach(([px,c])=>{ const bk=new T.Group(); bk.position.set(px,0,.05); bk.rotation.y=Math.PI/2; g.add(bk); [-.22,.22].forEach(wz=>{ const w=new T.Mesh(GK("Torus|"+[.16,.018,6,20].join(),()=>new T.TorusGeometry(.16,.018,6,20)),M("#212121")); w.position.set(wz,.17,0); bk.add(w); }); B(bk,.42,.03,.03,M(c),0,.25,0); B(bk,.03,.2,.03,M(c),-.05,.25,0); RBc(bk,.1,.03,.05,.01,M("#263238"),-.05,.45,0); B(bk,.03,.03,.24,DIRON(),.2,.42,0); }); break; }
@@ -2768,14 +3056,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         const GOLD=M("#ffd54f",{metalness:.85,roughness:.25}), SILV=M("#cfd8dc",{metalness:.85,roughness:.25});
         const cup=(px,py,m,s)=>{ Cy(g,.05*s,.03,m,px,py,0); Cy(g,.012*s,.08*s,m,px,py+.03,0); const c=new T.Mesh(new T.LatheGeometry([[0,0],[.03,0],[.07,.06],[.075,.12]].map(q=>new T.Vector2(q[0]*s,q[1]*s)),14),m); c.position.set(px,py+.03+.08*s,0); g.add(c); };
         cup(-.18,.42,GOLD,1.2); cup(.15,.42,SILV,1); cup(0,.87,GOLD,1); B(g,.1,.12,.012,M("#d4af37",{metalness:.8,roughness:.3}),.2,.88,-.1); Sp(g,.05,GOLD,-.2,.93,0); B(g,.6,.02,.3,GLOW("#fff8e1",.7),0,1.27,0); break; }
-      case "agizmaketi": { Cy(g,.16,.7,M("#eceff1",{roughness:.3}),0,0,0); Cy(g,.22,.04,M("#eceff1",{roughness:.3}),0,.7,0);
-        const jaw=new T.Group(); jaw.position.y=.8; g.add(jaw); const gum=new T.Mesh(GK("Torus|"+[.16,.05,10,24,Math.PI].join(),()=>new T.TorusGeometry(.16,.05,10,24,Math.PI)),M("#f48fb1",{roughness:.5})); gum.rotation.x=-Math.PI/2; jaw.add(gum);
-        for(let k=0;k<12;k++){ const an=k/11*Math.PI; const tt=new T.Mesh(rbox(.04,.06,.04,.015),M("#ffffff",{roughness:.3})); tt.position.set(Math.cos(an)*.16,.02,-Math.sin(an)*.16); tt.rotation.y=an; jaw.add(tt); }
-        const up=jaw.clone(); up.position.y=.95; up.rotation.z=Math.PI; g.add(up); break; }
-      case "discfircasi": { RBc(g,.5,.12,.4,.04,DSTONE(),0,0,0); const br=new T.Group(); br.position.set(0,.12,0); br.rotation.z=.18; g.add(br);
-        const hd2=new T.Mesh(GK("Cylinder|"+[.06,.075,1.4,16].join(),()=>new T.CylinderGeometry(.06,.075,1.4,16)),M("#1e88e5",{roughness:.35})); hd2.position.y=.7; hd2.castShadow=true; br.add(hd2); RBc(br,.16,.36,.1,.05,M("#1e88e5",{roughness:.35}),0,1.4,0); RBc(br,.12,.2,.01,.02,M("#90caf9"),0,.6,.075);
-        for(let i=0;i<3;i++) for(let j=0;j<5;j++){ const bb=Cy(br,.018,.12,i%2?"#ffffff":"#4fc3f7",0,0,0); bb.rotation.x=Math.PI/2; bb.position.set(-.04+i*.04,1.5+j*.06,.11); }
-        const paste=new T.Mesh(GK("Torus|"+[.05,.03,8,16].join(),()=>new T.TorusGeometry(.05,.03,8,16)),M("#ffffff",{roughness:.3})); paste.position.set(0,1.62,.2); br.add(paste); Sp(br,.03,"#4fc3f7",0,1.66,.2); break; }
+      case "agizmaketi": typodont(g); break;
+      case "discfircasi": bigBrush(g); break;
       case "semsiye": { Cy(g,.3,.04,DCW(),0,.62,0); Cy(g,.025,.62,DIRON(),0,0,0); Cy(g,.02,1.05,M("#eceff1"),0,.66,0);
         for(let k=0;k<8;k++){ const pc=new T.Mesh(GK("Cone|"+[.7,.28,3,1,true,k/8*Math.PI*2,Math.PI*2/8].join(),()=>new T.ConeGeometry(.7,.28,3,1,true,k/8*Math.PI*2,Math.PI*2/8)),M(k%2?"#e53935":"#ffffff",{side:T.DoubleSide,roughness:.7})); pc.position.y=1.72; pc.castShadow=true; g.add(pc); }
         Sp(g,.04,M("#eceff1"),0,1.87,0); [[-.45,0],[.45,Math.PI]].forEach(([dx,ry])=>{ const ch=new T.Group(); ch.position.set(dx,0,0); ch.rotation.y=ry+Math.PI/2; g.add(ch); RBc(ch,.28,.04,.28,.02,DCW(),0,.38,0); RBc(ch,.28,.3,.04,.02,DCW(),0,.4,-.13); [-1,1].forEach(s=>[-1,1].forEach(t2=>Cy(ch,.012,.38,DIRON(),s*.11,0,t2*.11))); }); break; }
@@ -3344,7 +3626,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       walkers.forEach(w=>{ if(!w.active) return;
         if(w.kioskT>0){ w.kioskT-=dt; if(w.kioskT<=0){ w.kioskT=0; const f=w.kioskCb; w.kioskCb=null; f&&f(); } }
         if(w.drinkT>0){ w.drinkT-=dt; if(w.drinkT<=0){ w.drinkT=0; const seat=w.seat; if(w.wait&&!w.st&&seat){ move(w,tp(here(w),seat.tile).concat([[seat.x,seat.z]]),()=>{ w.errand=null; if(w.wait&&w.seat===seat){ pose(w,"sit"); w.yawT=seat.rot||0; } }); } else w.errand=null; } } });
-      if(REC.water){ waterT-=dt; if(waterT<=0){ waterT=11+Math.random()*14; const cands=walkers.filter(w=>w.active&&w.wait&&w.seat&&!w.seat.kid&&!w.path&&!w.st&&!w.hasTea&&!w.teaBy&&!w.errand&&w.pz==="sit"&&!(w.type&&w.type.k==="cocuk"));
+      if(REC.water){ waterT-=dt; if(waterT<=0){ waterT=REC.water.fast? 6+Math.random()*8 : 11+Math.random()*14; const cands=walkers.filter(w=>w.active&&w.wait&&w.seat&&!w.seat.kid&&!w.path&&!w.st&&!w.hasTea&&!w.teaBy&&!w.errand&&w.pz==="sit"&&!(w.type&&w.type.k==="cocuk"));
           if(cands.length){ const w=cands[Math.floor(Math.random()*cands.length)], Wt=REC.water; w.errand="water"; pose(w,"stand"); move(w,tp(here(w),[Math.floor(Wt.sx),Math.floor(Wt.sz)]).concat([[Wt.sx,Wt.sz]]),()=>{ if(w.errand==="water"&&w.wait&&!w.st){ w.drinkT=3.2; w.yawT=Wt.face; } else w.errand=null; }); } } }
       walkers.forEach(w=>{ if(!w.active||!w.path) return; const {P,seg,L}=w.path; const ox=w.g.position.x, oz=w.g.position.z; w.p+=dt*1.15*(w.type.speed||1); let dd=Math.min(w.p,L);
         for(let i=0;i<seg.length;i++){ if(dd<=seg[i]||i===seg.length-1){ const f=seg[i]?Math.min(1,dd/seg[i]):1; const x=P[i][0]+(P[i+1][0]-P[i][0])*f, z=P[i][1]+(P[i+1][1]-P[i][1])*f; const inB=x>=0&&x<=W&&z>=0&&z<=D;
@@ -3598,13 +3880,63 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     cars.forEach(c=>{ c.o.position.x+=c.v*dt; if(c.o.position.x>W+30) c.o.position.x=-30; if(c.o.position.x<-30) c.o.position.x=W+30; });
     if(typeof stepWalkers==="function") stepWalkers(dt,now);
     renderer.render(scene,cam); placeTags(); requestAnimationFrame(frame); };
+  /* 🏗 AŞAMA TAMAMLANDI: yeni odaların duvarları yerden yükselir, mobilyalar yerine oturur, toz kalkar, konfeti */
+  if(JB){ (function buildFx(){
+    const stg=CLINIC_BUILDS[build-1]||{t:""}, newRooms=rooms.filter(r=>r.ok && (ROOM_DEF[r.id]||{}).tier===build);
+    const banner=()=>{ const el=h("div",{class:"c3d-buildfx",role:"status"}, h("b",null,`🏗 Aşama ${build} tamamlandı!`), h("span",null,stg.t),
+        newRooms.length? h("small",null,"Yeni: "+newRooms.map(r=>(ROOM_DEF[r.id]||{}).t||r.id).join(" · ")) : null,
+        build<CLINIC_BUILDS.length? h("small",{class:"nx"},`Sıradaki: ${CLINIC_BUILDS[build].t}`) : h("small",{class:"nx"},"🏆 Tüm inşaat aşamaları bitti!"));
+      overlay.append(el); setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),700); },5200); try{ confetti(70); }catch(e){} };
+    if(RM){ setTimeout(banner,250); return; }
+    // odak: yeni odalar ya da tüm bina
+    let fx=W/2, fz=D/2; if(newRooms.length){ fx=newRooms.reduce((a,r)=>a+r.x+r.w/2,0)/newRooms.length; fz=newRooms.reduce((a,r)=>a+r.y+r.d/2,0)/newRooms.length; }
+    try{ flyTo({tx:fx,tz:fz,dist: newRooms.length? (mob?13:11) : (mob?24:20), pitch: newRooms.length? .84 : .7, yaw:st.yaw+(newRooms.length? .3 : .8)}); }catch(e){}
+    const BX3=new T.Box3(), items=RISE.map(it=>{ BX3.setFromObject(it.o); const c=new T.Vector3(); BX3.getCenter(c);
+      const grp=it.o.isGroup, d=Math.hypot(c.x-fx,c.z-fz), tall=(BX3.max.y-BX3.min.y)>.3;
+      const delay= it.kind==="pour"? 0 : it.kind==="wall"? .35+Math.min(.5,d*.05) : (grp? .95 : tall? .45 : .25)+Math.min(.55,d*.09);
+      return Object.assign(it,{y0:it.o.position.y, base:BX3.min.y, s0:it.o.scale.clone(), c, delay, grp, started:false}); });
+    const apply=(it,e)=>{ const o=it.o, s=Math.max(.001,e);
+      if(it.kind==="pour"){ o.scale.x=it.s0.x*s; o.scale.z=it.s0.z*Math.max(.001,Math.min(1,e*1.4)); }
+      else if(it.kind==="wall"){ o.scale.y=it.s0.y*s; }
+      else if(it.grp){ o.scale.set(it.s0.x*s,it.s0.y*s,it.s0.z*s); }
+      else { o.scale.y=it.s0.y*s; o.position.y=it.base+(it.y0-it.base)*s; } };
+    items.forEach(it=>apply(it,0));
+    const DUST=M("#f1e9dc",{roughness:1,transparent:true,opacity:.4,depthWrite:false}), GOLD=GLOW("#ffd54f",1.2);
+    const puffs=[]; const puff=(x,y,z,gold)=>{ if(puffs.length>60) return; const m=new T.Mesh(GEO.sph,gold? GOLD.clone() : DUST.clone()); m.material.transparent=true; m.scale.setScalar(.05); m.position.set(x,y+.05,z); m.userData.dyn=true; scene.add(m);
+      puffs.push({m,t:0,vx:(Math.random()-.5)*.6,vz:(Math.random()-.5)*.6,vy: gold? .5+Math.random()*.4 : .18+Math.random()*.2,gold}); };
+    let t=-.35, done=false, bannerShown=false;
+    TICKS.push(dt=>{ if(done && !puffs.length) return; t+=Math.min(dt,.05);
+      items.forEach(it=>{ const dur= it.kind==="pour"? 1.1 : it.grp? .55 : .8, k=Math.min(1,Math.max(0,(t-it.delay)/dur));
+        if(k>0 && !it.started){ it.started=true; if(it.kind!=="pour"){ for(let n=0;n<(it.grp?1:2);n++) puff(it.c.x+(Math.random()-.5)*.4,it.base,it.c.z+(Math.random()-.5)*.4,false); } }
+        const e= it.grp? 1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2) : 1-Math.pow(1-k,3); apply(it, k>=1? 1 : e); });
+      if(!items.length && t>0 && t<1.6 && Math.random()<.45) puff(fx+(Math.random()-.5)*Math.min(W,8),.15,fz+(Math.random()-.5)*Math.min(D,6),true);
+      if(!bannerShown && t>(items.length? 1.7 : .9)){ bannerShown=true; banner(); for(let n=0;n<14;n++) puff(fx+(Math.random()-.5)*2.4,.3,fz+(Math.random()-.5)*2,true); }
+      if(t>3.2) done=true;
+      for(let i=puffs.length-1;i>=0;i--){ const p=puffs[i]; p.t+=dt; const k=p.t/(p.gold?1.5:1.2); p.m.position.x+=p.vx*dt; p.m.position.z+=p.vz*dt; p.m.position.y+=p.vy*dt; p.m.scale.setScalar(p.gold? .035 : .06+k*.28); p.m.material.opacity=(p.gold?.95:.4)*(1-k)*(1-k);
+        if(k>=1){ scene.remove(p.m); p.m.material.dispose(); puffs.splice(i,1); } } });
+    if(!mob){ try{ stage.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} }
+  })(); }
   if(ANIM && !RO && ISO_STATE.follow && walkers.length) startFollow();
-  window.__c3d={follow:()=>follow&&{on:true,who:follow.w?walkers.indexOf(follow.w):-1,cap:FCAP.textContent},startFollow,renderer,scene,cam,BX:snap.BX,BY:snap.BY,block:[...BLOCK],live:LIVE,dentalChair,pickable,nav:()=>({gates:[...GATES_EXPORT], rooms:rooms.map(r=>({id:r.id,x:r.x,y:r.y,w:r.w,d:r.d,doors:DOORS(r).map(o=>[o.side,o.x,o.y])})), W, D, ent}),perf:()=>({q:Q3,fps:perf.last}),CK,specFor,T,occ:[...OCC],cam3d:st,walkers:(typeof walkers!=="undefined")?walkers:[],chairs:CH_SLOTS,seats:SEATS};
+  /* 🖼 mağaza küçük resimleri: dekorun gerçek 3B modeli, aynı WebGL bağlamında bir çizim hedefine çizilir */
+  const thumbOf=(t)=>{ const TC=window.__decorThumbs||(window.__decorThumbs=new Map()); if(TC.has(t)) return TC.get(t); if(!DECOR[t]||!stage.isConnected) return null;
+    const N=256, TS=new T.Scene(), envOn=!!scene.environment; if(envOn) TS.environment=scene.environment;
+    TS.add(new T.HemisphereLight(0xf3f8ff,0x7fa87f,envOn? .3 : .7)); const dl=new T.DirectionalLight(0xfff4e2,envOn? 1.15 : 1.0); dl.position.set(-1.6,4,2.6); TS.add(dl); if(!envOn) TS.add(new T.AmbientLight(0xffffff,.15));
+    const n0=scene.children.length; let g=null; try{ g=decorNew(t,0,0); }catch(e){ return null; } scene.children.slice(n0).forEach(o=>scene.remove(o)); g.position.set(0,0,0); TS.add(g);
+    const box=new T.Box3().setFromObject(g); if(box.isEmpty()) return null; const c=box.getCenter(new T.Vector3()), sz=box.getSize(new T.Vector3()); const r=Math.max(.32,Math.hypot(sz.x,sz.y,sz.z)/2);
+    const cm=new T.PerspectiveCamera(26,1,.02,40); const dir=new T.Vector3(.9,.78,1.25).normalize(); cm.position.copy(c).addScaledVector(dir,r/Math.sin(13*Math.PI/180)); cm.lookAt(c);
+    const rt=new T.WebGLRenderTarget(N,N); rt.texture.encoding=T.sRGBEncoding; const pT=renderer.getRenderTarget(), pC=renderer.getClearColor(new T.Color()), pA=renderer.getClearAlpha(), pS=renderer.shadowMap.autoUpdate;
+    let url=null; try{ renderer.shadowMap.autoUpdate=false; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000,0); renderer.clear(); renderer.render(TS,cm);
+      const buf=new Uint8Array(N*N*4); renderer.readRenderTargetPixels(rt,0,0,N,N,buf);
+      const cv=document.createElement("canvas"); cv.width=cv.height=N; const cx=cv.getContext("2d"), id=cx.createImageData(N,N); for(let y=0;y<N;y++) id.data.set(buf.subarray((N-1-y)*N*4,(N-y)*N*4),y*N*4); cx.putImageData(id,0,0);
+      const o=document.createElement("canvas"); o.width=o.height=160; const ox=o.getContext("2d"); ox.imageSmoothingQuality="high"; ox.drawImage(cv,0,0,160,160); url=o.toDataURL("image/png");
+    }catch(e){ url=null; } finally { renderer.setRenderTarget(pT); renderer.setClearColor(pC,pA); renderer.shadowMap.autoUpdate=pS; rt.dispose(); TS.remove(g); }
+    if(url) TC.set(t,url); return url; };
+  window.__c3d={thumb:thumbOf,follow:()=>follow&&{on:true,who:follow.w?walkers.indexOf(follow.w):-1,cap:FCAP.textContent},startFollow,renderer,scene,cam,BX:snap.BX,BY:snap.BY,block:[...BLOCK],live:LIVE,dentalChair,pickable,nav:()=>({gates:[...GATES_EXPORT], rooms:rooms.map(r=>({id:r.id,x:r.x,y:r.y,w:r.w,d:r.d,doors:DOORS(r).map(o=>[o.side,o.x,o.y])})), W, D, ent}),perf:()=>({q:Q3,fps:perf.last}),CK,specFor,T,occ:[...OCC],cam3d:st,walkers:(typeof walkers!=="undefined")?walkers:[],chairs:CH_SLOTS,seats:SEATS};
   requestAnimationFrame(frame);
   cleanups.push(()=>{});
 }
 
-renderClinicIso=function(opts){ opts=opts||{}; if(use3D(opts)) return renderClinic3D(opts,clinicNoGL); return clinicNoGL(opts); };
+renderClinicIso=function(opts){ opts=opts||{}; if(!opts.readOnly){ try{ const mg=recUpMigrate(); if(mg) setTimeout(()=>toast(`🛋 Bekleme eşyaların resepsiyona taşındı${mg.moved.length?": "+mg.moved.map(k=>REC_BY[k].t).join(", "):""}${mg.refund?` · fazlalar için 🪙 ${fmt(mg.refund)} iade edildi`:""}.`),600); }catch(e){} } if(use3D(opts)) return renderClinic3D(opts,clinicNoGL); return clinicNoGL(opts); };
 
 function mergeStatic3D(T,scene){
   scene.updateMatrixWorld(true);
@@ -3664,14 +3996,115 @@ function leagueState(){
 function leagueAdd(n){ const L=leagueState(); L.pts+=Math.max(0,Math.round(n)); }
 const CASE_EVERY=20*60000;
 const COMPLAINTS={endo:["Gece zonklayan ağrım var, sıcak içince artıyor.","Kanal tedavim yarım kaldı, dişim hassas.","Soğuk su içince dişim sızlıyor."],perio:["Diş fırçalarken dişetlerim kanıyor.","Ağzımda kötü koku var, dişim sallanıyor.","Diş taşı temizliği yaptırmak istiyorum."],cer:["Yirmi yaş dişim şişti, ağzımı açamıyorum.","Diş çekimi için randevum vardı.","Dişim kırıldı, çekilmesi gerekiyor mu?"],abut:["İmplantımın etrafı kızardı.","İmplant üstü kronum gevşedi."],olcu:["Yeni kron için ölçü alınacaktı.","Ölçü alınırken midem bulanıyor."],tam:["Protezim damağımı vuruyor.","Protezim konuşurken düşüyor."],gecici:["Geçici kronum düştü!","Geçici dişim çok hassas."],pedo:["Çocuğumun süt dişi erken çekildi.","Çocuğumun azı dişinde derin çürük var."],restor:["Dolgum düştü.","Ön dişimdeki dolgunun rengi değişti."],steril:["Sağlık müdürlüğü denetimi geldi!","Hasta, aletlerin steril olup olmadığını soruyor."],asistan:["Hasta koltukta fenalaştı!","Yeni hasta kaydı ve anamnez gerekiyor."],radyo:["Hamile hasta röntgen çekilmesini istiyor.","Panoramik film çekilecek."],pato:["Çenemde ağrısız bir şişlik var, röntgen çekildi.","Rutin röntgende çenede bir gölge görüldü."],orto:["Dişlerim çapraşık, tel taktırmak istiyorum.","Çocuğumun dişleri öne doğru çıkık."]};
+/* 🗣 K36: hasta şikayeti sorunun konusuna göre seçilir; yaşa/cinsiyete uygun hasta, çocuklarda veli konuşur */
+const CASE_TALK={
+ endo:[
+  {c:"Gece zonklayan ağrım var, sıcak içince artıyor.",k:/ağrı|pulpit|pulpa|vital|sıcak|tanı|perküsyon|palpasyon|inspeksiyon|anamnez|şikayet|apse|nekroz|test/i},
+  {c:"Soğuk su içince dişim sızlıyor.",k:/soğuk|hassas|duyarlı|elektrikli pulpa|dentin/i},
+  {c:"Kanal tedavim yarım kaldı, dişim hassas.",k:/kanal|eğe|güta|pat\b|patı|irrigasyon|NaOCl|hipoklorit|lentülo|spreader|plugger|kağıt kon|apeks|endomotor|giriş kavitesi|geçici dolgu|endoblok|endobox|kondens|şekillendir|kök ucu|EDTA/i},
+  {c:"Kanal tedavim başlıyor; ağzıma lastik örtü takılacakmış.",k:/rubber|dam\b|klemp|lastik örtü|izolasyon|çerçeve|örtü/i}
+ ],
+ perio:[
+  {c:"Diş fırçalarken dişetlerim kanıyor.",k:/kana|gingivit|dişeti|iltihap|fırça|diş ipi|ara yüz|arayüz|plak|ağız hijyeni|bass|interdental/i},
+  {c:"Ağzımda kötü koku var, dişim sallanıyor.",k:/periodontit|cep|mobilite|sallan|kemik kayb|koku|sonda|ataşman|furkasyon|çekilme|resesyon/i,a:[38,75]},
+  {c:"Diş taşı temizliği yaptırmak istiyorum.",k:/taş|kalkulus|küret|skaler|ultrasonik|kavitron|polisaj|cila|lastik kon|aerosol|detartraj|kök yüzeyi|frez|apex/i},
+  {c:"Dişeti ameliyatı olacağım, nelere dikkat etmeliyim?",k:/cerrahi|gingivektomi|flep|periodontal pat|bıçak|dikiş|sütür|greft/i,a:[30,70]}
+ ],
+ cer:[
+  {c:"Yirmi yaş dişim şişti, ağzımı açamıyorum.",k:/yirmi|20 yaş|gömülü|şiş|trismus|perikoronit|enfeksiyon|apse|antibiyotik|selülit/i,a:[18,32]},
+  {c:"Çekimden önce iğne yapılacakmış, çok korkuyorum.",k:/anestez|karpül|enjektör|infiltrasyon|blok|iğne|lokal|vazokonstrik|adrenalin/i},
+  {c:"Kan sulandırıcı kullanıyorum, dişim çekilebilir mi?",k:/kan sulandırıcı|antikoagülan|aspirin|tansiyon|diyabet|sistemik|anamnez|ilaç|kalp/i,a:[50,85]},
+  {c:"Dişim çekildi ama kanama durmuyor.",k:/kanama|pıhtı|alveolit|kuru soket|çekim sonrası|tampon|buz|24 saat/i},
+  {c:"İmplant ameliyatım bugün.",k:/implant|frezle|serum fizyolojik|osteotomi|cerrahi örtü/i,a:[35,75]},
+  {c:"Diş çekimi için randevum vardı.",k:/çekim|elevatör|davye|kök|soket|alveol|spanç|bistüri|portegü|ekartör|aspiratör|kemik|frez|cerrahi|steril|alet|tepsi|sırasına/i}
+ ],
+ olcu:[
+  {c:"Yeni kron için ölçü alınacaktı.",k:/silikon|polieter|kord|retraksiyon|hassas ölçü|kron|ilave|adisyon|kondansasyon|kartuş|karıştırma ucu|çift|sulkus|dijital|tarayıcı|ağız içi/i},
+  {c:"Ölçü alınırken midem bulanıyor.",k:/aljinat|öğürme|bulantı|kaşık|anatomik|irreversibl|hidrokolloid|jelleş|sertleşme süresi|delikli/i},
+  {c:"Ölçümden model hazırlanacakmış; ölçü nasıl korunuyor?",k:/model|alçı|day|tip|vibratör|dök|adeziv|dezenfek|sakla|boyut|nem/i}
+ ],
+ tam:[
+  {c:"Protezim damağımı vuruyor.",k:/vur|yara|tahriş|aft|basınç|rölyef|uyum|rebaz|astar|düzelt|kenar|ülser/i,a:[58,88]},
+  {c:"Protezim konuşurken düşüyor.",k:/tutuculuk|retansiyon|konuşma|fonasyon|kapanış|dikey boyut|mum duvar|artikülatör|diş dizimi|prova|oklüzyon|mum/i,a:[58,88]},
+  {c:"Protezimi nasıl temizleyip saklamalıyım?",k:/temizle|sakla|su dolu|fırça|gece|bakım|kırıl|onar|kuru/i,a:[58,88]},
+  {c:"İlk kez protez yaptıracağım, süreç nasıl işliyor?",k:/anatomik|bazplak|akrilik|teslim|hareketli|sabit|inley|onley|tam protez|bölümlü|ölçü|kaşık|model/i,a:[55,85]}
+ ],
+ gecici:[
+  {c:"Geçici kronum düştü!",k:/simant|yapıştır|düş|geçici siman|tutucu|ayrıl/i},
+  {c:"Geçici dişim çok hassas.",k:/hassas|pulpa|ısı|kenar|tahriş|dişeti|temizle|plak/i},
+  {c:"Dişime kron yapılacak, geçici diş takılacakmış.",k:/geçici kron|polikarbonat|akrilik|bisakril|CAD|3D|yazıcı|hazır|kalıp|köprü|kron|zorunlu|blok|disk/i}
+ ],
+ abut:[
+  {c:"İmplantımın etrafı kızardı.",k:/periimplant|mukozit|iltihap|kızar|kanama|plastik sonda|metal sonda|temizlik|hijyen|plak|sonda/i,a:[35,78]},
+  {c:"İmplant üstü kronum gevşedi.",k:/vida|gevşe|tork|simante|vida tutuculu|bağlantı|anahtar|sık/i,a:[35,78]},
+  {c:"İmplantlarıma kron takılacak.",k:/ölçü|transfer|analog|iyileşme başlığı|geçici abutment|çıkış profili|kron|protez|ambalaj|abutment|dişeti şekil/i,a:[35,78]}
+ ],
+ pedo:[
+  {c:"Çocuğumun süt dişi erken çekildi, yeri boş kaldı.",k:/yer tutucu|erken kayıp|erken kayb|boşluk|sürme|sür|daimi diş|süt molar|süt kesici|ark|kayma/i,a:[5,10],par:1},
+  {c:"Çocuğumun azı dişinde derin çürük var.",k:/çürük|pulpotomi|pulpektomi|kuafaj|amputasyon|formokrezol|pulpa|paslanmaz|dolgu|kompomer|flor|fissür|örtücü|koruyucu|vernik|kron/i,a:[5,11],par:1},
+  {c:"Çocuğum dişçiden çok korkuyor.",k:/davranış|korku|anlat.?göster|iletişim|ödül|sedasyon|anksiyete|kaygı|ağla/i,a:[4,9],par:1},
+  {c:"Çocuğum düştü, ön dişi kırıldı.",k:/travma|kırık|avülsiyon|lüksasyon|darbe|düş/i,a:[6,12],par:1},
+  {c:"Çocuğumun protezi var, nasıl kullanmalı?",k:/protez|uyu|spor/i,a:[4,9],par:1},
+  {c:"Çocuğumun dişleri kaç tane olmalı, düzgün mü sürüyor?",k:/süt dişlenme|süt diş|20 diş|karma dişlenme|sürme sırası|dişlenme/i,a:[3,8],par:1}
+ ],
+ steril:[
+  {c:"Sağlık müdürlüğü denetimi geldi; sterilizasyon kayıtları soruluyor.",k:/kayıt|indikatör|biyolojik|kimyasal|test|denetim|validasyon|bowie|spor|kontrol/i,by:"Klinik sorumlusu",ic:"📋"},
+  {c:"Aletleriniz steril mi? Paketi önümde açar mısınız?",k:/steril|paket|otoklav|poşet|sakla|son kullanma|tarih|kuru|dolap/i},
+  {c:"Kirli aletler yıkama ünitesine geldi; doğru sırayla yapalım.",k:/yıka|ultrasonik|temizle|dezenfek|fırça|ön temizlik|kurula|yağla/i,by:"Sterilizasyon sorumlusu",ic:"🧽"},
+  {c:"Kan bulaşından korkuyorum; eldiveni değiştirdiniz mi?",k:/hepatit|HIV|enfeksiyon|bulaş|çapraz|aşı|maske|gözlük|önlük|kişisel koruyucu|delici|kesici|atık|eldiven|el hijyen|antiseptik/i}
+ ],
+ asistan:[
+  {c:"Hasta koltukta fenalaştı!",k:/acil|bayıl|senkop|şok|hipoglisemi|nefes|kalp|resüsitasyon|ilk yardım|alerji|anafilaksi|tansiyon|fenalaş|astım|nöbet/i,by:"Hekim",ic:"🧑‍⚕️"},
+  {c:"İlk kez geliyorum; kaydımı yapar mısınız?",k:/anamnez|kayıt|form|onam|bilgi|gizli|randevu|dosya|hasta hakları|iletişim/i},
+  {c:"Tedaviye başlıyoruz; aspiratörü alır mısın?",k:/dört el|aspira|alet|uzat|transfer|çalışma alan|pozisyon|saat|koltuk|reflektör|ışık/i,by:"Hekim",ic:"🧑‍⚕️"},
+  {c:"Turbin su vermiyor; ünite kontrol edilmeli.",k:/turbin|anguldruva|piyasemen|ünit|kompresör|bakım|yağla|su soğutma|motor/i,by:"Hekim",ic:"🧑‍⚕️"}
+ ],
+ restor:[
+  {c:"Dolgum düştü.",k:/amalgam|kompozit|cam iyonomer|bağla|adeziv|asit|bond|matris|kavite|sınıf|kondens|tutucu/i},
+  {c:"Ön dişimdeki dolgunun rengi değişti.",k:/renk|estetik|polisaj|cila|ışık|polimeriz|sakla/i},
+  {c:"Dolgudan sonra dişim hassaslaştı.",k:/hassas|kaide|liner|kalsiyum hidroksit|pulpa|derin|ısı/i}
+ ],
+ radyo:[
+  {c:"Hamileyim; röntgen çekilmesi gerekiyor mu?",k:/hamile|gebe|kurşun|koruyucu|doz|ALARA|radyasyon|dozimetre|tiroid/i,a:[22,40],g:"f"},
+  {c:"Panoramik röntgen çekilecekmiş, nelere dikkat etmeliyim?",k:/panoramik|takı|metal|pozisyon|ısır|frankfurt|hareket|dil|sefalometrik/i},
+  {c:"Dişimin tek röntgeni çekilecek.",k:/periapikal|paralel|açıortay|bitewing|okluzal|film|sensör|fosfor|tutucu|ışın|kon/i},
+  {c:"Röntgen görüntüm bulanık çıktı, tekrar mı çekilecek?",k:/banyo|developer|fixer|kararma|hata|artefakt|bulanık|yoğunluk|kontrast|kV|mA|görüntü kalite|silik/i},
+  {c:"İmplant için üç boyutlu tomografi istendi.",k:/CBCT|tomografi|üç boyut|3B|konik/i,a:[30,75]}
+ ],
+ pato:[
+  {c:"Çenemde ağrısız bir şişlik var, röntgen çekildi.",k:/kist|tümör|ameloblastom|keratokist|şişlik|ekspansiyon|odontojenik|odontom|miksom|sementoblastom/i},
+  {c:"Rutin röntgende çenede bir gölge görüldü.",k:/radyolüsent|radyoopak|opasite|lezyon|görüntü|anatomik|fossa|kanal|foramen|sinüs|kemik|kalsifik/i},
+  {c:"Ağzımda geçmeyen bir yara var.",k:/ülser|aft|lökoplaki|liken|kanser|karsinom|beyaz|kırmızı|mukoza|biyopsi/i,a:[30,80]}
+ ],
+ orto:[
+  {c:"Dişlerim çapraşık, tel taktırmak istiyorum.",k:/braket|tel|ark|çapraşık|sabit|ligatür|bant|yapıştır|apareyl/i,a:[12,30]},
+  {c:"Çocuğumun dişleri öne doğru çıkık.",k:/sınıf II|overjet|çıkık|alışkanlık|parmak emme|fonksiyonel|büyüme|çene gelişim/i,a:[8,12],par:1},
+  {c:"Tellerim yanağımı yaralıyor.",k:/yara|mum|tahriş|acil|kop|kırıl|ağrı/i,a:[12,25]},
+  {c:"Tel tedavim bitti, pekiştirme plağı verilecekmiş.",k:/pekiştir|retainer|nüks|hareketli plak|hawley|essix/i,a:[13,30]}
+ ]
+};
+const CASE_GEN={endo:"Kanal tedavisi kontrolüne geldim.",perio:"Dişetlerimi kontrol ettirmek istiyorum.",cer:"Cerrahi işlem için randevum vardı.",olcu:"Ölçü randevum vardı.",tam:"Protez kontrolüne geldim.",gecici:"Kron-köprü tedavim devam ediyor.",abut:"İmplant kontrolüne geldim.",pedo:"Çocuğumun diş kontrolü için geldik.",steril:"Enfeksiyon kontrol listesi bugün doldurulacak.",asistan:"Klinikte yoğun bir gün başlıyor.",restor:"Dolgu randevum vardı.",radyo:"Röntgen çekimi için yönlendirildim.",pato:"Röntgen bulgum incelenecek.",orto:"Ortodonti kontrolüne geldim."};
+const CASE_GEN_AGE={tam:[58,88],abut:[35,78],pedo:[4,10]};
+const PNAMES_F=new Set(["Ayşe","Zeynep","Elif","Fatma","Selin","Büşra","Derya","Melek","Nur","Ece"]);
+function caseQText(x){ return [x.q,(x.o&&x.o[0])||"",x.e||""].join(" "); }
+function caseTalkFor(mod,q){ const cnt=(t,k)=>(String(t||"").match(new RegExp(k.source,"gi"))||[]).length; let best=[], bs=0;
+  (CASE_TALK[mod]||[]).forEach(c=>{ const n=2*cnt(q.q,c.k)+1.5*cnt(q.o&&q.o[0],c.k)+cnt(q.e,c.k); if(n>bs){ bs=n; best=[c]; } else if(n>0 && n===bs) best.push(c); });
+  if(best.length) return best[Math.floor(Math.random()*best.length)];
+  const role={steril:["Klinik sorumlusu","📋"],asistan:["Hekim","🧑‍⚕️"]}[mod];
+  return Object.assign({c:CASE_GEN[mod]||"Kontrol randevum vardı.",a:CASE_GEN_AGE[mod],par:mod==="pedo"?1:0}, role? {by:role[0],ic:role[1]} : {}); }
+function caseIcon(cs){ if(cs.by && cs.byIc) return cs.byIc; const a=cs.age||30, f=cs.g==="f"||(!cs.g && PNAMES_F.has(cs.name)); return a<13? (f?"👧":"👦") : a<18? "🧑" : a>=60? (f?"👵":"👴") : (f?"👩":"👨"); }
 const PNAMES=["Ayşe","Mehmet","Zeynep","Mustafa","Elif","Ahmet","Fatma","Emre","Selin","Hasan","Büşra","Can","Derya","Yusuf","Melek","Kerem","Nur","Ali","Ece","Ömer"];
 function newCase(){
   const mods=MODS.map(m=>m.id).filter(id=>SEL.has(id) && COMPLAINTS[id] && P.mcq.some(x=>x.m===id));
   if(!mods.length) return null;
   const r=Math.random, mod=mods[Math.floor(r()*mods.length)];
   let pool=P.mcq.filter(x=>x.m===mod); if(mod==="pato"){ const im=pool.filter(x=>x.img); if(im.length && r()<.6) pool=im; }
-  const q=pool[Math.floor(r()*pool.length)], cl=COMPLAINTS[mod];
-  return {id:Date.now()+"-"+Math.floor(r()*1e6), mod, qid:q.id, name:PNAMES[Math.floor(r()*PNAMES.length)], age:18+Math.floor(r()*60), complaint:cl[Math.floor(r()*cl.length)], urgent:r()<(.25+.08*facLv("ambulans"))};
+  const q=pool[Math.floor(r()*pool.length)], tk=caseTalkFor(mod,q);
+  const ar=tk.a||[18,78], age=ar[0]+Math.floor(r()*(ar[1]-ar[0]+1));
+  const NF=PNAMES.filter(n=>PNAMES_F.has(n)), name= tk.g==="f"? NF[Math.floor(r()*NF.length)] : PNAMES[Math.floor(r()*PNAMES.length)];
+  const cs={id:Date.now()+"-"+Math.floor(r()*1e6), mod, qid:q.id, name, age, complaint:tk.c, urgent:r()<(.25+.08*facLv("ambulans"))};
+  if(tk.par) cs.par=r()<.5? "annesi" : "babası"; if(tk.g) cs.g=tk.g; if(tk.by){ cs.by=tk.by; cs.byIc=tk.ic||"🧑‍⚕️"; }
+  return cs;
 }
 function casesState(){
   const now=Date.now(); if(!S.cases) S.cases={q:[],last:0,day:"",n:0,solved:0,failed:0,streak:0};
@@ -3716,8 +4149,8 @@ function openCase(cs, after){
   }
   const m=h("div",{class:"modal case-modal",role:"dialog","aria-modal":"true","aria-label":"Hasta muayenesi"},
     h("div",{class:"box case-box"},
-      h("div",{class:"case-head"}, h("span",{class:"case-av"}, cs.clean?"🧽":cs.scan?"📷":cs.maint?"🔧":cs.vip?"🧳":cs.urgent?"🚑":"🧑"), h("div",null, h("b",null, `${cs.name}${cs.age?`, ${cs.age} yaş`:""}${cs.country?` · ${cs.country}`:""}`), h("p",{class:"small muted"}, MOD[cs.mod].name, " · ", diffChip(it.d))), cs.clean? h("span",{class:"case-urgent maint"},"HİJYEN") : cs.scan? h("span",{class:"case-urgent maint"},"ÇEKİM") : cs.vip? h("span",{class:"case-urgent vip"},"VIP") : cs.maint? h("span",{class:"case-urgent maint"},"BAKIM") : cs.urgent? h("span",{class:"case-urgent"},"ACİL") : null),
-      h("p",{class:"case-complaint"}, "“"+cs.complaint+"”"), tw,
+      h("div",{class:"case-head"}, h("span",{class:"case-av"}, cs.clean?"🧽":cs.scan?"📷":cs.maint?"🔧":cs.vip?"🧳":cs.urgent?"🚑":caseIcon(cs)), h("div",null, h("b",null, `${cs.name}${cs.age?`, ${cs.age} yaş`:""}${cs.country?` · ${cs.country}`:""}`), h("p",{class:"small muted"}, MOD[cs.mod].name, " · ", diffChip(it.d))), cs.clean? h("span",{class:"case-urgent maint"},"HİJYEN") : cs.scan? h("span",{class:"case-urgent maint"},"ÇEKİM") : cs.vip? h("span",{class:"case-urgent vip"},"VIP") : cs.maint? h("span",{class:"case-urgent maint"},"BAKIM") : cs.urgent? h("span",{class:"case-urgent"},"ACİL") : null),
+      h("p",{class:"case-complaint"}, "“"+cs.complaint+"”", cs.par? h("small",{class:"case-by"}," — "+cs.par) : cs.by? h("small",{class:"case-by"}," — "+cs.by) : null), tw,
       it.img? h("div",{class:"qimg small"}, h("img",{src:it.img,alt:"Hastanın radyografı"})) : null,
       h("p",{class:"qtext case-q"}, it.q), h("div",{class:"opts"}, btns), fb));
   document.body.append(m);
@@ -3727,22 +4160,22 @@ function clinicSnap(){ const sn=clinicSnap0(); try{ const ob=socialOutbox(); if(
   try{ const c=S.clinic, T2=c.theme&&c.theme.cur? THEMES[c.theme.cur] : null; const rc=(c.roomColors||{}).reception;
     sn.fx={th:(c.theme&&c.theme.cur)||"", fs:((c.floorStyle||{}).reception)||"parke", ac: rc || (T2? ({modern:"#5c7c8a",cocuk:"#f28c28",luks:"#8d6e63",doga:"#43a047"})[c.theme.cur] : "#26a69a")}; }catch(e){}
   return sn; }
-function clinicSnap0(){ const c=S.clinic, o={}; Object.keys(c.owned||{}).forEach(k=>{ if(c.owned[k]>0) o[k]=c.owned[k]; }); return {land:c.landTier, build:c.buildTier, owned:o, rk:clinicRank().i, rep:clinicRep(), decor:(c.decor||[]).slice(0,80).map(d=>({t:d.t,x:d.x,y:d.y,id:d.id})), colors:c.roomColors||{}, layout:Array.isArray(c.layout)?c.layout:null, lv:c.lv||{}}; }
+function clinicSnap0(){ const c=S.clinic, o={}; Object.keys(c.owned||{}).forEach(k=>{ if(c.owned[k]>0) o[k]=c.owned[k]; }); return {land:c.landTier, build:c.buildTier, owned:o, rk:clinicRank().i, rep:clinicRep(), decor:(c.decor||[]).slice(0,80).map(d=>({t:d.t,x:d.x,y:d.y,id:d.id})), colors:c.roomColors||{}, layout:Array.isArray(c.layout)?c.layout:null, lv:c.lv||{}, rec:Object.keys(c.recUp||{}).filter(k=>c.recUp[k]&&REC_BY[k])}; }
 function botSnap(b){ const r=rng(b.seed+"snap"), tier=S.league?S.league.tier:0, owned={starter:1};
   CLINIC_ITEMS.forEach(it=>{ if(r()<.25+tier*.12) owned[it.id]=Math.min(it.max,1+Math.floor(r()*it.max)); });
-  const dk=Object.keys(DECOR), decor=[]; const nd=3+Math.floor(r()*10); for(let i=0;i<nd;i++){ const x=Math.floor(r()*ISO.PW), y=ISO.BY+13+Math.floor(r()*3); if(!decor.some(d=>d.x===x&&d.y===y)) decor.push({t:dk[Math.floor(r()*Math.min(dk.length,8+tier*3))],x,y,id:"b"+i}); }
+  const dk=Object.keys(DECOR).filter(k=>!REC_BY[k]), decor=[]; const nd=3+Math.floor(r()*10); for(let i=0;i<nd;i++){ const x=Math.floor(r()*ISO.PW), y=ISO.BY+13+Math.floor(r()*3); if(!decor.some(d=>d.x===x&&d.y===y)) decor.push({t:dk[Math.floor(r()*Math.min(dk.length,8+tier*3))],x,y,id:"b"+i}); }
   return {decor, land:Math.min(5,Math.floor(r()*6)), build:Math.min(11,3+Math.floor(r()*9)), owned, rk:Math.min(4,Math.floor(r()*(tier+2))), rep:40+Math.floor(r()*60)}; }
 function visitClinic(name, snap, back){
   CUR_TAB=null;
   const saved=S.clinic, savedSel=ISO_STATE.sel; ISO_STATE.sel=null;
-  S.clinic=Object.assign({}, saved, {landTier:snap.land, buildTier:snap.build, owned:snap.owned||{}, decor:snap.decor||[], roomColors:snap.colors||{}, layout:snap.layout||null, lv:snap.lv||{}, lastCollect:Date.now()});
+  S.clinic=Object.assign({}, saved, {landTier:snap.land, buildTier:snap.build, owned:snap.owned||{}, decor:snap.decor||[], roomColors:snap.colors||{}, layout:snap.layout||null, lv:snap.lv||{}, recUp:Object.fromEntries((Array.isArray(snap.rec)?snap.rec:[]).filter(k=>REC_BY[k]).map(k=>[k,1])), lastCollect:Date.now()});
   let el; try{ el=renderClinicIso({readOnly:true, rk:snap.rk, onSelect:()=>{}}); } finally { S.clinic=saved; ISO_STATE.sel=savedSel; }
   screen(h("div",{class:"wrap"}, h("div",{class:"ghead"}, h("button",{class:"btn ghost",onclick:back},"← Kliniğime dön"), h("span",{class:"t"},"🏥 "+name), h("span",{class:"small muted"}, repStars(snap.rep)+" · "+(CLINIC_RANKS[snap.rk]?CLINIC_RANKS[snap.rk].t:""))), el));
 }
 function competeSection(redraw){
   const C=casesState(), L=leagueState(), wk=weekKey(), lg=LEAGUES[L.tier];
   const wait = Math.max(1,Math.ceil((CASE_EVERY-(Date.now()-C.last))/60000));
-  const qList = C.q.length? C.q.map(cs=>h("div",{class:"case-row"+(cs.urgent?" urgent":"")}, h("span",{class:"case-av"}, cs.maint?"🔧":cs.vip?"🧳":cs.urgent?"🚑":"🧑"), h("div",null,h("b",null,`${cs.name} · ${MOD[cs.mod].name}`), h("small",null,"“"+cs.complaint+"”")), h("button",{class:"btn sm",onclick:()=>openCase(cs,redraw)},"Muayene et")))
+  const qList = C.q.length? C.q.map(cs=>h("div",{class:"case-row"+(cs.urgent?" urgent":"")}, h("span",{class:"case-av"}, cs.maint?"🔧":cs.vip?"🧳":cs.urgent?"🚑":caseIcon(cs)), h("div",null,h("b",null,`${cs.name}${cs.age?`, ${cs.age}`:""} · ${MOD[cs.mod].name}`), h("small",null,"“"+cs.complaint+"”"+(cs.par?` — ${cs.par}`:cs.by?` — ${cs.by}`:""))), h("button",{class:"btn sm",onclick:()=>openCase(cs,redraw)},"Muayene et")))
     : [h("p",{class:"small muted"}, !(S.clinic.buildTier>=1)? "Klinik inşa edilince hastalar gelmeye başlar." : C.n>=caseDay()? "Bugünkü hasta kontenjanı doldu; yarın yeni hastalar gelecek." : `Şu an bekleyen hasta yok. Sıradaki hasta yaklaşık ${wait} dk içinde gelir.`)];
   const casesCard=h("section",{class:"clinic-panel compete-card"}, h("h2",null,"🚑 Bekleyen hastalar"),
     h("p",{class:"small muted"},`Doğru tedavi: jeton, itibar ve lig puanı. Acil hastanın süresi kısa, ödülü büyük. Bugün ${C.n}/${caseDay()} hasta · tedavi serisi ×${C.streak||0}.`), ...qList,
@@ -4015,12 +4448,14 @@ function clinicMain(){
     function decorShop(){
       const rk=clinicRank().i;
       modal("🛒 Dekor mağazası", close=>{ const grid=h("div",{class:"decor-grid"});
-        const fill=()=>{ grid.replaceChildren(...Object.entries(DECOR).map(([k,T])=>{ const locked=rk<T.rk, n=S.clinic.decorInv[k]||0, placed=S.clinic.decor.filter(d=>d.t===k).length;
+        const fill=()=>{ grid.replaceChildren(...Object.entries(DECOR).filter(([k])=>!REC_BY[k]).map(([k,T])=>{ const locked=rk<T.rk, n=S.clinic.decorInv[k]||0, placed=S.clinic.decor.filter(d=>d.t===k).length;
           return h("div",{class:"decor-card"+(locked?" locked":"")}, decorThumb(k), h("b",null,T.t), h("small",null,`🌸 +${T.a} ambiyans · depoda ${n} · yerde ${placed}`),
             locked? h("small",{class:"lock"},`🔒 ${CLINIC_RANKS[T.rk].t} prestijinde açılır`) :
             h("div",{class:"row"}, h("button",{class:"btn sm",disabled:S.coins<T.p,onclick:()=>{ S.coins-=T.p; S.clinic.decorInv[k]=n+1; save(); toast(`${T.t} depoya eklendi.`); fill(); }},`🪙 ${fmt(T.p)} · Al`),
               h("button",{class:"btn sm ghost",disabled:S.coins<T.p,onclick:()=>{ S.coins-=T.p; S.clinic.decorInv[k]=n+1; ISO_STATE.editOn=true; ISO_STATE.hand={t:k}; save(); close(); draw(); toast("Yerleştirmek için haritada bir kutucuğa dokun."); }},"Al ve yerleştir"))); })); };
-        fill(); return h("div",null, h("p",{class:"small muted"},`Cüzdan: 🪙 ${fmt(S.coins)} · Dekorlar ambiyansı artırır; ambiyans klinik gelirine %10’a kadar ekler.`), grid); });
+        const recNote=h("div",{class:"rec-note"}, h("span",null,"🛋 TV, akvaryum, su sebili, dergilik, kahve köşesi ve çocuk oyun eşyaları artık ", h("b",null,"Kabul ve bekleme"), " odasının donanımı; haritaya ayrıca konmaz."),
+          h("button",{class:"btn sm",onclick:()=>{ close(); ISO_STATE.editOn=false; ISO_STATE.hand=null; ISO_STATE.sel="reception"; if(IS_M()){ ISO_STATE.msheet="oda"; ISO_STATE.mseg=Object.assign(ISO_STATE.mseg||{},{g_yapi:"oda"}); } draw(); }},"Bekleme salonuna git"));
+        fill(); return h("div",null, h("p",{class:"small muted"},`Cüzdan: 🪙 ${fmt(S.coins)} · Dekorlar ambiyansı artırır; ambiyans klinik gelirine %10’a kadar ekler.`), recNote, grid); });
     }
     function decorMenu(d){ const T=DECOR[d.t];
       modal(T.t, close=>h("div",{class:"row",style:{gap:"8px",flexWrap:"wrap"}},
@@ -4114,6 +4549,14 @@ function clinicMain(){
       return h("div",{class:"lv-row"}, h("span",{class:"lv-chip lv"+I.lv,title:`Gelir çarpanı ×${ITEM_LV_MULT[I.lv]}`}, "★".repeat(I.lv)+" "+ITEM_LV_NAMES[I.lv]),
         I.max? h("span",{class:"small"},"En üst seviye ✨") : h("button",{class:"btn sm"+(I.rkOk?"":" ghost"),onclick:()=>itemSheet(it),title:`Gelir çarpanı ×${ITEM_LV_MULT[I.lv]} → ×${ITEM_LV_MULT[I.next]}`}, I.rkOk? `⬆ ${ITEM_LV_NAMES[I.next]} · 🪙 ${fmt(I.cost)}` : `🔒 ${CLINIC_RANKS[I.needRk].t}`), I.max? null : h("span",{class:"small lv-gain"},`gelir +${fmt(clinicUpgradeGain(it))}/saat`)); }
     const selRoom = ISO_ROOMS.find(r=>r.id===ISO_STATE.sel);
+    function recUpSection(){ const ru=S.clinic.recUp=S.clinic.recUp||{}, rk=clinicRank().i, own=REC_UP.filter(u=>ru[u.k]).length;
+      return h("div",{class:"rec-up"}, h("div",{class:"rec-up-head"}, h("b",null,"🛋 Bekleme salonu donanımı"), h("small",null,`${own}/${REC_UP.length} · +${recUpAmb()} ambiyans`)),
+        h("p",{class:"small muted"},"Bu donanımlar haritaya ayrıca konmaz: satın alınca bekleme salonunda kendi yerine kurulur ve ambiyansı artırır. Salon küçükse yeni tezgâhlar sığmayabilir; ambiyans yine eklenir, oda düzeninden resepsiyonu büyütebilirsin."),
+        h("div",{class:"rec-up-grid"}, REC_UP.map(u=>{ const has=!!ru[u.k], locked=rk<u.rk;
+          return h("div",{class:"rec-up-card"+(has?" own":"")+(locked?" locked":"")}, decorThumb(u.th||u.k),
+            h("div",{class:"rec-up-tx"}, h("b",null,`${u.ic} ${u.t}`), h("small",null,u.d), h("small",{class:"amb"},`🌸 +${u.a} ambiyans`)),
+            has? h("span",{class:"clinic-tag"},"✓ Kurulu") : locked? h("small",{class:"lock"},`🔒 ${CLINIC_RANKS[u.rk].t} prestijinde`) :
+              h("button",{class:"btn sm",disabled:S.coins<u.p,onclick:()=>{ if(S.coins<u.p||ru[u.k]) return; S.coins-=u.p; ru[u.k]=1; save(); pushBoard(); try{ sfx("build"); }catch(e){} toast(`${u.ic} ${u.t} bekleme salonuna kuruldu.`); keepScroll(()=>draw()); }},`🪙 ${fmt(u.p)} · Kur`)); }))); }
     const roomPanel = (()=>{
       if(!selRoom) return h("div",{class:"iso-panel"},h("b",null,"🧭 Kliniğini gez"),
         h("p",{class:"small muted"},"Haritada bir odaya dokun: içindeki ekipmanları gör, o odaya ait yeni ekipmanı buradan satın al."),
@@ -4123,12 +4566,13 @@ function clinicMain(){
       return h("div",{class:"iso-panel"},
         h("div",{class:"iso-panel-head"}, h("b",null,`${selRoom.ic} ${selRoom.t}`), h("button",{class:"btn sm ghost",onclick:()=>{ISO_STATE.sel=null;keepScroll(()=>draw());}},"Tüm odalar")),
         h("p",{class:"small muted"}, selRoom.id==="rest"? (rOk? "☕ Personel burada mola verir: kahve yapar, kanepede ya da masada dinlenir, enerjisi dolunca koltuğuna döner. Hasta gelirse moladan hemen çağrılır." : `Bu oda ${selRoom.tier}. inşaat aşamasında açılır.`)
-          : selRoom.id==="reception"? (rOk? "Kiosktan sıra fişi alınır, ekranda sıra numarası yanar; TV'de ağız sağlığı yayını, çocuk köşesi, akvaryum ve su sebili var. Bekleme koltuğu satın aldıkça sıra koltukları çoğalır." : "")
+          : selRoom.id==="reception"? (rOk? "Kiosktan sıra fişi alınır, ekranda sıra numarası yanar; TV, çocuk köşesi, akvaryum ve su sebili standart. Bekleme koltuğu aldıkça sıra koltukları çoğalır; aşağıdaki donanımlarla salonu büyütebilirsin." : "")
           : rOk? "Bu odaya ait ekipmanlar. Aldığın her cihaz haritada odaya yerleşir." : `Bu oda ${selRoom.tier}. inşaat aşamasında açılır. Önceden aldığın ekipmanlar kutularda bekler.`),
         h("div",{class:"iso-items"}, items.length? items.map(it=>{ const st=itemState(it); const n=S.clinic.owned[it.id]||0;
           return h("div",{class:"iso-item"+(n?" own":"")}, productVisual(it,"iso-item-pic"), h("div",null,h("b",null,it.t),h("small",null,`${n}/${it.max} kurulu · ${"★".repeat(itemLv(it.id))} ${ITEM_LV_NAMES[itemLv(it.id)]} · katkı +${fmt(clinicMarginal(it))}/saat`)),
             h("button",{class:"btn sm"+(st.canBuy?"":" ghost"),disabled:!st.canBuy,onclick:()=>buyItem(it)}, st.text), n>0? lvRow(it) : null, (n>0 && it.id!=="starter")? h("button",{class:"btn sm ghost",onclick:()=>{ const refund=Math.floor(it.price*0.4); ask("Ekipman satılsın mı?",`${it.t} satılırsa fiyatının %40’ı olan ${fmt(refund)} jeton iade alırsın.`,"Sat",()=>{ S.clinic.owned[it.id]=n-1; S.coins+=refund; S.clinic.invested=Math.max(0,(S.clinic.invested||0)-refund); save(); pushBoard(); toast(`${it.t} satıldı: +${fmt(refund)} jeton`); draw(); }); }},"Sat (%40 iade)") : null); }) : h("p",{class:"small muted"},"Bu oda temel donanımla çalışır.")));
     })();
+    if(roomPanel && selRoom && selRoom.id==="reception" && hasBuilding && buildTier>=selRoom.tier){ try{ roomPanel.append(recUpSection()); }catch(e){ console.warn("bekleme salonu",e); } }
     const marketCards=CLINIC_ITEMS.filter(it=>it.id!=="starter").map(it=>{
       const count=S.clinic.owned[it.id]||0;
       const xpLocked=S.xp<it.xp;
@@ -4184,7 +4628,8 @@ function clinicMain(){
       const buildNow=()=>{ if(S.xp<nb.xp){ toast(`İnşaat için ${fmt(nb.xp-S.xp)} XP daha gerekli.`); return; }
         if(!clinicSpend(nb.price)){ toast(`${fmt(Math.max(0,nb.price-S.coins))} jeton daha gerekli.`); return; }
         S.clinic.buildTier++; S.clinic.invested+=nb.price; clinicActivity(`${nb.t} inşaat aşamasını tamamladı.`,"🏗️"); if(S.clinic.buildTier===1) S.clinic.owned.starter=1;
-        save(); pushBoard(); try{ confetti(55); }catch(e){} fxText("🏗 "+nb.t,"#1c7562"); sfx("build"); toast(`🏗 ${nb.t} tamamlandı!`); draw(); };
+        const cine=!reduceMotion() && use3D(); ISO_STATE.justBuilt=cine? {tier:S.clinic.buildTier, at:Date.now()} : null; if(cine) ISO_STATE.msheet=null;
+        save(); pushBoard(); if(!cine){ try{ confetti(55); }catch(e){} fxText("🏗 "+nb.t,"#1c7562"); } sfx("build"); toast(`🏗 ${nb.t} tamamlandı!`); draw(); };
       let step=null;
       if(!hasL) step={obj:CLINIC_LANDS[0],cost:CLINIC_LANDS[0].price,title:"Kliniğin için arsanı satın al",act:()=>buyLandI(0),btn:"Arsayı satın al"};
       else if(nb) step={obj:nb,cost:nb.price,title:`Aşama ${buildTier+1}: ${nb.t}`,act:buildNow,btn:"İnşa et"};
@@ -4205,7 +4650,7 @@ function clinicMain(){
           h("div",{class:"sd-main"}, h("span",{class:"clinic-tag"}, hasL? `SIRADAKİ ADIM · İNŞAAT ${buildTier}/${CLINIC_BUILDS.length}` : "SIRADAKİ ADIM"), h("h2",null,step.title), step.obj.d? h("p",{class:"muted small"},step.obj.d) : null, chips, action)),
         dots, landLine, allSteps));
     })();
-    wrap.replaceChildren(
+    wrap.replaceChildren(...[
       h("div",{class:"ghead"},h("button",{class:"btn ghost",onclick:home},"← Ana sayfa"),h("span",{class:"t"},"Kliniğim"),h("div",{class:"wallet"},"🪙 ",h("b",null,fmt(S.coins)),h("span",{class:"muted small"},"jeton"))),
       h("section",{class:"clinic-banner"},
         h("span",{class:"clinic-tag"},`KLİNİK SEVİYESİ ${rank.i+1} / ${CLINIC_RANKS.length}`),
@@ -4247,10 +4692,10 @@ function clinicMain(){
         h("aside",null,
           h("div",{class:"clinic-panel"},h("h2",null,"Günlük görevler"),h("p",{class:"muted small"},"Görevler her gün yerel saatle yenilenir."),taskRows),
           h("div",{class:"clinic-panel"},h("h2",null,"Ekonomi kuralları"),
-            h("p",{class:"small muted"},"• Önce arsa, sonra klinik inşaatı gerekir.\n• Uzmanlık sorularının ilk doğru yanıtı +3 alan puanı kazandırır.\n• Alan puanı ekipmanın kilidini açar; satın almak için jeton gerekir.\n• Bazı ileri ekipmanlarda ek genel XP şartı vardır.\n• Ekipman gelirinden bakım giderleri düşülür.\n• Gelir en fazla 4 saat birikir.\\n• Günlük tahsilat sınırını ders oyunları artırır (oyundan kazandığın jetonun 2 katı).\\n• Çok ekipmanın getirisi azalan verimle artar."),
+            h("ul",{class:"small muted rules-list"}, ["Önce arsa, sonra klinik inşaatı gerekir.","Uzmanlık sorularının ilk doğru yanıtı +3 alan puanı kazandırır.","Alan puanı ekipmanın kilidini açar; satın almak için jeton gerekir.","Bazı ileri ekipmanlarda ek genel XP şartı vardır.","Ekipman gelirinden bakım giderleri düşülür.","Gelir en fazla 4 saat birikir.","Günlük tahsilat sınırını ders oyunları artırır (oyundan kazandığın jetonun 2 katı).","Çok ekipmanın getirisi azalan verimle artar."].map(t=>h("li",null,t))),
             h("p",{class:"note"},"Bütün fiyatlar ve gelirler oyun içi denge değerleridir; gerçek klinik maliyeti veya kazancı değildir.")))),
       h("section",{class:"clinic-panel"},h("h2",null,"Ekipman pazarı"),h("p",{class:"muted small"},hasBuilding?"Uzmanlık alanında yeterli puanı topla; ekipmanın kilidi açılınca jetonla satın al. Bazı ileri cihazlar ayrıca genel XP ister.":"Ekipman pazarı, arsa satın alıp temel kliniği inşa ettiğinde açılır."),h("div",{class:"clinic-market"},marketCards))
-    );
+    ].filter(Boolean));
     simplifyClinic(wrap, hasBuilding);
   tabifyClinic(wrap);
     if(IS_M()) mobileClinic(wrap, draw, {pending, net, rank, hasBuilding});
@@ -4258,6 +4703,10 @@ function clinicMain(){
       const panel=cashPanel(draw);
       const tab=wrap.querySelector(".iso-section");if(tab)tab.after(panel);else wrap.append(panel);
     }
+    if(!IS_M()){ try{ const sec=wrap.querySelector(".iso-section"); if(sec && !sec.querySelector(".iso-side")){
+        const side=h("div",{class:"iso-side"}), cp=wrap.querySelector(".cash-panel"), cc=[...wrap.querySelectorAll(".compete-card")].find(e=>/Bekleyen hastalar/.test(e.textContent)), ip=wrap.querySelector(".iso-panel");
+        [ip&&ip.querySelector(".room-head,.iso-room,.iso-panel-head")? ip : null, cp, cc, ip&&!ip.querySelector(".room-head,.iso-room,.iso-panel-head")? ip : null].forEach(e=>{ if(e) side.append(e); });
+        if(side.children.length){ sec.append(side); sec.classList.add("has-side"); } } }catch(e){ console.warn("yan sütun",e); } }
   }
   draw();
   screen(wrap);
@@ -4344,16 +4793,30 @@ function mobileClinic(wrap, draw, info){
   const editing=!!(ISO_STATE.editOn||ISO_STATE.layOn);
   let C=0; try{ C=casesState().q.length; }catch(e){}
   const sheet=h("div",{class:"m-sheet",hidden:true});
-  function openSheet(k){ const d=SH[k]; if(!d) return; ISO_STATE.msheet=k;
-    sheet.replaceChildren(h("div",{class:"m-sheet-head"}, h("span",{class:"grab","aria-hidden":"true"}), h("b",null,d.t), h("button",{class:"btn sm ghost",onclick:()=>{ ISO_STATE.msheet=null; sheet.hidden=true; }},"✕")), h("div",{class:"m-sheet-body"}, ...d.els.filter(Boolean)));
-    if(k==="kasa")updateCashPanel(sheet.querySelector(".cash-panel"));
+  /* 12 düğme yerine 5 grup: her grup kendi alt sekmeleriyle açılır */
+  const avail=k=> (k==="dekor"||k==="duzen")? info.hasBuilding : k==="tesis"? !!fac : k==="pazar"? !!market : k==="sezon"? !!seasonS : k==="mini"? !!miniS : k==="ekip"? ekipEls.length>0 : k==="pers"? persEls.length>0 : true;
+  const GROUPS=[
+    {k:"g_yapi", ic:"🏗", t:"Yapı", segs:[["insaat","🏗 İnşaat"],["oda","🏥 Odalar"],["tesis","🏭 Tesisler"]], acts:[["duzen","🧱 Oda düzenini aç"]]},
+    {k:"g_don", ic:"🛠", t:"Donanım", segs:[["pazar","🛒 Ekipman"],["ekip","📈 Gelişim"]], acts:[["dekor","🎨 Dekor yerleştir"]]},
+    {k:"g_etk", ic:"🎯", t:"Etkinlik", segs:[["sezon","🏅 Sezon"],["mini","🧰 Prosedür oyunları"],["diger","📋 Görevler"]], acts:[]}
+  ].map(g=>Object.assign(g,{segs:g.segs.filter(([k])=>avail(k)), acts:g.acts.filter(([k])=>avail(k))})).filter(g=>g.segs.length||g.acts.length);
+  const act=k=>{ if(k==="dekor"){ ISO_STATE.editOn=true; ISO_STATE.layOn=false; ISO_STATE.hand=null; ISO_STATE.msheet=null; draw(); return; }
+    if(k==="duzen"){ ISO_STATE.layOn=true; ISO_STATE.editOn=false; ISO_STATE.hand=null; ISO_STATE.lay={sel:null}; ISO_STATE.msheet=null; draw(); return; } };
+  function openSheet(k){ const g=GROUPS.find(G=>G.k===k||G.segs.some(sg=>sg[0]===k)); let key=k;
+    ISO_STATE.mseg=ISO_STATE.mseg||{};
+    if(g && k===g.k){ const last=ISO_STATE.mseg[g.k]; key= g.segs.some(sg=>sg[0]===last)? last : (g.segs[0]||[null])[0]; }
+    if(g && key) ISO_STATE.mseg[g.k]=key;
+    const d= key? SH[key] : null; if(!d && !(g&&g.acts.length)) return; ISO_STATE.msheet= key||k;
+    const segBar= g&&g.segs.length>1? h("div",{class:"m-seg",role:"tablist"}, g.segs.map(([sk,st])=>h("button",{class:"m-seg-b"+(sk===key?" on":""),role:"tab","aria-selected":sk===key?"true":"false",onclick:()=>openSheet(sk)},st))) : null;
+    const actBar= g&&g.acts.length? h("div",{class:"m-seg-acts"}, g.acts.map(([ak,at])=>h("button",{class:"btn sm",onclick:()=>act(ak)},at))) : null;
+    sheet.replaceChildren(h("div",{class:"m-sheet-head"+(segBar?" has-seg":"")}, h("span",{class:"grab","aria-hidden":"true"}), h("b",null, g? g.ic+" "+g.t : d.t), h("button",{class:"btn sm ghost",onclick:()=>{ ISO_STATE.msheet=null; sheet.hidden=true; }},"✕"), segBar),
+      h("div",{class:"m-sheet-body"}, actBar, ...(d? d.els.filter(Boolean) : [])));
+    if(key==="kasa")updateCashPanel(sheet.querySelector(".cash-panel"));
     sheet.hidden=false; sheet.scrollTop=0; }
-  const B=[["hasta",`🚑 Hastalar${C?` (${C})`:""}`],["mini","🧰 Eğitim"],["sezon","🏅 Sezon"],["pers","👥 Personel"],["ekip","📈 Gelişim"],["oda","🏥 Odalar"],["dekor","🛠 Dekor"],["duzen","🧱 Oda düzeni"],["pazar","🛒 Ekipman"],["tesis","🏭 Tesisler"],["insaat","🏗 İnşaat"],["diger","⋯ Diğer"]]
-    .filter(([k])=> (k==="dekor"||k==="duzen")? info.hasBuilding : k==="tesis"? !!fac : k==="pazar"? !!market : k==="sezon"? !!seasonS : k==="mini"? !!miniS : k==="ekip"? ekipEls.length>0 : k==="pers"? persEls.length>0 : true);
-  const fab = editing? null : h("div",{class:"m-fab"}, B.map(([k,t])=>h("button",{class:"m-fab-btn"+(k==="hasta"&&C?" alert":""),onclick:()=>{
-      if(k==="dekor"){ ISO_STATE.editOn=true; ISO_STATE.layOn=false; ISO_STATE.hand=null; ISO_STATE.msheet=null; draw(); return; }
-      if(k==="duzen"){ ISO_STATE.layOn=true; ISO_STATE.editOn=false; ISO_STATE.hand=null; ISO_STATE.lay={sel:null}; ISO_STATE.msheet=null; draw(); return; }
-      openSheet(k); }}, t)));
+  const B=[["hasta","🚑","Hastalar"],["pers","👥","Personel"]].filter(([k])=>avail(k)).concat(GROUPS.map(g=>[g.k,g.ic,g.t]));
+  const fab = editing? null : h("div",{class:"m-fab m-dock"}, B.map(([k,ic,t])=>h("button",{class:"m-fab-btn"+(k==="hasta"&&C?" alert":""),"aria-label":t+(k==="hasta"&&C?` (${C} hasta)`:""),onclick:()=>{
+      const G=GROUPS.find(x=>x.k===k); if(G && !G.segs.length && G.acts.length===1){ act(G.acts[0][0]); return; } openSheet(k); }},
+      h("span",{class:"ic","aria-hidden":"true"},ic), h("span",{class:"lb"},t), (k==="hasta"&&C)? h("span",{class:"bd"},String(C)) : null)));
   let DRT=0; try{ DRT=info.hasBuilding? clinicDirt() : 0; }catch(e){}
   const hud=h("div",{class:"m-hud"}, h("span",{class:"m-chip"},"🪙 "+fmt(S.coins)), DRT>=40? h("button",{class:"m-chip warn",onclick:()=>openSheet("pers")},`🧹 ${dirtLabel(DRT)} · temizle`) : null,
     info.hasBuilding? h("button",{class:"m-chip gold",onclick:()=>openSheet("kasa")},info.pending>0?"Kasa · "+fmt(info.pending)+" jeton":"Klinik kasası") : null);
@@ -4514,8 +4977,7 @@ function studyGoalCard(){
     h("div",{class:"quest-top"}, h("b",null,"📚 Günlük çalışma hedefi"), h("span",{class:"streak"+(st?" on":"")}, st? `🔥 ${st} gün` : "🔥 seri yok")),
     h("div",{class:"quest-bar study"}, h("i",{style:{width:pct+"%"}})),
     h("p",{class:"quest-t"}, n>=STUDY_GOAL? `✅ ${n} soru çözdün. Kliniğin %${Math.round(m*100)} verimle çalışıyor!` : `${n}/${STUDY_GOAL} soru · Kliniğin şu an %${Math.round(m*100)} verimle çalışıyor`),
-    h("p",{class:"small muted"}, n>=STUDY_GOAL? (n<40? "40 soruya ulaşırsan klinik %110 verimle çalışır." : "Bugün tam verimdesin. Yarın seriyi sürdürmeyi unutma!") : "Hedefe ulaşınca seri ödülü kazanırsın; klinik geliri ve günlük çark soru çözdükçe açılır."),
-    h("div",{class:"row",style:{gap:"8px",flexWrap:"wrap"}}, h("button",{class:"btn",onclick:()=>start("quiz")},"⚡ Hızlı sınav"), h("button",{class:"btn ghost",onclick:()=>start("gorsel")},"📷 Bu alet ne?")));
+    h("p",{class:"small muted"}, n>=STUDY_GOAL? (n<40? "40 soruya ulaşırsan klinik %110 verimle çalışır." : "Bugün tam verimdesin. Yarın seriyi sürdürmeyi unutma!") : "Aşağıdaki OYNA ile soru çöz; hedefe ulaşınca seri ödülü kazanırsın, klinik geliri ve günlük çark da açılır."));
 }
 function studyChip(){ const n=studyToday(), m=studyMult();
   return h("button",{class:"study-chip"+(m<1?" low":""),onclick:()=>start("quiz"),title:"Soru çöz, kliniğin verimi artsın"}, `📚 Bugün ${n}/${STUDY_GOAL} soru · klinik verimi %${Math.round(m*100)}`+(m<1?" · çözmek için dokun":"")); }
@@ -5257,7 +5719,8 @@ const UP_DEF={spd:{ic:"⚡",t:"Hız",d:"Bu odadaki işlem süresini kısaltır."
 function autoState(){ const c=S.clinic; if(!c.mgr) c.mgr={}; if(!c.up) c.up={}; return c; }
 function roomOpen(id){ try{ const L=getLayout(); if(!L.some(x=>x.id===id)) return false; const D=ROOM_DEF[id]; return !D || Number(S.clinic.buildTier)>=D.tier; }catch(e){ return false; } }
 function openRooms(){ return AUTO_ROOMS.filter(r=>roomOpen(r[0])); }
-function mgrCount(){ const c=autoState(); return Object.keys(c.mgr).filter(k=>c.mgr[k]).length; }
+/* yalnız güncel odaların sorumluları sayılır (eski sürümlerden kalan ekipman anahtarları fiyatı şişirmesin) */
+function mgrCount(){ const c=autoState(); return AUTO_ROOMS.filter(r=>c.mgr[r[0]]).length; }
 function mgrCost(){ return Math.round(MGR_BASE*Math.pow(MGR_GROW,mgrCount())); }
 function hasMgr(id){ return !!autoState().mgr[id]; }
 function upLv(id,k){ const c=autoState(); return (c.up[id]&&c.up[id][k])||0; }
@@ -6758,7 +7221,7 @@ function idWelcome(){
   const el=clinicElapsed(), amt=clinicPending(); if(el<0.25 || amt<=0) return;
   const full=el>=idCapH()-0.01;
   let m=null;
-  const take=()=>{ const n=collectClinicIncome(); save(); try{ pushBoard(); sfx("up"); }catch(e){} idBuzz(20); toast(`🪙 +${fmt(n)} jeton cüzdanına geçti.`); m&&m.remove(); idRefresh(); };
+  const take=()=>{ const n=collectClinicIncome(); save(); try{ pushBoard(); sfx("up"); }catch(e){} idBuzz(20); toast(`🪙 +${fmt(n)} jeton cüzdanına geçti.`); m&&m.remove(); idRefresh(); try{ clinicSoftRefresh(); }catch(e){} };
   const body=h("div",{class:"mini-body"},
     h("div",{class:"id-wb-big"},"🪙 "+fmt(amt)),
     h("p",{style:{textAlign:"center"}},`${idDur(el*60)} boyunca kliniğin senin yerine çalıştı.`),
@@ -7938,7 +8401,8 @@ function brCityScreen(id){ CUR_TAB="city"; try{ CITY.on=false; }catch(e){} const
   }).catch(()=>{ stage.append(h("p",{class:"lm-empty"},"Mavi Liman yüklenemedi; internet bağlantını kontrol et.")); }); }
 const _brCity=cityScreen;
 cityScreen=function(){ const r=_brCity.apply(this,arguments);
-  try{ const sh=document.querySelector(".city-shell"); if(sh && !sh.querySelector(".city-pick")){ const gh=sh.querySelector(".ghead"); const sw=brCitySwitch("ana"); if(gh) gh.after(sw); else sh.prepend(sw); } }catch(e){}
+  try{ const sh=document.querySelector(".city-shell"); if(sh && !sh.querySelector(".city-pick")){ const gh=sh.querySelector(".ghead"); const sw=brCitySwitch("ana"); if(gh) gh.after(sw); else sh.prepend(sw);
+      if(IS_M()){ const st=sh.querySelector(".city-head p"), go=sw.querySelector(".cp-go"); sw.append(h("div",{class:"cp-foot"}, h("span",{class:"cp-stats"}, st? st.textContent : ""), go)); if(go) go.textContent="🏥 Kliniğime git"; } } }catch(e){}
   return r; };
 const _brClinic=clinic;
 clinic=function(){ facSync(); const id=brCur(), C=CITIES[id];
@@ -7976,11 +8440,14 @@ function homeTabs(){
   if(cols && cols.parentNode===wrap) P.sinif.append(cols);
   const tabs=HTABS.filter(([k])=>P[k].children.length);
   let cur=null; try{ cur=localStorage.getItem("tepsi.htab"); }catch(e){} if(!tabs.some(t=>t[0]===cur)) cur="sinav";
+  let seen={}; try{ seen=JSON.parse(localStorage.getItem("tepsi.htseen")||"{}")||{}; }catch(e){} const today=new Date().toDateString();
   const dot=k=> k==="kasa"? !!P.kasa.querySelector(".id-pulse, .id-row.on")
     : k==="egitim"? [...P.egitim.querySelectorAll(".quest-card button")].some(b=>!b.disabled && /Ödülü al/.test(b.textContent))
-    : k==="boss"? [...P.boss.querySelectorAll("button")].some(b=>!b.disabled && /Tedavi et/.test(b.textContent)) : false;
+    : k==="boss"? seen.boss!==today && [...P.boss.querySelectorAll("button")].some(b=>!b.disabled && /Tedavi et/.test(b.textContent)) : false;
   const bar=h("div",{class:"htabs",role:"tablist"});
   const show=k=>{ cur=k; try{ localStorage.setItem("tepsi.htab",k); }catch(e){}
+    if(k==="boss" && seen.boss!==today){ seen.boss=today; try{ localStorage.setItem("tepsi.htseen",JSON.stringify(seen)); }catch(e){} }
+    const db=bar.querySelector(`.htab[data-t="${k}"] .ht-dot`); if(db) db.remove();
     tabs.forEach(([t])=>{ P[t].hidden=t!==k; }); [...bar.children].forEach(b=>{ const on=b.dataset.t===k; b.classList.toggle("on",on); b.setAttribute("aria-selected",on?"true":"false"); }); };
   bar.append(...tabs.map(([k,ic,t])=>h("button",{class:"htab","data-t":k,role:"tab",onclick:()=>{ show(k); try{ const y=bar.getBoundingClientRect().top+window.scrollY-(IS_M()?70:8); if(window.scrollY>y) window.scrollTo({top:y}); }catch(e){} }},
     h("span",{class:"ht-ic"},ic), h("span",{class:"ht-t"},t), dot(k)? h("i",{class:"ht-dot"}) : null)));

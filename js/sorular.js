@@ -38,13 +38,13 @@ tf: [
 ["Rubber-dam takılı hasta yutkunamaz.", false, "Yanlış: güvenle yutkunabilir, öksürebilir, esneyebilir."],
 ["Plastik rubber-dam çerçevesi çıkarılmadan radyografi alınabilir.", true, "Doğru: metal çerçeve çıkarılmalıdır."],
 ["Lastik örtünün dişler üzerinde kolay kayması için iç yüzeyine vazelin sürülebilir.", true, "Doğru: lubrikant olarak vazelin veya diş macunu."],
-["Diş ipi klempin yutulmasını önlemek için klempe bağlanabilir.", true, "Doğru."],
+["Diş ipi klempin yutulmasını önlemek için klempe bağlanabilir.", true, "Doğru: klemp kayıp ağza düşerse yayına bağlı diş ipi çekilerek yutulması ya da solunum yoluna kaçması önlenir."],
 ["Kağıt kon tek başına çalışma uzunluğunu ölçmek için yeterlidir.", false, "Yanlış: sadece yardımcı yöntemdir; en güvenilir yöntem apeks bulucudur."],
-["Endomotorun hız ve tork ayarı yanlışsa eğe kanalda kırılabilir.", true, "Doğru."],
+["Endomotorun hız ve tork ayarı yanlışsa eğe kanalda kırılabilir.", true, "Doğru: her eğe sisteminin üreticinin önerdiği hız ve tork değerleri vardır; aşırı tork eğeyi zorlayıp kanalda kırılmasına yol açabilir."],
 ["NaOCl’in konsantrasyonu arttıkça toksisitesi azalır.", false, "Yanlış: konsantrasyon arttıkça toksisite artar."],
 ["Güta perka ısıtılınca yumuşar.", true, "Doğru: ısıyla plastisite kazanır."],
 ["Güta perka kanal duvarına yapışan (adeziv) bir materyaldir.", false, "Yanlış: adeziv değildir; bu yüzden kanal patıyla kullanılır."],
-["Endoblok otoklavda sterilize edilebilir.", true, "Doğru."],
+["Endoblok otoklavda sterilize edilebilir.", true, "Doğru: endoblok ısıya dayanıklı malzemeden üretildiği için diğer endodontik aletler gibi otoklavda sterilize edilebilir."],
 ["Post dişi güçlendirir.", false, "Yanlış: post dişi güçlendirmez, kora tutuculuk sağlar."]
 ],
 kim: [
@@ -95,15 +95,15 @@ mcq: [
 ],
 tf: [
 ["Subgingival diş taşı ağızda rutin muayenede görülmez.", true, "Doğru: dişeti kenarının altındadır."],
-["Supragingival diş taşı kolaylıkla uzaklaştırılabilir.", true, "Doğru."],
+["Supragingival diş taşı kolaylıkla uzaklaştırılabilir.", true, "Doğru: dişeti üstündeki taş görünür ve kolay ulaşılır olduğundan dişeti altındaki (subgingival) taşa göre daha kolay temizlenir."],
 ["Orak kazıyıcı derin dişeti ceplerinde kök temizliği için idealdir.", false, "Yanlış: supragingival kullanılır; derin cepler için küret kullanılır."],
 ["Küretlerin ucu yuvarlaktır.", true, "Doğru: yumuşak dokuya daha az zarar verir."],
-["Temizlik sonrası dişler cilalanmazsa pürüzlü yüzeyde plak daha kolay birikir.", true, "Doğru."],
+["Temizlik sonrası dişler cilalanmazsa pürüzlü yüzeyde plak daha kolay birikir.", true, "Doğru: diş taşı temizliği yüzeyde pürüzler bırakabilir; cila (polisaj) yüzeyi düzleştirerek plağın tutunmasını azaltır."],
 ["Cila fırçası dişetine ve sement yüzeyine güvenle uygulanabilir.", false, "Yanlış: sert olduğu için sadece minede kullanılır."],
-["Lastik konlar her hastada steril olmalı ya da tek kullanımlık olmalıdır.", true, "Doğru."],
-["Ultrasonik aletler aerosol oluşturur.", true, "Doğru."],
+["Lastik konlar her hastada steril olmalı ya da tek kullanımlık olmalıdır.", true, "Doğru: polisaj lastikleri tükürük ve kanla temas eder; çapraz enfeksiyonu önlemek için tek kullanımlık olmalı ya da sterilize edilmelidir."],
+["Ultrasonik aletler aerosol oluşturur.", true, "Doğru: ultrasonik uçlar su soğutmasıyla çalıştığı için mikroorganizma taşıyan aerosol oluşur; güçlü aspirasyon, maske ve gözlük gerekir."],
 ["Klorheksidine karşı bakteriler direnç geliştirir.", false, "Yanlış: direnç gelişmez."],
-["Periodontal pat öjenolsüz ve hastayı rahatsız etmeyen yapıdadır.", true, "Doğru."]
+["Periodontal pat öjenolsüz ve hastayı rahatsız etmeyen yapıdadır.", true, "Doğru: öjenol bazı hastalarda doku tahrişi ve alerjiye yol açabildiği için günümüzde iyileşen dokuyu koruyan öjenolsüz patlar tercih edilir."]
 ],
 kim: [
 ["Periodontal sonda", ["Bir muayene aletidir.", "Ucu künttür.", "Üzerinde milimetre işaretleri vardır.", "Periodontal ölçümlerde altın standarttır.", "Cep derinliğini ölçer."], ["Muayene sondası","Orak kazıyıcı","Üniversal küret","WHO (CPITN) sondası","Cep işaretçisi"]],
@@ -155,14 +155,14 @@ mcq: [
 tf: [
 ["Bistüri ucu tek kullanımlıktır.", true, "Doğru: körelmiş uç dokuyu keser değil yırtar."],
 ["Steril giyinmiş kişi arkasını steril masaya dönebilir.", false, "Yanlış: dönmez."],
-["İşlem başında ve sonunda spançlar sayılmalıdır.", true, "Doğru."],
+["İşlem başında ve sonunda spançlar sayılmalıdır.", true, "Doğru: spanç sayımı, spançın ağızda ya da yarada unutulmasını önleyen bir hasta güvenliği uygulamasıdır."],
 ["İpek sütur kendiliğinden erir.", false, "Yanlış: ipek rezorbe olmaz; Vicryl ve katgüt rezorbe olur."],
 ["Sağ üst molar davyesi sol tarafta da kullanılabilir.", false, "Yanlış: gaga köke oturmaz."],
 ["Alt 20 yaş dişi çekiminden önce radyografi zorunludur.", true, "Doğru: sinir kanalına yakındır."],
 ["Kanama durdurucu ajan soketten taşacak kadar fazla konmalıdır.", false, "Yanlış: fazlası iyileşmeyi geciktirir."],
 ["Topikal anestezik derin dokuları uyuşturur.", false, "Yanlış: sadece yüzeyel 2–3 mm mukozayı etkiler."],
-["Winter elevatör deneyimsiz elde çene kırığına neden olabilir.", true, "Doğru."],
-["İmplant frezlemesi bol serum fizyolojik soğutması altında yapılır.", true, "Doğru."]
+["Winter elevatör deneyimsiz elde çene kırığına neden olabilir.", true, "Doğru: Winter elevatör güçlü kaldıraç etkisi yaratır; kontrolsüz kuvvet uygulanırsa alt çene kırığı gibi komplikasyonlar oluşabilir."],
+["İmplant frezlemesi bol serum fizyolojik soğutması altında yapılır.", true, "Doğru: frezleme sırasında aşırı ısınan kemik ölebilir (nekroz) ve implant tutunamaz; bu yüzden bol soğuk serum fizyolojikle soğutulur."]
 ],
 kim: [
 ["Portegü", ["Bir tutucu alettir.", "Dikiş setinde bulunur.", "Halka saplıdır ve kilitlenir.", "Ucu çapraz dişlidir.", "Sütur iğnesini tutar."], ["Penset","Klemp","Doku makası","Davye","Ekartör"]],
@@ -209,16 +209,16 @@ mcq: [
 ["Ölçü kaşığı seçiminde dikkat edilmesi gereken hangisidir?", ["Üstte tüberleri, altta retromolar bölgeyi içine almalı","Dokulara sıkıca bastırmalı","Dişlerden kısa olmalı","Frenulumları bastırmalı"], "Tüm bölge kaşıkta olmalı.", "Kaşık frenulumları serbest bırakmalı, tüberleri ve retromolar bölgeyi içine almalıdır."]
 ],
 tf: [
-["Aljinat ölçü dezenfekte edildikten sonra alçı dökülür.", true, "Doğru."],
+["Aljinat ölçü dezenfekte edildikten sonra alçı dökülür.", true, "Doğru: ölçü akan suda yıkanıp uygun dezenfektanla dezenfekte edilir, ardından boyutu bozulmadan bekletmeden alçı dökülür."],
 ["Aljinat ölçü su dolu kapta bekletilerek korunur.", false, "Yanlış: su emip şişer (embibasyon)."],
 ["Aljinat ölçüye birden fazla gün sonra alçı dökülebilir.", false, "Yanlış: hemen dökülmelidir."],
-["Tip IV alçıya day alçısı da denir.", true, "Doğru."],
-["Alçı tamamen sertleştikten sonra dezenfektan solüsyonla dezenfekte edilebilir.", true, "Doğru."],
+["Tip IV alçıya day alçısı da denir.", true, "Doğru: tip IV alçı sert ve az genleşen yapısıyla kron-köprü güdük (day) modellerinde kullanıldığı için day alçısı olarak da bilinir."],
+["Alçı tamamen sertleştikten sonra dezenfektan solüsyonla dezenfekte edilebilir.", true, "Doğru: model tamamen sertleşip kuruduktan sonra yüzeyini bozmayan uygun bir dezenfektanla dezenfekte edilebilir."],
 ["Stenç termoplastik olduğu için tekrar tekrar kullanılabilir.", false, "Yanlış: dezenfekte edilemediği için tekrar kullanılmaz."],
 ["Aljinat bazı ürünlerde sertleştikçe renk değiştirir.", true, "Doğru: renk indikatörleri sayesinde."],
-["İlave silikon ölçüden birden fazla model elde edilebilir.", true, "Doğru."],
+["İlave silikon ölçüden birden fazla model elde edilebilir.", true, "Doğru: ilave (adisyon) silikon boyutsal olarak çok kararlı olduğundan aynı ölçüye birden fazla kez alçı dökülebilir."],
 ["Polieter nemli ortamda uzun süre bekletilebilir.", false, "Yanlış: su emer ve bozulur."],
-["Anatomik ölçüler delikli kaşıklarla alınır.", true, "Doğru."]
+["Anatomik ölçüler delikli kaşıklarla alınır.", true, "Doğru: kaşıktaki deliklerden taşan ölçü maddesi kilit oluşturur; böylece ölçü ağızdan çıkarılırken kaşıktan ayrılmaz."]
 ],
 kim: [
 ["Aljinat ölçü", ["Bir ölçü maddesidir.", "Toz ve suyla hazırlanır.", "Paket açıldıktan sonra 1 ayda bitirilmelidir.", "Bekletilirse büzülür, suda şişer.", "Diş hekimliğinde en çok kullanılan ölçü maddesidir."], ["Silikon ölçü","Polieter ölçü","Stenç","Alçı model","Çinko oksit öjenol ölçü patı"]],
@@ -256,14 +256,14 @@ mcq: [
 ["Dikey boyut düşük yapılırsa ne görülebilir?", ["Çene ucu buruna yaklaşır, dudak köşelerinde çatlak olur","Dişler tıkırdar","Dudaklar kapanmaz","Masseter ağrır"], "Yüz kısalır.", "Düşük dikey boyutta yüz kısalır, dudak köşelerinde perleş olur."]
 ],
 tf: [
-["Anatomik ölçü delikli hazır kaşıkla alınır.", true, "Doğru."],
+["Anatomik ölçü delikli hazır kaşıkla alınır.", true, "Doğru: tam protezde ilk ölçü uygun boyda delikli hazır kaşıkla alınır; bu ölçüden elde edilen modelde kişiye özel kaşık hazırlanır."],
 ["Aljinat ölçüye kutulama yapılabilir.", false, "Yanlış: mum aljinata yapışmaz."],
-["Alçı döküldükten sonra model 30–45 dk sonra ölçüden ayrılır.", true, "Doğru."],
-["Bazplak kaşık ağız ısısında şeklini kaybedebilir.", true, "Doğru."],
+["Alçı döküldükten sonra model 30–45 dk sonra ölçüden ayrılır.", true, "Doğru: alçının yeterince sertleşmesi için 30–45 dakika beklenir; erken ayırmak modeli kırar, çok geç ayırmak ise kuruyan aljinat yüzünden zorlaşır."],
+["Bazplak kaşık ağız ısısında şeklini kaybedebilir.", true, "Doğru: bazplak ısıyla yumuşayan bir maddedir; ağız ısısında ve sıcak ortamda şekli bozulabileceği için dikkatle kullanılır ve sıcaktan korunur."],
 ["Şahsi kaşığın iç yüzeyinde mum artığı kalmalıdır.", false, "Yanlış: mum artıkları temizlenmelidir."],
-["Diş dizimi artikülatör üzerinde yapılır.", true, "Doğru."],
+["Diş dizimi artikülatör üzerinde yapılır.", true, "Doğru: artikülatör hastanın kapanış ilişkisini ve çene hareketlerini taklit ettiği için dişler bu cihaz üzerinde dizilir."],
 ["Muflalama, diş diziminden önceki aşamadır.", false, "Yanlış: diş dizimi bittikten sonra muflalama yapılır."],
-["Mum duvarın yanakları itmemesi gerekir.", true, "Doğru."]
+["Mum duvarın yanakları itmemesi gerekir.", true, "Doğru: mum duvar dişlerin yerini ve dudak-yanak desteğini gösterir; yanakları iterse protezin estetiği, konuşması ve tutuculuğu bozulur."]
 ],
 kim: [
 ["Mufla", ["Laboratuvar ekipmanıdır.", "Metal bir kutudur.", "Preste sıkıştırılır.", "Diş diziminden sonra kullanılır.", "Mum protez burada akrile çevrilir."], ["Artikülatör","Fox düzlemi","Kaide plağı","Dişsiz hazır kaşık","Mum duvar"]],
@@ -297,12 +297,12 @@ mcq: [
 ["Öjenollü simanın avantajı nedir?", ["Pulpa üzerinde yatıştırıcı (sedatif) etki","Estetik olması","Çok sert olması","Flor salması"], "Ağrıyı azaltır.", "Öjenolün pulpaya sedatif etkisi vardır."]
 ],
 tf: [
-["Geçici kron yapılması protetik tedavide zorunludur.", true, "Doğru."],
+["Geçici kron yapılması protetik tedavide zorunludur.", true, "Doğru: kesilen diş korunmazsa hassasiyet, çürük, diş kayması ve dişeti sorunları oluşur; kalıcı kron gelene kadar geçici kron şarttır."],
 ["Hazır kronlar dişin orijinal görünümünü birebir verir.", false, "Yanlış: orijinal görünümü vermezler ama zaman kazandırırlar."],
-["Polikarbonat kronların tek rengi vardır.", true, "Doğru."],
+["Polikarbonat kronların tek rengi vardır.", true, "Doğru: polikarbonat hazır kronlar genellikle tek bir diş renginde üretilir; renk uyumu gerekirse içi uygun renkte geçici materyalle doldurulur."],
 ["İndirekt yöntemde monomer dişe ve dişetine temas eder.", false, "Yanlış: model üzerinde yapıldığı için temas etmez."],
-["Geçici kronu hasta iyi temizlemezse dişeti sorunları çıkabilir.", true, "Doğru."],
-["3D yazıcıyla geçici kron üretilebilir.", true, "Doğru."]
+["Geçici kronu hasta iyi temizlemezse dişeti sorunları çıkabilir.", true, "Doğru: geçici kron kenarında biriken plak dişeti iltihabına ve kanamaya yol açar; bu da kalıcı kronun ölçüsünü ve yapıştırılmasını zorlaştırır."],
+["3D yazıcıyla geçici kron üretilebilir.", true, "Doğru: dijital olarak tasarlanan geçici kron, uygun reçinelerle 3D yazıcıda katman katman basılarak üretilebilir."]
 ],
 kim: [
 ["Sellüloz asetat kronlar", ["Prefabrik geçici krondur.", "Her diş için farklı boyutları vardır.", "İnce ve şeffaftır.", "İçine rezin doldurulur.", "Rezin sertleşince bistüriyle kesilip atılır."], ["Polikarbonat geçici kron","Paslanmaz çelik kron (ağızda)","Bis-akril geçici materyal","CAD/CAM PMMA diskleri","Geçici kron simanı"]],
@@ -329,9 +329,9 @@ mcq: [
 ["Abutmentı implanta sabitleyen parça hangisidir?", ["Abutment vidası","Kron","Siman","Ölçü postu"], "Vida.", "Abutment, implanta vidayla sabitlenir."]
 ],
 tf: [
-["Geçici abutment iyileşme döneminde dişetinin şekillenmesine yardımcı olur.", true, "Doğru."],
-["Vida tutuculu kronda vida deliği oklüzal yüzeydedir.", true, "Doğru."],
-["Simante kronlarda vida gevşemesi daha azdır.", true, "Doğru."],
+["Geçici abutment iyileşme döneminde dişetinin şekillenmesine yardımcı olur.", true, "Doğru: iyileşme döneminde takılan geçici abutment ve kron, implant çevresindeki dişetine doğal dişe benzer bir çıkış profili kazandırır."],
+["Vida tutuculu kronda vida deliği oklüzal yüzeydedir.", true, "Doğru: vida, kronun oklüzal (ön dişlerde palatinal) yüzündeki delikten sıkılır; delik daha sonra kompozitle kapatılır."],
+["Simante kronlarda vida gevşemesi daha azdır.", true, "Doğru: simante kronda pasif uyum daha kolay sağlanır ve kron vidayla değil simanla tutunur; bu yüzden vida gevşemesi vida tutuculu kronlara göre daha seyrektir."],
 ["Zirkonya abutmentlar titanyumdan daha fazla plak tutar.", false, "Yanlış: zirkonya daha az plak tutar."]
 ],
 kim: [],
@@ -364,11 +364,11 @@ mcq: [
 ["Pulpa tedavilerinde kanamayı kontrol etmek için ne kullanılır?", ["Nemli pamuk pelet","Kuru gazlı bez","Aljinat","Vazelin"], "Küçük pamuk topları.", "Nemli pamuk pelet hafif basınçla 3–5 dk tutulur."]
 ],
 tf: [
-["Süt kesicilerin erken kaybında çoğunlukla yer sorunu yaşanmaz.", true, "Doğru."],
-["Süt molar dişlerin erken kaybında yer tutucu gerekir.", true, "Doğru."],
+["Süt kesicilerin erken kaybında çoğunlukla yer sorunu yaşanmaz.", true, "Doğru: süt kaninler sürdükten sonra kesici bölgesinde ark genellikle kısalmaz; yer tutucu çoğu zaman gerekmez, gerekirse estetik ve konuşma için yapılır."],
+["Süt molar dişlerin erken kaybında yer tutucu gerekir.", true, "Doğru: süt molar erken kaybedilirse komşu dişler boşluğa kayar ve alttan gelen daimi dişin yeri daralır; yer tutucu bu boşluğu korur."],
 ["Hareketli yer tutucu yemek yerken de takılmalıdır.", false, "Yanlış: yemekte çıkarılır."],
-["Çocuk protezle uyumamalıdır.", true, "Doğru."],
-["Çocuk protezi spor yaparken çıkarılmalıdır.", true, "Doğru."],
+["Çocuk protezle uyumamalıdır.", true, "Doğru: uyku sırasında protezin yutulma ya da solunum yoluna kaçma riski vardır; ayrıca dokuların dinlenmesi için gece çıkarılmalıdır."],
+["Çocuk protezi spor yaparken çıkarılmalıdır.", true, "Doğru: darbe alan protez kırılabilir, ağız dokularını yaralayabilir ya da yutulabilir; spor sırasında çıkarılıp kabında saklanmalıdır."],
 ["Hareketli yer tutucu hiç çıkarılmazsa diş çürükleri oluşabilir.", true, "Doğru: aile bilinçlendirilmeli."],
 ["Paslanmaz çelik kronlar süt dişlerinde kullanılmaz.", false, "Yanlış: süt dişlerinde en iyi restorasyon kabul edilir."],
 ["Formokrezol yumuşak dokulara güvenle değdirilebilir.", false, "Yanlış: kostiktir."],
@@ -390,7 +390,7 @@ order: [
 ]
 };
 
-const IMGS = [{"m": "cer", "g": "muayene", "a": "Muayene seti (ayna, sond, presel)", "d": "Her işlemin başında ağız içini değerlendirmek için kullanılır.", "src": "gorseller/soru/s001-f0e70d0757.webp"}, {"m": "cer", "g": "muayene", "a": "Böbrek küvet (cerrahi küvet)", "d": "Steril aletlerin taşındığı ve işlem sırasında içinde tutulduğu paslanmaz kap.", "src": "gorseller/soru/s002-9b653fa7de.webp"}, {"m": "cer", "g": "cihaz", "a": "Cerrahi aspiratör", "d": "Kan ve sıvıları çekerek cerrahi sahayı temiz tutan elektrikli vakum cihazı.", "src": "gorseller/soru/s003-020cb3bbc6.webp"}, {"m": "cer", "g": "tutucu", "a": "Çamaşır klembi", "d": "Aspiratör hortumunu ve örtüleri sabitlemede kullanılan yardımcı malzeme.", "src": "gorseller/soru/s004-6d503886a3.webp"}, {"m": "cer", "g": "cihaz", "a": "Koter (elektrokoter)", "d": "Yumuşak dokuyu keser ve kanamayı yakarak durdurur.", "src": "gorseller/soru/s005-eb4e3821dd.webp"}, {"m": "cer", "g": "sarf", "a": "Spanç (steril gaz tampon)", "d": "Kanama kontrolü ve çekim sonrası tampon; işlem başı ve sonunda sayılır.", "src": "gorseller/soru/s006-cfab121164.webp"}, {"m": "cer", "g": "sarf", "a": "Sütur (iğneli dikiş materyali)", "d": "Yara kenarlarını yaklaştırır, kanamayı kontrol eder.", "src": "gorseller/soru/s007-cef0143fe5.webp"}, {"m": "cer", "g": "kesici", "a": "Doku makası", "d": "Dokuları ve dikişleri kesmeye yarar.", "src": "gorseller/soru/s008-1ba7268a40.webp"}, {"m": "cer", "g": "kemik", "a": "Kemik grefti", "d": "Kaybedilen kemik hacmini doldurmak için kullanılan granül materyal.", "src": "gorseller/soru/s009-8a6b7e6f51.webp"}, {"m": "cer", "g": "kemik", "a": "Kemik eğesi", "d": "Kemiği törpüler, sivri çıkıntıları düzeltir.", "src": "gorseller/soru/s010-8658510a33.webp"}, {"m": "cer", "g": "kemik", "a": "Kemik pensi", "d": "Kemik çıkıntılarını kesip düzeltmede kullanılan pens.", "src": "gorseller/soru/s011-9c8c3d4c5b.webp"}, {"m": "cer", "g": "kemik", "a": "Osteotom ve çekiç", "d": "Çekiç darbesiyle kemiği keser, ayırır veya sıkıştırır.", "src": "gorseller/soru/s012-afe297f754.webp"}, {"m": "cer", "g": "el", "a": "Ekartör", "d": "Dokuları kenara çekerek cerrahi sahayı açar.", "src": "gorseller/soru/s013-bfcc30b41e.webp"}, {"m": "cer", "g": "tutucu", "a": "Portegü", "d": "Dikiş sırasında iğneyi tutar; ucu çapraz dişlidir.", "src": "gorseller/soru/s014-65fc066115.webp"}, {"m": "cer", "g": "tutucu", "a": "Klemp", "d": "Kesilen damar ucunu geçici olarak sıkıştırır.", "src": "gorseller/soru/s015-35783f7956.webp"}, {"m": "cer", "g": "kesici", "a": "Bistüri sapı ve uçları", "d": "Cerrahi kesi için; en sık 15 numaralı uç kullanılır.", "src": "gorseller/soru/s016-213450380b.webp"}, {"m": "cer", "g": "tutucu", "a": "Penset", "d": "Doku tutmaya, pansuman ve dikişe yarar.", "src": "gorseller/soru/s017-31b908b9b5.webp"}, {"m": "cer", "g": "el", "a": "Cerrahi küret", "d": "Kaşık uçlu; çekim soketindeki enfekte doku ve kist kalıntılarını temizler.", "src": "gorseller/soru/s018-9be541341f.webp"}, {"m": "cer", "g": "davye", "a": "Süt dişi davyeleri", "d": "Süt dişlerinin çekimi için küçük tasarlanmış davyeler.", "src": "gorseller/soru/s019-8270bfd0ea.webp"}, {"m": "cer", "g": "davye", "a": "Üst kesici diş davyesi", "d": "Düz saplı, üst ön dişler için.", "src": "gorseller/soru/s020-744555e153.webp"}, {"m": "cer", "g": "davye", "a": "Üst premolar davyesi", "d": "Hafif kavisli, üst küçük azı dişleri için.", "src": "gorseller/soru/s021-b6467a0af5.webp"}, {"m": "cer", "g": "davye", "a": "Üst molar davyesi", "d": "Bukkal gagasında kökler arasına giren çıkıntı vardır.", "src": "gorseller/soru/s022-9f442281c6.webp"}, {"m": "cer", "g": "davye", "a": "Üst 20 yaş davyesi", "d": "Süngü (bayonet) formunda uzun boyunlu.", "src": "gorseller/soru/s023-bd10b4ffad.webp"}, {"m": "cer", "g": "davye", "a": "Üst kök davyesi", "d": "Bayonet formunda, ince uçlu; üst çene kökleri için.", "src": "gorseller/soru/s024-42f567d376.webp"}, {"m": "cer", "g": "davye", "a": "Alt kesici diş davyesi", "d": "Dar ve dik açılı gaga; alt ön dişler için.", "src": "gorseller/soru/s025-9e3658c195.webp"}, {"m": "cer", "g": "davye", "a": "Alt premolar davyesi", "d": "Dik açılı, yuvarlak gagalı; alt küçük azılar için.", "src": "gorseller/soru/s026-75ad483099.webp"}, {"m": "cer", "g": "davye", "a": "Alt molar davyesi (boynuz davye)", "d": "İki gagada da kökler arasına giren çıkıntı (cowhorn).", "src": "gorseller/soru/s027-653cdd8645.webp"}, {"m": "cer", "g": "davye", "a": "Alt 20 yaş davyesi", "d": "Geniş ve açılı gagalı; ağzın en arkasına ulaşır.", "src": "gorseller/soru/s028-e95e9a0a78.webp"}, {"m": "cer", "g": "davye", "a": "Alt kök davyesi", "d": "Alt çenedeki kök parçaları için ince gagalı davye.", "src": "gorseller/soru/s029-82dff961c9.webp"}, {"m": "cer", "g": "elevator", "a": "Bein (düz) elevatör", "d": "En çok kullanılan elevatör; luksasyon ve kök kaldırma.", "src": "gorseller/soru/s030-5d27e59fdb.webp"}, {"m": "cer", "g": "elevator", "a": "Crier elevatör", "d": "Üçgen uçlu; ayrılmış kök parçaları için.", "src": "gorseller/soru/s031-b02673a885.webp"}, {"m": "cer", "g": "elevator", "a": "Winter elevatör", "d": "T saplı ve çok güçlü; alt molar kökleri için.", "src": "gorseller/soru/s032-49201e67f2.webp"}, {"m": "cer", "g": "elevator", "a": "Apexo (kök elevatörü)", "d": "İnce ve sivri uçlu; apikal kök parçaları için.", "src": "gorseller/soru/s033-94f09d7020.webp"}, {"m": "cer", "g": "elevator", "a": "Periost elevatörü (raspatör)", "d": "Dişeti flebini kemikten ayırır.", "src": "gorseller/soru/s034-f3b06f913e.webp"}, {"m": "endo", "g": "muayene", "a": "Dental loup", "d": "Çalışma alanını büyüten gözlük tipi büyütme aracı.", "src": "gorseller/soru/s035-dfa653f049.webp"}, {"m": "endo", "g": "test", "a": "Soğuk test spreyi", "d": "Pamuğa sıkılıp dişe uygulanır; en sık kullanılan pulpa testi.", "src": "gorseller/soru/s036-905cf6241b.webp"}, {"m": "endo", "g": "test", "a": "Vitalometre (elektrikli pulpa test cihazı)", "d": "Dişe akım vererek pulpanın canlılığını test eder; ucuna diş macunu sürülür.", "src": "gorseller/soru/s037-d35402e6c6.webp"}, {"m": "endo", "g": "izolasyon", "a": "Rubber-dam uygulanmış hasta", "d": "Lastik örtü ile çalışılacak diş ağızdan izole edilir.", "src": "gorseller/soru/s038-5c0c119700.webp"}, {"m": "endo", "g": "izolasyon", "a": "Lastik örtü", "d": "Rubber-dam örtüsü; lateksli ve lateks içermeyen tipleri vardır.", "src": "gorseller/soru/s039-cadc348007.webp"}, {"m": "endo", "g": "izolasyon", "a": "Lastik örtü zımbası", "d": "Örtüde dişler için yuvarlak delik açar.", "src": "gorseller/soru/s040-b212da5d2d.webp"}, {"m": "endo", "g": "izolasyon", "a": "Rubber-dam klempleri", "d": "Örtüyü dişin boynuna sabitler; kanatlı ve kanatsız tipleri vardır.", "src": "gorseller/soru/s041-0d8acf1f74.webp"}, {"m": "endo", "g": "izolasyon", "a": "Klemp forsepsi", "d": "Klempin uçlarını açıp dişe yerleştirmeye yarar.", "src": "gorseller/soru/s042-3b9f7ce372.webp"}, {"m": "endo", "g": "izolasyon", "a": "Rubber-dam çerçevesi", "d": "Örtüyü gerer, dudak ve yanakları uzak tutar.", "src": "gorseller/soru/s043-9acf1abcc3.webp"}, {"m": "endo", "g": "dolum", "a": "Kağıt kon (paper point)", "d": "Kanalı kurutmak için kullanılır; ISO renk kodludur.", "src": "gorseller/soru/s044-18aea8cb0b.webp"}, {"m": "endo", "g": "cihaz", "a": "Apeks bulucu", "d": "Çalışma uzunluğunu elektronik olarak ölçer.", "src": "gorseller/soru/s045-392f1b7bd8.webp"}, {"m": "endo", "g": "ege", "a": "Tirnerf", "d": "Pulpa dokusunu ve kanaldaki pamuk/kağıt konları çıkarır.", "src": "gorseller/soru/s046-3c494c9ee3.webp"}, {"m": "endo", "g": "ege", "a": "Kanal eğeleri", "d": "Kanalı genişletir; sap rengi numarayı gösterir.", "src": "gorseller/soru/s047-4b7fa627ad.webp"}, {"m": "endo", "g": "ege", "a": "Gates Glidden frezleri", "d": "Kanal ağzını genişleten döner aletler (#1–6).", "src": "gorseller/soru/s048-4c2c70d045.webp"}, {"m": "endo", "g": "ege", "a": "Lentülo", "d": "Spiral şekilli; kanal patını kanala gönderir.", "src": "gorseller/soru/s049-b6ab101435.webp"}, {"m": "endo", "g": "cihaz", "a": "Endomotor", "d": "Döner NiTi eğeleri ayarlı hız ve torkta çalıştırır.", "src": "gorseller/soru/s050-deaf096a92.webp"}, {"m": "endo", "g": "irrigasyon", "a": "EDTA solüsyonu", "d": "Smear tabakasını uzaklaştıran %17’lik şelasyon ajanı.", "src": "gorseller/soru/s051-5d36af9a97.webp"}, {"m": "endo", "g": "irrigasyon", "a": "İrrigasyon iğneleri", "d": "Kanalı yıkama solüsyonu ile irrige etmek için kullanılır.", "src": "gorseller/soru/s052-0c1474faac.webp"}, {"m": "endo", "g": "dolum", "a": "Güta perka konları", "d": "En sık kullanılan kanal dolgu materyali.", "src": "gorseller/soru/s053-0d3de3d11e.webp"}, {"m": "endo", "g": "yardimci", "a": "Endoblok", "d": "Eğelerle kanal boyunu milimetrik ölçen cetvel.", "src": "gorseller/soru/s054-711ee79c75.webp"}, {"m": "endo", "g": "yardimci", "a": "Eğe kutusu (Endobox)", "d": "Eğeleri düzenli saklar ve sterilizasyonu kolaylaştırır.", "src": "gorseller/soru/s055-d07c7596b6.webp"}, {"m": "endo", "g": "yardimci", "a": "Masserann kit", "d": "Kanalda kırılan aletleri çıkarmaya yarar.", "src": "gorseller/soru/s056-45d98ec77c.webp"}, {"m": "perio", "g": "sonda", "a": "Periodontal sonda", "d": "Milimetrik işaretli; cep derinliğini ölçer.", "src": "gorseller/soru/s057-9ce091fc49.webp"}, {"m": "perio", "g": "sonda", "a": "WHO (CPITN) sondası", "d": "Ucunda küçük bir top bulunan periodontal sonda.", "src": "gorseller/soru/s058-545fd0b7a6.webp"}, {"m": "perio", "g": "sonda", "a": "Muayene sondası", "d": "Sivri uçlu; çürük ve diş taşını tespit eder.", "src": "gorseller/soru/s059-ed768668c5.webp"}, {"m": "perio", "g": "kaziyici", "a": "Orak kazıyıcı", "d": "Sivri uçlu; dişeti üstündeki diş taşlarını kazır.", "src": "gorseller/soru/s060-f044783b91.webp"}, {"m": "perio", "g": "kaziyici", "a": "Üniversal küret", "d": "Yuvarlak uçlu; ağzın her bölgesinde kullanılabilir.", "src": "gorseller/soru/s061-1d0a03339b.webp"}, {"m": "perio", "g": "kaziyici", "a": "Gracey küret seti", "d": "Her biri belirli bölge için tasarlanmış küret takımı.", "src": "gorseller/soru/s062-d89fd604cf.webp"}, {"m": "perio", "g": "cila", "a": "Lastik kon", "d": "Patla birlikte cila yapar; dişetine naziktir.", "src": "gorseller/soru/s063-9cf52c580c.webp"}, {"m": "perio", "g": "cila", "a": "Cila fırçası", "d": "Sert yapılı; sadece mine yüzeyinde kullanılır.", "src": "gorseller/soru/s064-adf9263637.webp"}, {"m": "perio", "g": "cila", "a": "Profilaksi (detertraj) patı", "d": "Temizlik sonrası lekeleri gidermek için kullanılır.", "src": "gorseller/soru/s065-1e52665587.webp"}, {"m": "perio", "g": "cila", "a": "Pomza", "d": "Akrilik ve metal parlatmada kullanılan cila tozu.", "src": "gorseller/soru/s066-4083cd6dca.webp"}, {"m": "perio", "g": "cihaz", "a": "Air Flow", "d": "Hava, su ve ince toz jetiyle leke ve plak temizler.", "src": "gorseller/soru/s067-992fb0040f.webp"}, {"m": "perio", "g": "cihaz", "a": "Ultrasonik cihaz (kavitron)", "d": "Titreşen uçlarla diş taşını kırar ve temizler.", "src": "gorseller/soru/s068-afddfdc717.webp"}, {"m": "perio", "g": "cihaz", "a": "Kavitron uçları", "d": "Ultrasonik cihazın değiştirilebilir çalışma uçları.", "src": "gorseller/soru/s069-607eba3418.webp"}, {"m": "perio", "g": "cerrahi", "a": "Cep işaretçisi", "d": "Gingivektomi öncesi cep tabanını işaretler.", "src": "gorseller/soru/s070-28afac68fb.webp"}, {"m": "perio", "g": "cerrahi", "a": "Periodontal pat", "d": "Cerrahi sonrası yarayı ve dikişleri örter.", "src": "gorseller/soru/s071-36af259b0a.webp"}, {"m": "perio", "g": "klinik", "a": "Diş taşı (kalkulus)", "d": "Mineralize olmuş bakteri plağı.", "src": "gorseller/soru/s072-4fb584aac2.webp"}, {"m": "olcu", "g": "materyal", "a": "Alçı model", "d": "Ölçüye alçı dökülerek elde edilen model.", "src": "gorseller/soru/s073-c59967f356.webp"}, {"m": "olcu", "g": "materyal", "a": "Stenç", "d": "Isıtınca yumuşayan termoplastik ölçü maddesi.", "src": "gorseller/soru/s074-823224ecd0.webp"}, {"m": "olcu", "g": "materyal", "a": "Çinko oksit öjenol ölçü patı", "d": "İki tüplü; cam üzerinde spatülle karıştırılır.", "src": "gorseller/soru/s075-6ad866ae66.webp"}, {"m": "olcu", "g": "materyal", "a": "Aljinat ölçü", "d": "En sık kullanılan ölçü maddesi; hemen dökülmelidir.", "src": "gorseller/soru/s076-7d7fa7238b.webp"}, {"m": "olcu", "g": "alet", "a": "Aljinat karıştırma cihazı", "d": "Aljinatı kabarcıksız karıştıran cihaz.", "src": "gorseller/soru/s077-211d7fb4b0.webp"}, {"m": "olcu", "g": "alet", "a": "Su ölçeği ve toz kaşığı", "d": "Aljinatın su/toz oranını ayarlamak için.", "src": "gorseller/soru/s078-a41e975112.webp"}, {"m": "olcu", "g": "materyal", "a": "Silikon ölçü", "d": "Elastomerik ölçü; sabit protezde sık kullanılır.", "src": "gorseller/soru/s079-7969cf0fbe.webp"}, {"m": "olcu", "g": "materyal", "a": "Polieter ölçü", "d": "Hidrofilik, sert yapılı elastomerik ölçü.", "src": "gorseller/soru/s080-b6b1910982.webp"}, {"m": "olcu", "g": "kasik", "a": "Delikli metal hazır kaşık", "d": "Aljinat ölçüde kullanılan hazır kaşık.", "src": "gorseller/soru/s081-c0a94be88c.webp"}, {"m": "olcu", "g": "kasik", "a": "Plastik hazır kaşıklar", "d": "Tek kullanımlık; esnek olması dezavantajdır.", "src": "gorseller/soru/s082-d6ccbbd834.webp"}, {"m": "tam", "g": "kasik", "a": "Dişsiz hazır kaşık", "d": "Anatomik ölçü için delikli dişsiz kaşık.", "src": "gorseller/soru/s083-78819493b5.webp"}, {"m": "tam", "g": "asama", "a": "Anatomik ölçü", "d": "Aljinatla alınan ilk ölçü.", "src": "gorseller/soru/s084-3e98cc12a3.webp"}, {"m": "tam", "g": "asama", "a": "Dişsiz alçı model", "d": "Anatomik ölçüden elde edilen model.", "src": "gorseller/soru/s085-f231c69ebb.webp"}, {"m": "tam", "g": "asama", "a": "Kişiye özel (şahsi) ölçü kaşığı", "d": "Hastanın modeli üzerinde hazırlanan kaşık.", "src": "gorseller/soru/s086-4e768dd356.webp"}, {"m": "tam", "g": "asama", "a": "Kutulama", "d": "Ölçünün çevresi mumla sarılarak modele hazırlanır.", "src": "gorseller/soru/s087-abada01bea.webp"}, {"m": "tam", "g": "asama", "a": "Kaide plağı", "d": "Mum duvarın üzerine yapıldığı plak.", "src": "gorseller/soru/s088-593906c837.webp"}, {"m": "tam", "g": "asama", "a": "Mum duvar", "d": "Kapanış ve diş dizimi için rehber.", "src": "gorseller/soru/s089-fc02db7906.webp"}, {"m": "tam", "g": "alet", "a": "Fox düzlemi", "d": "Okluzal düzlemi ayarlamaya yarar.", "src": "gorseller/soru/s090-88a6b0aed9.webp"}, {"m": "tam", "g": "alet", "a": "Artikülatör", "d": "Çene hareketlerini taklit eden cihaz; modeller ve diş dizimi bunun üzerinde yapılır.", "src": "gorseller/soru/s091-b5adafcd2f.webp"}, {"m": "tam", "g": "asama", "a": "Protez dişleri", "d": "Diş diziminde kullanılan hazır yapay dişler.", "src": "gorseller/soru/s092-39f3f237c7.webp"}, {"m": "tam", "g": "alet", "a": "Mufla", "d": "Mum protezin akrile çevrilmesi için kullanılan metal kutu.", "src": "gorseller/soru/s093-1ac391cda7.webp"}, {"m": "tam", "g": "asama", "a": "Tesviye ve polisaj", "d": "Protezin son düzeltme ve parlatma aşaması.", "src": "gorseller/soru/s094-7905f302e0.webp"}, {"m": "gecici", "g": "kron", "a": "Polikarbonat geçici kron", "d": "Ön dişler için hazır, estetik geçici kron.", "src": "gorseller/soru/s095-affece0361.webp"}, {"m": "gecici", "g": "kron", "a": "Polikarbonat kron seti", "d": "Farklı boyutlarda hazır polikarbonat kronlar.", "src": "gorseller/soru/s096-6952522b39.webp"}, {"m": "gecici", "g": "kron", "a": "Sellüloz asetat kronlar", "d": "İnce, şeffaf; içine rezin doldurulur.", "src": "gorseller/soru/s097-61037a127a.webp"}, {"m": "gecici", "g": "kron", "a": "Paslanmaz çelik kron (ağızda)", "d": "Arka dişlerde kullanılan metal hazır kron.", "src": "gorseller/soru/s098-601fe446c6.webp"}, {"m": "gecici", "g": "materyal", "a": "Bis-akril geçici materyal", "d": "Tabancalı kartuşla karıştırılarak uygulanır.", "src": "gorseller/soru/s099-d9f14ce4d3.webp"}, {"m": "gecici", "g": "materyal", "a": "Silikon anahtar (direkt metod)", "d": "Kesimden önce alınan ölçüye geçici materyal doldurulur.", "src": "gorseller/soru/s100-e548d40e2b.webp"}, {"m": "gecici", "g": "dijital", "a": "CAD/CAM PMMA diskleri", "d": "Kazıma ile geçici kron üretmek için diskler.", "src": "gorseller/soru/s101-f841a449f9.webp"}, {"m": "gecici", "g": "dijital", "a": "3D baskılı geçici köprü", "d": "Yazıcıdan destekleriyle çıkmış geçici köprü.", "src": "gorseller/soru/s102-1843a25975.webp"}, {"m": "gecici", "g": "materyal", "a": "Geçici kron simanı", "d": "Geçici kronları kolay sökülebilecek şekilde yapıştırır.", "src": "gorseller/soru/s103-ceef7f8480.webp"}, {"m": "abut", "g": "parca", "a": "Geçici (plastik) abutment", "d": "Geçici restorasyon için plastik dayanak ve vidası.", "src": "gorseller/soru/s104-248ee6091f.webp"}, {"m": "abut", "g": "parca", "a": "Abutment vidası", "d": "Abutmentı implanta sabitleyen vida.", "src": "gorseller/soru/s105-ef3dcd4434.webp"}, {"m": "abut", "g": "parca", "a": "Zirkonya abutmentlar", "d": "Estetik bölgede tercih edilen beyaz dayanaklar.", "src": "gorseller/soru/s106-0bd45ce336.webp"}, {"m": "abut", "g": "parca", "a": "Açılı abutment", "d": "Eğik yerleşmiş implantlarda yön düzeltir.", "src": "gorseller/soru/s107-88cf1e279d.webp"}, {"m": "abut", "g": "parca", "a": "Ti-base abutment", "d": "Titanyum taban üzerine kişiye özel üst parça yapıştırılır.", "src": "gorseller/soru/s108-8ca4597d51.webp"}, {"m": "abut", "g": "parca", "a": "Vida tutuculu kron", "d": "Okluzal yüzeyde vida giriş deliği görülür.", "src": "gorseller/soru/s109-cbc41eb480.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Kron-loop yer tutucu", "d": "Destek dişe kron, boşluğa tel halka (loop).", "src": "gorseller/soru/s110-69da238af0.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Band-loop yer tutucu", "d": "Destek dişe bant, boşluğa tel halka.", "src": "gorseller/soru/s111-1dc0a7fab4.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Lingual holding ark", "d": "Alt çenede iki molar arası dil tarafından geçen tel.", "src": "gorseller/soru/s112-ead8295364.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Transpalatal ark", "d": "Üst çenede damağı enine geçen tel.", "src": "gorseller/soru/s113-af3e07ba2a.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Kron-distal shoe", "d": "Sürmemiş 1. daimi moların yerini tutan uzantılı kron.", "src": "gorseller/soru/s114-1b7eaaf75f.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Hareketli yer tutucu", "d": "Akrilik plak ve kroşelerden oluşan çıkarılabilir aparey.", "src": "gorseller/soru/s115-65c3f6229d.webp"}, {"m": "pedo", "g": "materyal", "a": "Paslanmaz çelik kronlar", "d": "Süt dişlerinde en dayanıklı restorasyon.", "src": "gorseller/soru/s116-720f8bf555.webp"}, {"m": "pedo", "g": "alet", "a": "Ekskavatör", "d": "Kaşık uçlu; çürük dokuyu temizler.", "src": "gorseller/soru/s117-9446b25fa6.webp"}, {"m": "pedo", "g": "materyal", "a": "Pamuk peletler", "d": "Pulpa tedavilerinde kanama kontrolü ve ilaç uygulamada kullanılır.", "src": "gorseller/soru/s118-7334c6740a.webp"}, {"m": "pedo", "g": "materyal", "a": "Formokrezol", "d": "Pulpotomide kullanılan, seyreltilerek uygulanan ilaç.", "src": "gorseller/soru/s119-45741ce8fc.webp"}, {"m": "pedo", "g": "materyal", "a": "Ferrik sülfat", "d": "Pulpotomide kanama durdurucu ajan.", "src": "gorseller/soru/s120-8c1cf2ad43.webp"}, {"m": "pedo", "g": "materyal", "a": "Kalsiyum hidroksit (Dycal)", "d": "Pulpa kuafajında kullanılan materyal.", "src": "gorseller/soru/s121-b232e2c807.webp"}];
+const IMGS = [{"m": "cer", "g": "muayene", "a": "Muayene seti (ayna, sond, presel)", "d": "Her işlemin başında ağız içini değerlendirmek için kullanılır.", "src": "gorseller/soru/s001-189a2b7b55.webp"}, {"m": "cer", "g": "muayene", "a": "Böbrek küvet (cerrahi küvet)", "d": "Steril aletlerin taşındığı ve işlem sırasında içinde tutulduğu paslanmaz kap.", "src": "gorseller/soru/s002-9b653fa7de.webp"}, {"m": "cer", "g": "cihaz", "a": "Cerrahi aspiratör", "d": "Kan ve sıvıları çekerek cerrahi sahayı temiz tutan elektrikli vakum cihazı.", "src": "gorseller/soru/s003-020cb3bbc6.webp"}, {"m": "cer", "g": "tutucu", "a": "Çamaşır klembi", "d": "Aspiratör hortumunu ve örtüleri sabitlemede kullanılan yardımcı malzeme.", "src": "gorseller/soru/s004-6d503886a3.webp"}, {"m": "cer", "g": "cihaz", "a": "Koter (elektrokoter)", "d": "Yumuşak dokuyu keser ve kanamayı yakarak durdurur.", "src": "gorseller/soru/s005-eb4e3821dd.webp"}, {"m": "cer", "g": "sarf", "a": "Spanç (steril gaz tampon)", "d": "Kanama kontrolü ve çekim sonrası tampon; işlem başı ve sonunda sayılır.", "src": "gorseller/soru/s006-cfab121164.webp"}, {"m": "cer", "g": "sarf", "a": "Sütur (iğneli dikiş materyali)", "d": "Yara kenarlarını yaklaştırır, kanamayı kontrol eder.", "src": "gorseller/soru/s007-cef0143fe5.webp"}, {"m": "cer", "g": "kesici", "a": "Doku makası", "d": "Dokuları ve dikişleri kesmeye yarar.", "src": "gorseller/soru/s008-1ba7268a40.webp"}, {"m": "cer", "g": "kemik", "a": "Kemik grefti", "d": "Kaybedilen kemik hacmini doldurmak için kullanılan granül materyal.", "src": "gorseller/soru/s009-8a6b7e6f51.webp"}, {"m": "cer", "g": "kemik", "a": "Kemik eğesi", "d": "Kemiği törpüler, sivri çıkıntıları düzeltir.", "src": "gorseller/soru/s010-8658510a33.webp"}, {"m": "cer", "g": "kemik", "a": "Kemik pensi", "d": "Kemik çıkıntılarını kesip düzeltmede kullanılan pens.", "src": "gorseller/soru/s011-9c8c3d4c5b.webp"}, {"m": "cer", "g": "kemik", "a": "Osteotom ve çekiç", "d": "Çekiç darbesiyle kemiği keser, ayırır veya sıkıştırır.", "src": "gorseller/soru/s012-afe297f754.webp"}, {"m": "cer", "g": "el", "a": "Ekartör", "d": "Dokuları kenara çekerek cerrahi sahayı açar.", "src": "gorseller/soru/s013-bfcc30b41e.webp"}, {"m": "cer", "g": "tutucu", "a": "Portegü", "d": "Dikiş sırasında iğneyi tutar; ucu çapraz dişlidir.", "src": "gorseller/soru/s014-65fc066115.webp"}, {"m": "cer", "g": "tutucu", "a": "Klemp", "d": "Kesilen damar ucunu geçici olarak sıkıştırır.", "src": "gorseller/soru/s015-35783f7956.webp"}, {"m": "cer", "g": "kesici", "a": "Bistüri sapı ve uçları", "d": "Cerrahi kesi için; en sık 15 numaralı uç kullanılır.", "src": "gorseller/soru/s016-213450380b.webp"}, {"m": "cer", "g": "tutucu", "a": "Penset", "d": "Doku tutmaya, pansuman ve dikişe yarar.", "src": "gorseller/soru/s017-31b908b9b5.webp"}, {"m": "cer", "g": "el", "a": "Cerrahi küret", "d": "Kaşık uçlu; çekim soketindeki enfekte doku ve kist kalıntılarını temizler.", "src": "gorseller/soru/s018-9be541341f.webp"}, {"m": "cer", "g": "davye", "a": "Süt dişi davyeleri", "d": "Süt dişlerinin çekimi için küçük tasarlanmış davyeler.", "src": "gorseller/soru/s019-8270bfd0ea.webp"}, {"m": "cer", "g": "davye", "a": "Üst kesici diş davyesi", "d": "Düz saplı, üst ön dişler için.", "src": "gorseller/soru/s020-744555e153.webp"}, {"m": "cer", "g": "davye", "a": "Üst premolar davyesi", "d": "Hafif kavisli, üst küçük azı dişleri için.", "src": "gorseller/soru/s021-b6467a0af5.webp"}, {"m": "cer", "g": "davye", "a": "Üst molar davyesi", "d": "Bukkal gagasında kökler arasına giren çıkıntı vardır.", "src": "gorseller/soru/s022-9f442281c6.webp"}, {"m": "cer", "g": "davye", "a": "Üst 20 yaş davyesi", "d": "Süngü (bayonet) formunda uzun boyunlu.", "src": "gorseller/soru/s023-bd10b4ffad.webp"}, {"m": "cer", "g": "davye", "a": "Üst kök davyesi", "d": "Bayonet formunda, ince uçlu; üst çene kökleri için.", "src": "gorseller/soru/s024-42f567d376.webp"}, {"m": "cer", "g": "davye", "a": "Alt kesici diş davyesi", "d": "Dar ve dik açılı gaga; alt ön dişler için.", "src": "gorseller/soru/s025-9e3658c195.webp"}, {"m": "cer", "g": "davye", "a": "Alt premolar davyesi", "d": "Dik açılı, yuvarlak gagalı; alt küçük azılar için.", "src": "gorseller/soru/s026-75ad483099.webp"}, {"m": "cer", "g": "davye", "a": "Alt molar davyesi (boynuz davye)", "d": "İki gagada da kökler arasına giren çıkıntı (cowhorn).", "src": "gorseller/soru/s027-653cdd8645.webp"}, {"m": "cer", "g": "davye", "a": "Alt 20 yaş davyesi", "d": "Geniş ve açılı gagalı; ağzın en arkasına ulaşır.", "src": "gorseller/soru/s028-e95e9a0a78.webp"}, {"m": "cer", "g": "davye", "a": "Alt kök davyesi", "d": "Alt çenedeki kök parçaları için ince gagalı davye.", "src": "gorseller/soru/s029-82dff961c9.webp"}, {"m": "cer", "g": "elevator", "a": "Bein (düz) elevatör", "d": "En çok kullanılan elevatör; luksasyon ve kök kaldırma.", "src": "gorseller/soru/s030-5d27e59fdb.webp"}, {"m": "cer", "g": "elevator", "a": "Crier elevatör", "d": "Üçgen uçlu; ayrılmış kök parçaları için.", "src": "gorseller/soru/s031-b02673a885.webp"}, {"m": "cer", "g": "elevator", "a": "Winter elevatör", "d": "T saplı ve çok güçlü; alt molar kökleri için.", "src": "gorseller/soru/s032-49201e67f2.webp"}, {"m": "cer", "g": "elevator", "a": "Apexo (kök elevatörü)", "d": "İnce ve sivri uçlu; apikal kök parçaları için.", "src": "gorseller/soru/s033-94f09d7020.webp"}, {"m": "cer", "g": "elevator", "a": "Periost elevatörü (raspatör)", "d": "Dişeti flebini kemikten ayırır.", "src": "gorseller/soru/s034-f3b06f913e.webp"}, {"m": "endo", "g": "muayene", "a": "Dental loup", "d": "Çalışma alanını büyüten gözlük tipi büyütme aracı.", "src": "gorseller/soru/s035-dfa653f049.webp"}, {"m": "endo", "g": "test", "a": "Soğuk test spreyi", "d": "Pamuğa sıkılıp dişe uygulanır; en sık kullanılan pulpa testi.", "src": "gorseller/soru/s036-905cf6241b.webp"}, {"m": "endo", "g": "test", "a": "Vitalometre (elektrikli pulpa test cihazı)", "d": "Dişe akım vererek pulpanın canlılığını test eder; ucuna diş macunu sürülür.", "src": "gorseller/soru/s037-d35402e6c6.webp"}, {"m": "endo", "g": "izolasyon", "a": "Rubber-dam uygulanmış hasta", "d": "Lastik örtü ile çalışılacak diş ağızdan izole edilir.", "src": "gorseller/soru/s038-5c0c119700.webp"}, {"m": "endo", "g": "izolasyon", "a": "Lastik örtü", "d": "Rubber-dam örtüsü; lateksli ve lateks içermeyen tipleri vardır.", "src": "gorseller/soru/s039-cadc348007.webp"}, {"m": "endo", "g": "izolasyon", "a": "Lastik örtü zımbası", "d": "Örtüde dişler için yuvarlak delik açar.", "src": "gorseller/soru/s040-b212da5d2d.webp"}, {"m": "endo", "g": "izolasyon", "a": "Rubber-dam klempleri", "d": "Örtüyü dişin boynuna sabitler; kanatlı ve kanatsız tipleri vardır.", "src": "gorseller/soru/s041-0d8acf1f74.webp"}, {"m": "endo", "g": "izolasyon", "a": "Klemp forsepsi", "d": "Klempin uçlarını açıp dişe yerleştirmeye yarar.", "src": "gorseller/soru/s042-3b9f7ce372.webp"}, {"m": "endo", "g": "izolasyon", "a": "Rubber-dam çerçevesi", "d": "Örtüyü gerer, dudak ve yanakları uzak tutar.", "src": "gorseller/soru/s043-9acf1abcc3.webp"}, {"m": "endo", "g": "dolum", "a": "Kağıt kon (paper point)", "d": "Kanalı kurutmak için kullanılır; ISO renk kodludur.", "src": "gorseller/soru/s044-18aea8cb0b.webp"}, {"m": "endo", "g": "cihaz", "a": "Apeks bulucu", "d": "Çalışma uzunluğunu elektronik olarak ölçer.", "src": "gorseller/soru/s045-392f1b7bd8.webp"}, {"m": "endo", "g": "ege", "a": "Tirnerf", "d": "Pulpa dokusunu ve kanaldaki pamuk/kağıt konları çıkarır.", "src": "gorseller/soru/s046-3c494c9ee3.webp"}, {"m": "endo", "g": "ege", "a": "Kanal eğeleri", "d": "Kanalı genişletir; sap rengi numarayı gösterir.", "src": "gorseller/soru/s047-4b7fa627ad.webp"}, {"m": "endo", "g": "ege", "a": "Gates Glidden frezleri", "d": "Kanal ağzını genişleten döner aletler (#1–6).", "src": "gorseller/soru/s048-4c2c70d045.webp"}, {"m": "endo", "g": "ege", "a": "Lentülo", "d": "Spiral şekilli; kanal patını kanala gönderir.", "src": "gorseller/soru/s049-b6ab101435.webp"}, {"m": "endo", "g": "cihaz", "a": "Endomotor", "d": "Döner NiTi eğeleri ayarlı hız ve torkta çalıştırır.", "src": "gorseller/soru/s050-deaf096a92.webp"}, {"m": "endo", "g": "irrigasyon", "a": "EDTA solüsyonu", "d": "Smear tabakasını uzaklaştıran %17’lik şelasyon ajanı.", "src": "gorseller/soru/s051-5d36af9a97.webp"}, {"m": "endo", "g": "irrigasyon", "a": "İrrigasyon iğneleri", "d": "Kanalı yıkama solüsyonu ile irrige etmek için kullanılır.", "src": "gorseller/soru/s052-0c1474faac.webp"}, {"m": "endo", "g": "dolum", "a": "Güta perka konları", "d": "En sık kullanılan kanal dolgu materyali.", "src": "gorseller/soru/s053-0d3de3d11e.webp"}, {"m": "endo", "g": "yardimci", "a": "Endoblok", "d": "Eğelerle kanal boyunu milimetrik ölçen cetvel.", "src": "gorseller/soru/s054-711ee79c75.webp"}, {"m": "endo", "g": "yardimci", "a": "Eğe kutusu (Endobox)", "d": "Eğeleri düzenli saklar ve sterilizasyonu kolaylaştırır.", "src": "gorseller/soru/s055-d07c7596b6.webp"}, {"m": "endo", "g": "yardimci", "a": "Masserann kit", "d": "Kanalda kırılan aletleri çıkarmaya yarar.", "src": "gorseller/soru/s056-45d98ec77c.webp"}, {"m": "perio", "g": "sonda", "a": "Periodontal sonda", "d": "Milimetrik işaretli; cep derinliğini ölçer.", "src": "gorseller/soru/s057-9ce091fc49.webp"}, {"m": "perio", "g": "sonda", "a": "WHO (CPITN) sondası", "d": "Ucunda küçük bir top bulunan periodontal sonda.", "src": "gorseller/soru/s058-545fd0b7a6.webp"}, {"m": "perio", "g": "sonda", "a": "Muayene sondası", "d": "Sivri uçlu; çürük ve diş taşını tespit eder.", "src": "gorseller/soru/s059-3a8bf9a2c7.webp"}, {"m": "perio", "g": "kaziyici", "a": "Orak kazıyıcı", "d": "Sivri uçlu; dişeti üstündeki diş taşlarını kazır.", "src": "gorseller/soru/s060-f044783b91.webp"}, {"m": "perio", "g": "kaziyici", "a": "Üniversal küret", "d": "Yuvarlak uçlu; ağzın her bölgesinde kullanılabilir.", "src": "gorseller/soru/s061-1d0a03339b.webp"}, {"m": "perio", "g": "kaziyici", "a": "Gracey küret seti", "d": "Her biri belirli bölge için tasarlanmış küret takımı.", "src": "gorseller/soru/s062-d89fd604cf.webp"}, {"m": "perio", "g": "cila", "a": "Lastik kon", "d": "Patla birlikte cila yapar; dişetine naziktir.", "src": "gorseller/soru/s063-9cf52c580c.webp"}, {"m": "perio", "g": "cila", "a": "Cila fırçası", "d": "Sert yapılı; sadece mine yüzeyinde kullanılır.", "src": "gorseller/soru/s064-adf9263637.webp"}, {"m": "perio", "g": "cila", "a": "Profilaksi (detertraj) patı", "d": "Temizlik sonrası lekeleri gidermek için kullanılır.", "src": "gorseller/soru/s065-1e52665587.webp"}, {"m": "perio", "g": "cila", "a": "Pomza", "d": "Akrilik ve metal parlatmada kullanılan cila tozu.", "src": "gorseller/soru/s066-4083cd6dca.webp"}, {"m": "perio", "g": "cihaz", "a": "Air Flow", "d": "Hava, su ve ince toz jetiyle leke ve plak temizler.", "src": "gorseller/soru/s067-992fb0040f.webp"}, {"m": "perio", "g": "cihaz", "a": "Ultrasonik cihaz (kavitron)", "d": "Titreşen uçlarla diş taşını kırar ve temizler.", "src": "gorseller/soru/s068-afddfdc717.webp"}, {"m": "perio", "g": "cihaz", "a": "Kavitron uçları", "d": "Ultrasonik cihazın değiştirilebilir çalışma uçları.", "src": "gorseller/soru/s069-607eba3418.webp"}, {"m": "perio", "g": "cerrahi", "a": "Cep işaretçisi", "d": "Gingivektomi öncesi cep tabanını işaretler.", "src": "gorseller/soru/s070-28afac68fb.webp"}, {"m": "perio", "g": "cerrahi", "a": "Periodontal pat", "d": "Cerrahi sonrası yarayı ve dikişleri örter.", "src": "gorseller/soru/s071-36af259b0a.webp"}, {"m": "perio", "g": "klinik", "a": "Diş taşı (kalkulus)", "d": "Mineralize olmuş bakteri plağı.", "src": "gorseller/soru/s072-4fb584aac2.webp"}, {"m": "olcu", "g": "materyal", "a": "Alçı model", "d": "Ölçüye alçı dökülerek elde edilen model.", "src": "gorseller/soru/s073-c59967f356.webp"}, {"m": "olcu", "g": "materyal", "a": "Stenç", "d": "Isıtınca yumuşayan termoplastik ölçü maddesi.", "src": "gorseller/soru/s074-823224ecd0.webp"}, {"m": "olcu", "g": "materyal", "a": "Çinko oksit öjenol ölçü patı", "d": "İki tüplü; cam üzerinde spatülle karıştırılır.", "src": "gorseller/soru/s075-6ad866ae66.webp"}, {"m": "olcu", "g": "materyal", "a": "Aljinat ölçü", "d": "En sık kullanılan ölçü maddesi; hemen dökülmelidir.", "src": "gorseller/soru/s076-7d7fa7238b.webp"}, {"m": "olcu", "g": "alet", "a": "Aljinat karıştırma cihazı", "d": "Aljinatı kabarcıksız karıştıran cihaz.", "src": "gorseller/soru/s077-211d7fb4b0.webp"}, {"m": "olcu", "g": "alet", "a": "Su ölçeği ve toz kaşığı", "d": "Aljinatın su/toz oranını ayarlamak için.", "src": "gorseller/soru/s078-a41e975112.webp"}, {"m": "olcu", "g": "materyal", "a": "Silikon ölçü", "d": "Elastomerik ölçü; sabit protezde sık kullanılır.", "src": "gorseller/soru/s079-7969cf0fbe.webp"}, {"m": "olcu", "g": "materyal", "a": "Polieter ölçü", "d": "Hidrofilik, sert yapılı elastomerik ölçü.", "src": "gorseller/soru/s080-b6b1910982.webp"}, {"m": "olcu", "g": "kasik", "a": "Delikli metal hazır kaşık", "d": "Aljinat ölçüde kullanılan hazır kaşık.", "src": "gorseller/soru/s081-c0a94be88c.webp"}, {"m": "olcu", "g": "kasik", "a": "Plastik hazır kaşıklar", "d": "Tek kullanımlık; esnek olması dezavantajdır.", "src": "gorseller/soru/s082-d6ccbbd834.webp"}, {"m": "tam", "g": "kasik", "a": "Dişsiz hazır kaşık", "d": "Anatomik ölçü için delikli dişsiz kaşık.", "src": "gorseller/soru/s083-78819493b5.webp"}, {"m": "tam", "g": "asama", "a": "Anatomik ölçü", "d": "Aljinatla alınan ilk ölçü.", "src": "gorseller/soru/s084-3e98cc12a3.webp"}, {"m": "tam", "g": "asama", "a": "Dişsiz alçı model", "d": "Anatomik ölçüden elde edilen model.", "src": "gorseller/soru/s085-f231c69ebb.webp"}, {"m": "tam", "g": "asama", "a": "Kişiye özel (şahsi) ölçü kaşığı", "d": "Hastanın modeli üzerinde hazırlanan kaşık.", "src": "gorseller/soru/s086-4e768dd356.webp"}, {"m": "tam", "g": "asama", "a": "Kutulama", "d": "Ölçünün çevresi mumla sarılarak modele hazırlanır.", "src": "gorseller/soru/s087-abada01bea.webp"}, {"m": "tam", "g": "asama", "a": "Kaide plağı", "d": "Mum duvarın üzerine yapıldığı plak.", "src": "gorseller/soru/s088-593906c837.webp"}, {"m": "tam", "g": "asama", "a": "Mum duvar", "d": "Kapanış ve diş dizimi için rehber.", "src": "gorseller/soru/s089-fc02db7906.webp"}, {"m": "tam", "g": "alet", "a": "Fox düzlemi", "d": "Okluzal düzlemi ayarlamaya yarar.", "src": "gorseller/soru/s090-88a6b0aed9.webp"}, {"m": "tam", "g": "alet", "a": "Artikülatör", "d": "Çene hareketlerini taklit eden cihaz; modeller ve diş dizimi bunun üzerinde yapılır.", "src": "gorseller/soru/s091-b5adafcd2f.webp"}, {"m": "tam", "g": "asama", "a": "Protez dişleri", "d": "Diş diziminde kullanılan hazır yapay dişler.", "src": "gorseller/soru/s092-39f3f237c7.webp"}, {"m": "tam", "g": "alet", "a": "Mufla", "d": "Mum protezin akrile çevrilmesi için kullanılan metal kutu.", "src": "gorseller/soru/s093-1ac391cda7.webp"}, {"m": "tam", "g": "asama", "a": "Tesviye ve polisaj", "d": "Protezin son düzeltme ve parlatma aşaması.", "src": "gorseller/soru/s094-7905f302e0.webp"}, {"m": "gecici", "g": "kron", "a": "Polikarbonat geçici kron", "d": "Ön dişler için hazır, estetik geçici kron.", "src": "gorseller/soru/s095-affece0361.webp"}, {"m": "gecici", "g": "kron", "a": "Polikarbonat kron seti", "d": "Farklı boyutlarda hazır polikarbonat kronlar.", "src": "gorseller/soru/s096-6952522b39.webp"}, {"m": "gecici", "g": "kron", "a": "Sellüloz asetat kronlar", "d": "İnce, şeffaf; içine rezin doldurulur.", "src": "gorseller/soru/s097-61037a127a.webp"}, {"m": "gecici", "g": "kron", "a": "Paslanmaz çelik kron (ağızda)", "d": "Arka dişlerde kullanılan metal hazır kron.", "src": "gorseller/soru/s098-601fe446c6.webp"}, {"m": "gecici", "g": "materyal", "a": "Bis-akril geçici materyal", "d": "Tabancalı kartuşla karıştırılarak uygulanır.", "src": "gorseller/soru/s099-d9f14ce4d3.webp"}, {"m": "gecici", "g": "materyal", "a": "Silikon anahtar (direkt metod)", "d": "Kesimden önce alınan ölçüye geçici materyal doldurulur.", "src": "gorseller/soru/s100-e548d40e2b.webp"}, {"m": "gecici", "g": "dijital", "a": "CAD/CAM PMMA diskleri", "d": "Kazıma ile geçici kron üretmek için diskler.", "src": "gorseller/soru/s101-f841a449f9.webp"}, {"m": "gecici", "g": "dijital", "a": "3D baskılı geçici köprü", "d": "Yazıcıdan destekleriyle çıkmış geçici köprü.", "src": "gorseller/soru/s102-1843a25975.webp"}, {"m": "gecici", "g": "materyal", "a": "Geçici kron simanı", "d": "Geçici kronları kolay sökülebilecek şekilde yapıştırır.", "src": "gorseller/soru/s103-ceef7f8480.webp"}, {"m": "abut", "g": "parca", "a": "Geçici (plastik) abutment", "d": "Geçici restorasyon için plastik dayanak ve vidası.", "src": "gorseller/soru/s104-248ee6091f.webp"}, {"m": "abut", "g": "parca", "a": "Abutment vidası", "d": "Abutmentı implanta sabitleyen vida.", "src": "gorseller/soru/s105-ef3dcd4434.webp"}, {"m": "abut", "g": "parca", "a": "Zirkonya abutmentlar", "d": "Estetik bölgede tercih edilen beyaz dayanaklar.", "src": "gorseller/soru/s106-0bd45ce336.webp"}, {"m": "abut", "g": "parca", "a": "Açılı abutment", "d": "Eğik yerleşmiş implantlarda yön düzeltir.", "src": "gorseller/soru/s107-88cf1e279d.webp"}, {"m": "abut", "g": "parca", "a": "Ti-base abutment", "d": "Titanyum taban üzerine kişiye özel üst parça yapıştırılır.", "src": "gorseller/soru/s108-8ca4597d51.webp"}, {"m": "abut", "g": "parca", "a": "Vida tutuculu kron", "d": "Okluzal yüzeyde vida giriş deliği görülür.", "src": "gorseller/soru/s109-cbc41eb480.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Kron-loop yer tutucu", "d": "Destek dişe kron, boşluğa tel halka (loop).", "src": "gorseller/soru/s110-69da238af0.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Band-loop yer tutucu", "d": "Destek dişe bant, boşluğa tel halka.", "src": "gorseller/soru/s111-1dc0a7fab4.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Lingual holding ark", "d": "Alt çenede iki molar arası dil tarafından geçen tel.", "src": "gorseller/soru/s112-ead8295364.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Transpalatal ark", "d": "Üst çenede damağı enine geçen tel.", "src": "gorseller/soru/s113-af3e07ba2a.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Kron-distal shoe", "d": "Sürmemiş 1. daimi moların yerini tutan uzantılı kron.", "src": "gorseller/soru/s114-1b7eaaf75f.webp"}, {"m": "pedo", "g": "yertutucu", "a": "Hareketli yer tutucu", "d": "Akrilik plak ve kroşelerden oluşan çıkarılabilir aparey.", "src": "gorseller/soru/s115-65c3f6229d.webp"}, {"m": "pedo", "g": "materyal", "a": "Paslanmaz çelik kronlar", "d": "Süt dişlerinde en dayanıklı restorasyon.", "src": "gorseller/soru/s116-720f8bf555.webp"}, {"m": "pedo", "g": "alet", "a": "Ekskavatör", "d": "Kaşık uçlu; çürük dokuyu temizler.", "src": "gorseller/soru/s117-9446b25fa6.webp"}, {"m": "pedo", "g": "materyal", "a": "Pamuk peletler", "d": "Pulpa tedavilerinde kanama kontrolü ve ilaç uygulamada kullanılır.", "src": "gorseller/soru/s118-7334c6740a.webp"}, {"m": "pedo", "g": "materyal", "a": "Formokrezol", "d": "Pulpotomide kullanılan, seyreltilerek uygulanan ilaç.", "src": "gorseller/soru/s119-45741ce8fc.webp"}, {"m": "pedo", "g": "materyal", "a": "Ferrik sülfat", "d": "Pulpotomide kanama durdurucu ajan.", "src": "gorseller/soru/s120-8c1cf2ad43.webp"}, {"m": "pedo", "g": "materyal", "a": "Kalsiyum hidroksit (Dycal)", "d": "Pulpa kuafajında kullanılan materyal.", "src": "gorseller/soru/s121-b232e2c807.webp"}];
 
 
 /* ===== ADS teknikeri: yeni konular ===== */
@@ -427,11 +427,11 @@ tf: [
 ["İğne kapağı iki elle takılmamalıdır.", true, "Doğru: tek elle kepçe tekniği kullanılır."],
 ["Kesici-delici atık kutusu ağzına kadar doldurulmalıdır.", false, "Yanlış: en fazla 3/4’ü doldurulur."],
 ["Eldiven her hastada değiştirilir.", true, "Doğru: aynı eldivenle iki hastaya bakılmaz."],
-["Maske ıslanınca etkinliği azalır, değiştirilmelidir.", true, "Doğru."],
+["Maske ıslanınca etkinliği azalır, değiştirilmelidir.", true, "Doğru: nemlenen maskenin filtreleme ve sıvı geçirmezlik özelliği bozulur; ıslanan ya da kirlenen maske yenisiyle değiştirilir."],
 ["Ünit su hatları hastalar arasında akıtılmalıdır.", true, "Doğru: 20–30 saniye."],
 ["Kritik olmayan yüzeyler sadece sterilizasyonla temizlenebilir.", false, "Yanlış: dezenfeksiyon yeterlidir."],
-["Steril paketler kuru, kapalı ve tozsuz dolaplarda saklanır.", true, "Doğru."],
-["Biyolojik indikatörde bakteri sporları kullanılır.", true, "Doğru."],
+["Steril paketler kuru, kapalı ve tozsuz dolaplarda saklanır.", true, "Doğru: nem, toz ve ezilme paketin bütünlüğünü bozup sterilliği ortadan kaldırabilir; bu yüzden paketler kapalı, kuru ve temiz dolaplarda saklanır."],
+["Biyolojik indikatörde bakteri sporları kullanılır.", true, "Doğru: indikatörde ısıya çok dayanıklı bakteri sporları bulunur (buhar otoklavı için Geobacillus stearothermophilus); sporlar ölmüşse sterilizasyon başarılıdır."],
 ["Kirli ve temiz aletler aynı tezgâhta karışık tutulabilir.", false, "Yanlış: kirli ve temiz alan ayrılmalıdır (tek yönlü akış)."]
 ],
 kim: [
@@ -473,13 +473,13 @@ mcq: [
 tf: [
 ["Aletler hastanın yüzünün üstünden uzatılabilir.", false, "Yanlış: transfer zonunda, göğüs hizasında yapılır."],
 ["Tükürük emici yüksek hacimli aspiratörden daha güçlüdür.", false, "Yanlış: tükürük emici düşük hacimlidir."],
-["Turbin su soğutmasıyla çalışır.", true, "Doğru."],
+["Turbin su soğutmasıyla çalışır.", true, "Doğru: turbin çok yüksek devirde döndüğü için oluşan ısı pulpaya zarar verebilir; spreyle verilen su dişi ve frezi soğutur."],
 ["Asistan hekimden biraz yüksekte oturur.", true, "Doğru: 10–15 cm."],
 ["Reflektör ışığı hastanın gözüne tutulmalıdır.", false, "Yanlış: göze değil ağza yöneltilir; hastaya koruyucu gözlük verilir."],
 ["Bayılan hasta oturur pozisyonda bekletilir.", false, "Yanlış: sırtüstü yatırılıp bacaklar kaldırılır."],
-["Anamnezde alerjiler mutlaka sorulmalıdır.", true, "Doğru."],
+["Anamnezde alerjiler mutlaka sorulmalıdır.", true, "Doğru: lokal anestezik, antibiyotik ya da lateks alerjisi ciddi reaksiyonlara, hatta anafilaksiye yol açabilir; tedaviden önce sorulup kaydedilir."],
 ["Hastaya da koruyucu gözlük verilmelidir.", true, "Doğru: sıçrayan materyallere karşı."],
-["Dört el tekniğinde asistan aspirasyon yaparak görüşü artırır.", true, "Doğru."],
+["Dört el tekniğinde asistan aspirasyon yaparak görüşü artırır.", true, "Doğru: asistan aspiratörle su, tükürük ve kanı uzaklaştırır; böylece hekim çalışma alanını net görür ve hasta rahat eder."],
 ["Kirli aletler hasta ayrılmadan önce ünitin üstünde açıkta bırakılabilir.", false, "Yanlış: kapalı taşıma kabıyla sterilizasyon ünitesine götürülür."]
 ],
 kim: [
@@ -520,10 +520,10 @@ tf: [
 ["Kompozit kimyasal olarak flor salan en iyi materyaldir.", false, "Yanlış: flor salan materyal cam iyonomerdir."],
 ["Amalgam artıkları lavaboya dökülebilir.", false, "Yanlış: cıva içerdiği için ayrı toplanır."],
 ["Renk seçimi kompozit uygulanmadan, diş nemliyken yapılmalıdır.", true, "Doğru: kuruyan diş daha açık görünür."],
-["Işık cihazı göze doğrudan tutulmamalıdır.", true, "Doğru."],
-["Matris bant sınıf II dolguda eksik duvarı tamamlar.", true, "Doğru."],
+["Işık cihazı göze doğrudan tutulmamalıdır.", true, "Doğru: polimerizasyon cihazının yoğun mavi ışığı retinaya zarar verebilir; turuncu koruyucu filtre ya da gözlük kullanılır, ışık göze tutulmaz."],
+["Matris bant sınıf II dolguda eksik duvarı tamamlar.", true, "Doğru: sınıf II kavitede ara yüz duvarı eksiktir; matris bant geçici bir duvar oluşturur, dolgu bu duvara karşı sıkıştırılarak doğru kontur ve temas sağlanır."],
 ["Fissür örtücü sadece yetişkinlerde uygulanır.", false, "Yanlış: özellikle çocukların yeni sürmüş dişlerinde uygulanır."],
-["Cam iyonomer dişe kimyasal olarak bağlanır.", true, "Doğru."],
+["Cam iyonomer dişe kimyasal olarak bağlanır.", true, "Doğru: cam iyonomer diş yapısındaki kalsiyumla iyonik (kimyasal) bağ kurar; ayrıca flor salarak çürüğe karşı koruma sağlar."],
 ["Kompozit tek seferde 6–7 mm kalınlıkta uygulanmalıdır.", false, "Yanlış: yaklaşık 2 mm’lik tabakalar hâlinde."]
 ],
 kim: [],
@@ -555,12 +555,12 @@ mcq: [
 ],
 tf: [
 ["Personel çekim sırasında filmi hastanın ağzında tutabilir.", false, "Yanlış: film tutucu kullanılır; personel ışına maruz kalmamalıdır."],
-["Kurşun önlük hastayı saçılan ışından korur.", true, "Doğru."],
+["Kurşun önlük hastayı saçılan ışından korur.", true, "Doğru: kurşun önlük ve tiroid koruyucu, vücuda ve tiroid bezine ulaşan saçılan X ışınını azaltarak gereksiz radyasyon dozunu düşürür."],
 ["Bite-wing filmde kök uçları en iyi görülür.", false, "Yanlış: kök ucu için periapikal film çekilir."],
-["Panoramik öncesi metal takılar çıkarılmalıdır.", true, "Doğru."],
+["Panoramik öncesi metal takılar çıkarılmalıdır.", true, "Doğru: küpe, kolye, piercing, gözlük ve hareketli protez gibi metaller görüntüde opak gölgeler (artefakt) oluşturur ve tanıyı zorlaştırır."],
 ["Dijital sensörler otoklavda sterilize edilir.", false, "Yanlış: bariyer kılıf ve dezenfeksiyonla kullanılır."],
-["CBCT üç boyutlu görüntü verir.", true, "Doğru."],
-["ALARA ilkesi gereksiz radyografiden kaçınmayı içerir.", true, "Doğru."],
+["CBCT üç boyutlu görüntü verir.", true, "Doğru: konik ışınlı bilgisayarlı tomografi (CBCT) dokuları kesitler hâlinde görüntüleyerek üç boyutlu değerlendirme sağlar; implant planlamasında ve gömülü dişlerde kullanılır."],
+["ALARA ilkesi gereksiz radyografiden kaçınmayı içerir.", true, "Doğru: ALARA, radyasyon dozunu makul olarak mümkün olan en düşük düzeyde tutmaktır; gereksiz çekimden kaçınmak, doğru teknik ve koruyucu kullanmak bu ilkenin parçasıdır."],
 ["Radyasyon dozimetresi hastaya takılır.", false, "Yanlış: personelin dozunu ölçmek için personel takar."]
 ],
 kim: [],
@@ -584,8 +584,8 @@ M.endo.mcq.push(
 );
 M.endo.tf.push(
 ["Lentülo saat yönünün tersine çevrilerek kullanılır.", false, "Yanlış: saat yönünde, düşük devirde döndürülür."],
-["Kağıt konlar steril olarak kullanılmalıdır.", true, "Doğru."],
-["Kanal patları ve güta perkalar son kullanma tarihine dikkat edilerek saklanır.", true, "Doğru."]
+["Kağıt konlar steril olarak kullanılmalıdır.", true, "Doğru: kağıt konlar kanalı kurutmak için kanalın içine girer; steril paketten alınmalı, kontamine olanlar atılmalıdır."],
+["Kanal patları ve güta perkalar son kullanma tarihine dikkat edilerek saklanır.", true, "Doğru: süresi geçen patın sertleşme ve sızdırmazlık, güta perkanın da esneklik özellikleri bozulur; bu yüzden tarih kontrol edilerek serin ve kuru yerde saklanır."]
 );
 M.endo.kim.push(
 ["Elastik kord (wedjet)", ["Rubber-dam yardımcı malzemesidir.", "Lastikten yapılmıştır.", "Klemp takılamayan durumlarda kullanılır.", "Diş aralarına sıkıştırılır.", "Örtüyü klempsiz sabitler."], ["Rubber-dam klempleri","Lastik örtü","Klemp forsepsi","Rubber-dam çerçevesi","Lastik örtü zımbası"]],
@@ -601,8 +601,8 @@ M.perio.mcq.push(
 );
 M.perio.tf.push(
 ["Diş taşı fırçalamayla kolayca temizlenebilir.", false, "Yanlış: mineralize olduğu için profesyonel temizlik gerekir."],
-["Plastik sondalar implant çevresinde güvenle kullanılır.", true, "Doğru."],
-["Gingivektomi bıçakları dişeti cerrahisinde kullanılır.", true, "Doğru."]
+["Plastik sondalar implant çevresinde güvenle kullanılır.", true, "Doğru: metal sonda implant yüzeyini çizebilir; plastik sonda yüzeye zarar vermeden cep derinliğini ölçmeyi sağlar."],
+["Gingivektomi bıçakları dişeti cerrahisinde kullanılır.", true, "Doğru: Kirkland ve Orban gibi gingivektomi bıçakları fazla ya da hastalıklı dişeti dokusunu kesip uzaklaştırmak için kullanılır."]
 );
 
 M.cer.mcq.push(
@@ -616,7 +616,7 @@ M.cer.mcq.push(
 M.cer.tf.push(
 ["Çekim sonrası ilk gün pipetle içecek içmek önerilir.", false, "Yanlış: emme hareketi pıhtıyı düşürebilir."],
 ["Steril önlüğün sırtı steril kabul edilir.", false, "Yanlış: sadece ön yüzü ve kollar steril kabul edilir."],
-["Kan sulandırıcı kullanan hasta cerrahiden önce sorgulanmalıdır.", true, "Doğru."]
+["Kan sulandırıcı kullanan hasta cerrahiden önce sorgulanmalıdır.", true, "Doğru: antikoagülan ve antiagregan ilaçlar kanama riskini artırır; hekim gerekirse hastanın doktoruyla görüşerek işlemi buna göre planlar."]
 );
 
 M.olcu.mcq.push(
@@ -627,8 +627,8 @@ M.olcu.mcq.push(
 ["Su yosunundan elde edilen, ısıtınca sıvılaşan ölçü maddesi hangisidir?", ["Agar agar","Aljinat","Silikon","Stenç"], "Reversibl.", "Agar agar ısıyla sıvılaşan, soğuyunca jelleşen dönüşebilir bir hidrokolloiddir."]
 );
 M.olcu.tf.push(
-["Alçı dökerken vibratör kullanılması hava kabarcığını azaltır.", true, "Doğru."],
-["Kartuş tabancasının karıştırma ucu her hastada değiştirilir.", true, "Doğru."],
+["Alçı dökerken vibratör kullanılması hava kabarcığını azaltır.", true, "Doğru: titreşim alçının ölçünün ayrıntılarına akmasını sağlar ve karışımdaki hava kabarcıklarını yüzeye çıkararak modelde boşluk oluşmasını önler."],
+["Kartuş tabancasının karıştırma ucu her hastada değiştirilir.", true, "Doğru: karıştırma ucu ölçü maddesiyle dolup sertleşir ve hastanın ağzına yakın kullanılır; tek kullanımlıktır, her hastada yenisi takılır."],
 ["Alçı tozu nemli bir dolapta saklanabilir.", false, "Yanlış: nem alçıyı bozar; kuru ve kapalı saklanır."]
 );
 
@@ -641,7 +641,7 @@ M.tam.mcq.push(
 );
 M.tam.tf.push(
 ["Tam protez geceleri çıkarılmalıdır.", true, "Doğru: dokuların dinlenmesi için."],
-["Protez kurumaması için su dolu kapta saklanır.", true, "Doğru."],
+["Protez kurumaması için su dolu kapta saklanır.", true, "Doğru: akrilik kuruyunca boyutsal değişime uğrayıp çatlayabilir; protez ağızda değilken su dolu kapta saklanmalıdır."],
 ["Protez kaynar suyla sterilize edilmelidir.", false, "Yanlış: akril deforme olur."]
 );
 
@@ -652,7 +652,7 @@ M.gecici.mcq.push(
 );
 M.gecici.tf.push(
 ["Geçici kronlu hasta diş ipini yukarı doğru çekmelidir.", false, "Yanlış: yandan çekilerek çıkarılır, aksi hâlde kron sökülebilir."],
-["Geçici kronun kenarları dişetini tahriş etmeyecek şekilde düzgün olmalıdır.", true, "Doğru."]
+["Geçici kronun kenarları dişetini tahriş etmeyecek şekilde düzgün olmalıdır.", true, "Doğru: taşkın ya da pürüzlü kenarlar dişetini tahriş eder ve plak tutar; kenarlar tesviye edilip cilalanmalıdır."]
 );
 
 M.abut.mcq.push(
@@ -663,9 +663,9 @@ M.abut.mcq.push(
 ["İmplantlı hastaya hangi hijyen önerisi verilir?", ["Ara yüz fırçası ve diş ipiyle düzenli temizlik, kontrollere gelmek","Fırçalamamak","Sadece gargara","Metal kürdan kullanmak"], "Peri-implantitis.", "Plak birikimi implant çevresi iltihabına yol açar; düzenli temizlik ve kontrol gerekir."]
 );
 M.abut.tf.push(
-["İmplant çevresinde metal sonda yerine plastik sonda tercih edilir.", true, "Doğru."],
+["İmplant çevresinde metal sonda yerine plastik sonda tercih edilir.", true, "Doğru: metal sonda titanyum implant ve abutment yüzeyini çizebilir; pürüzlenen yüzey plak tutar, bu yüzden plastik sonda kullanılır."],
 ["İmplantlı dişler çürümediği için temizlik gerekmez.", false, "Yanlış: implant çevresi iltihabı (peri-implantitis) gelişebilir."],
-["Tork anahtarı implant parçalarını doğru kuvvetle sıkmaya yarar.", true, "Doğru."]
+["Tork anahtarı implant parçalarını doğru kuvvetle sıkmaya yarar.", true, "Doğru: vidalar üreticinin önerdiği torkta (Ncm) sıkılmalıdır; az sıkılan vida gevşer, fazla sıkılan vida ya da implant zarar görebilir."]
 );
 M.abut.kim.push(
 ["Dental implant", ["Titanyumdan yapılır.", "Kemiğe yerleştirilir.", "Vida şeklindedir.", "Kemikle kaynaşır.", "Üzerine abutment ve kron yapılır."], ["Abutment vidası","Ti-base abutment","Açılı abutment","Geçici (plastik) abutment","Zirkonya abutmentlar"]]
@@ -678,9 +678,9 @@ M.pedo.mcq.push(
 ["Yer tutucu takılan çocuğun ailesine ne söylenir?", ["Düzenli kontrole gelmeleri ve sert-yapışkan yiyeceklerden kaçınmaları","Hiç fırçalamamaları","Apareyi sökmeleri","Kontrole gerek olmadığı"], "Takip.", "Yer tutucular kontrol edilir; daimi diş sürünce çıkarılır."]
 );
 M.pedo.tf.push(
-["Flor vernik çocuklarda koruyucu uygulamadır.", true, "Doğru."],
+["Flor vernik çocuklarda koruyucu uygulamadır.", true, "Doğru: flor vernik diş yüzeyinde flor deposu oluşturarak minenin asitlere direncini artırır ve başlangıç çürüklerinin remineralizasyonuna yardım eder."],
 ["Anlat-göster-yap tekniğinde işlem çocuğa anlatılmadan yapılır.", false, "Yanlış: önce anlatılır ve gösterilir."],
-["Daimi diş sürdüğünde yer tutucu çıkarılır.", true, "Doğru."]
+["Daimi diş sürdüğünde yer tutucu çıkarılır.", true, "Doğru: yer tutucunun görevi daimi dişin yerini korumaktır; diş sürmeye başlayınca çıkarılmazsa sürmeyi engelleyebilir."]
 );
 
 IMGS.push(...[{"m": "steril", "g": "kkd", "a": "Cerrahi koruyucu ekipman (maske, bone, gözlük)", "d": "Cerrahi işlemde ekibi ve hastayı korur.", "src": "gorseller/soru/s122-8d96af813b.webp"}, {"m": "steril", "g": "kkd", "a": "Steril cerrahi eldiven", "d": "Cerrahi işlemlerde kullanılır; dış yüzeyine çıplak elle dokunulmaz.", "src": "gorseller/soru/s123-d6b284d7db.webp"}, {"m": "steril", "g": "kkd", "a": "Steril cerrahi önlük", "d": "Ön yüzü ve kolları steril kabul edilen önlük.", "src": "gorseller/soru/s124-68f4bf33fd.webp"}, {"m": "steril", "g": "alan", "a": "Steril alet (operasyon) masası", "d": "Aletlerin steril örtü üzerine kullanım sırasıyla dizildiği masa.", "src": "gorseller/soru/s125-454ba1588b.webp"}, {"m": "cer", "g": "elevator", "a": "Toms elevatör", "d": "Açılı uçlu elevatör; kök ve diş luksasyonunda kullanılır.", "src": "gorseller/soru/s126-fde5a98748.webp"}, {"m": "cer", "g": "sarf", "a": "Hemostatik gazlı bez (oksitlenmiş selüloz)", "d": "Sızıntı kanamalarında sokete konan lokal kanama durdurucu.", "src": "gorseller/soru/s127-0040818114.webp"}, {"m": "cer", "g": "kemik", "a": "Kemik öğütücü", "d": "Hastadan alınan kemiği greft partiküllerine dönüştürür.", "src": "gorseller/soru/s128-5d474b0635.webp"}, {"m": "cer", "g": "kemik", "a": "Greft taşıyıcı", "d": "Kemik greftini cerrahi alana taşımaya yarar.", "src": "gorseller/soru/s129-f644e06d64.webp"}, {"m": "cer", "g": "cihaz", "a": "İmplant cerrahi seti", "d": "İmplant yuvası için frezler, pinler ve anahtarlar içeren kutu.", "src": "gorseller/soru/s130-1f38d3cbd3.webp"}, {"m": "cer", "g": "sarf", "a": "Topikal anestezik sprey", "d": "İğne girişinden önce mukozayı yüzeysel uyuşturur.", "src": "gorseller/soru/s131-aa4ebc9e63.webp"}, {"m": "cer", "g": "davye", "a": "Davye seti", "d": "Üst ve alt çene davyelerinden oluşan takım.", "src": "gorseller/soru/s132-ab171e2edf.webp"}, {"m": "endo", "g": "test", "a": "Sıcak testi (ısıtılmış güta perka)", "d": "Isıtılmış güta perka dişe değdirilerek pulpanın sıcağa cevabı test edilir.", "src": "gorseller/soru/s133-e309cb9319.webp"}, {"m": "endo", "g": "izolasyon", "a": "Elastik kord (wedjet)", "d": "Klemp yerine diş aralarına sıkıştırılarak örtüyü sabitler.", "src": "gorseller/soru/s134-b4c704fe6d.webp"}, {"m": "endo", "g": "cihaz", "a": "Kablosuz endomotor", "d": "Şarjlı, el tipi endomotor; döner eğeleri çalıştırır.", "src": "gorseller/soru/s135-47e4a89e1d.webp"}, {"m": "endo", "g": "irrigasyon", "a": "EDTA jel", "d": "Kanalı genişletmeyi kolaylaştıran şelasyon jeli.", "src": "gorseller/soru/s136-13c284dd07.webp"}, {"m": "endo", "g": "irrigasyon", "a": "Endodontik irrigasyon fırçaları", "d": "Kanal içindeki solüsyonu ve artıkları fırçalayarak hareketlendirir.", "src": "gorseller/soru/s137-acece919d8.webp"}, {"m": "endo", "g": "dolum", "a": "Sıcak dolum (obturasyon) cihazı", "d": "Güta perkayı ısıtarak kanalı sıcak teknikle doldurur.", "src": "gorseller/soru/s138-d614532dc8.webp"}, {"m": "endo", "g": "post", "a": "Karbon fiber postlar", "d": "Siyah renkli fiber postlar; ön dişlerde estetik değildir.", "src": "gorseller/soru/s139-cc6261d813.webp"}, {"m": "endo", "g": "post", "a": "Fiber post seti", "d": "Farklı çaplarda fiber postlar ve drilleri içeren set.", "src": "gorseller/soru/s140-098db91ed9.webp"}, {"m": "endo", "g": "pat", "a": "Kalsiyum hidroksitli kanal patı", "d": "Kalsiyum hidroksit içerikli kanal dolgu patı (ör. Sealapex).", "src": "gorseller/soru/s141-e042069d2f.webp"}, {"m": "endo", "g": "pat", "a": "Epoksi rezin kanal patı", "d": "Çift pat sistemli, rezin esaslı kanal patı (ör. AH Plus).", "src": "gorseller/soru/s142-9fa0ada72b.webp"}, {"m": "endo", "g": "pat", "a": "MTA içerikli kanal patı", "d": "MTA esaslı, biyouyumlu kanal patı (ör. MTA Fillapex).", "src": "gorseller/soru/s143-0dec0796a6.webp"}, {"m": "endo", "g": "pat", "a": "Paraformaldehitli kanal patı", "d": "Toz-likit kanal patı (ör. Endomethasone); taşarsa dokuya zarar verebilir.", "src": "gorseller/soru/s144-d0d797a54e.webp"}, {"m": "perio", "g": "sonda", "a": "Plastik (renk kodlu) sonda", "d": "İmplant çevresi ölçümünde tercih edilen plastik sonda.", "src": "gorseller/soru/s145-791b39cd1b.webp"}, {"m": "perio", "g": "sonda", "a": "Nabers sondası", "d": "Kavisli, künt uçlu; furkasyon alanlarını ölçer.", "src": "gorseller/soru/s146-63a3b5aa8d.webp"}, {"m": "perio", "g": "cerrahi", "a": "Gingivektomi bıçağı", "d": "Dişeti cerrahisinde fazla dişeti dokusunu kesmekte kullanılır.", "src": "gorseller/soru/s147-f830e30e5e.webp"}, {"m": "olcu", "g": "materyal", "a": "Ölçü alçısı ile alınan ölçü", "d": "Dişsiz çenelerde ölçü alçısıyla alınmış ölçü.", "src": "gorseller/soru/s148-ec4506c596.webp"}, {"m": "olcu", "g": "alet", "a": "Alçı karıştırma (bol ve spatül)", "d": "Alçı tozu ve su bolde spatülle karıştırılır.", "src": "gorseller/soru/s149-6446ec741b.webp"}, {"m": "olcu", "g": "alet", "a": "Vicat iğnesi", "d": "Alçının sertleşmesini kontrol eden cihaz.", "src": "gorseller/soru/s150-6d82bee40f.webp"}, {"m": "olcu", "g": "materyal", "a": "Agar agar ölçü", "d": "Isıyla sıvılaşan dönüşebilir hidrokolloid ölçü.", "src": "gorseller/soru/s151-b631e88355.webp"}, {"m": "olcu", "g": "alet", "a": "Plastik karıştırma spatülleri", "d": "Aljinat ve alçıyı bolde karıştırmak için kullanılır.", "src": "gorseller/soru/s152-ee98c65147.webp"}, {"m": "olcu", "g": "materyal", "a": "Kartuşlu ölçü maddesi ve karıştırma uçları", "d": "Tabancayla otomatik karıştırılan elastomerik ölçü maddesi.", "src": "gorseller/soru/s153-3fbb1af727.webp"}, {"m": "tam", "g": "alet", "a": "Anatomik ölçü malzeme seti", "d": "Aljinat, kaşık adezivi, dişsiz kaşıklar, bol ve spatülden oluşan set.", "src": "gorseller/soru/s154-6641a18661.webp"}, {"m": "tam", "g": "asama", "a": "Mumla kenar şekillendirme", "d": "Hazır kaşığın kenarları mumla uzatılıp şekillendirilir.", "src": "gorseller/soru/s155-23b19cdad1.webp"}, {"m": "tam", "g": "asama", "a": "Aljinatın bolde karıştırılması", "d": "Aljinat yuvarlak uçlu spatülle bolün kenarına bastırılarak karıştırılır.", "src": "gorseller/soru/s156-f54e1206f6.webp"}, {"m": "tam", "g": "asama", "a": "Ölçüye alçı dökülmesi", "d": "Ölçüye koyu kıvamlı alçı azar azar dökülür.", "src": "gorseller/soru/s157-5c439dd6e2.webp"}, {"m": "tam", "g": "materyal", "a": "Işıkla sertleşen kaşık materyali", "d": "Şahsi kaşık yapımında kullanılan plak hâlinde rezin.", "src": "gorseller/soru/s158-97ecec4fd4.webp"}, {"m": "tam", "g": "materyal", "a": "Soğuk akril (toz ve likit)", "d": "Toz ve likit karıştırılarak kaşık ve kaide yapılır.", "src": "gorseller/soru/s159-cf731e445e.webp"}, {"m": "tam", "g": "alet", "a": "Basınçlı tencere", "d": "Akril parçaların basınç altında polimerize edildiği cihaz.", "src": "gorseller/soru/s160-e7097b5bb2.webp"}, {"m": "tam", "g": "alet", "a": "Pembe mum ve mum spatülleri", "d": "Mum duvar yapımında kullanılan malzemeler.", "src": "gorseller/soru/s161-a6768a312d.webp"}, {"m": "tam", "g": "asama", "a": "Muflalama", "d": "Mum protez muflaya alınır, mum atılıp yerine akril basılır.", "src": "gorseller/soru/s162-8fcd4447d1.webp"}, {"m": "asistan", "g": "basliklar", "a": "Anguldruva", "d": "Mikromotora takılan açılı, düşük devirli başlık.", "src": "gorseller/soru/s163-a18c90a21f.webp"}, {"m": "asistan", "g": "basliklar", "a": "Elmas frez", "d": "Turbin veya anguldruvaya takılan, diş kesmeye yarayan uç.", "src": "gorseller/soru/s164-04f868f24a.webp"}, {"m": "abut", "g": "parca", "a": "Geçici titanyum abutment", "d": "Geçici restorasyon için titanyum dayanak.", "src": "gorseller/soru/s165-94daba2223.webp"}, {"m": "abut", "g": "parca", "a": "Dental implant", "d": "Kemiğe yerleştirilen vida şeklinde titanyum kök.", "src": "gorseller/soru/s166-b1faa6c4e9.webp"}, {"m": "abut", "g": "parca", "a": "CAD/CAM kişiye özel abutment", "d": "Dijital tasarlanıp üretilen, hastaya özel dayanak.", "src": "gorseller/soru/s167-117bf780d6.webp"}, {"m": "abut", "g": "bakim", "a": "Siman artığının diş ipiyle temizlenmesi", "d": "Simante kron sonrası artık siman dişeti iltihabını önlemek için temizlenir.", "src": "gorseller/soru/s168-1ecb4f72ca.webp"}, {"m": "gecici", "g": "dijital", "a": "CAD/CAM kazıma cihazı", "d": "Tasarlanan kronu blok veya diskten kazıyarak üretir.", "src": "gorseller/soru/s169-66f3be69ea.webp"}, {"m": "gecici", "g": "dijital", "a": "3D yazıcı reçinesi", "d": "3D yazıcıda geçici kron basmak için kullanılan sıvı reçine.", "src": "gorseller/soru/s170-3880dfed19.webp"}, {"m": "gecici", "g": "kron", "a": "Protemp hazır geçici kron", "d": "Hazır şekilli geçici kron materyali; dişe uyumlanıp sertleştirilir.", "src": "gorseller/soru/s171-033eaeb55f.webp"}]);
@@ -697,9 +697,9 @@ addQ("steril",[
 ["Kirli aletler sterilizasyon ünitesine nasıl taşınır?", ["Kapalı, delinmez bir kapta","Elde tutarak","Önlük cebinde","Açık tepside"], "Güvenli taşıma.", "Kirli aletler yaralanma ve bulaşı önlemek için kapalı kapta taşınır."]
 ],[
 ["Dezenfeksiyon her zaman sporları da yok eder.", false, "Yanlış: sporları güvenle yok eden sterilizasyondur."],
-["Alkollü el antiseptiği görünür kiri temizlemez.", true, "Doğru."],
+["Alkollü el antiseptiği görünür kiri temizlemez.", true, "Doğru: alkollü antiseptik mikroorganizmaları azaltır ama kir, kan ve organik maddeyi uzaklaştırmaz; eller gözle görülür kirliyse su ve sabunla yıkanır."],
 ["Steril poşetler ıslak hâlde depolanabilir.", false, "Yanlış: ıslak paket steril sayılmaz."],
-["Ölçüler dezenfekte edilmeden laboratuvara gönderilmez.", true, "Doğru."]
+["Ölçüler dezenfekte edilmeden laboratuvara gönderilmez.", true, "Doğru: ölçüler tükürük ve kanla kirlenir; laboratuvar çalışanlarını korumak için yıkanıp dezenfekte edildikten sonra gönderilir."]
 ]);
 
 addQ("asistan",[
@@ -712,8 +712,8 @@ addQ("asistan",[
 ["Steril olmayan asistan cerrahi sırasında steril malzemeyi nasıl verir?", ["Paketi açıp steril alana dokunmadan uzatır","Eliyle alıp verir","Masaya fırlatır","Paketi açmadan verir"], "Steril alana dokunma.", "Steril olmayan kişi paketi açar, içindeki malzemeye dokunmadan steril ekibe sunar."]
 ],[
 ["Tükürük emici çalışılan dişin üstüne konmalıdır.", false, "Yanlış: hekimin görüşünü kapatmayacak şekilde karşı tarafa konur."],
-["Hasta bilgileri gizlidir.", true, "Doğru."],
-["Reflektör hasta koltuğa yerleştikten sonra ağza yöneltilerek açılır.", true, "Doğru."],
+["Hasta bilgileri gizlidir.", true, "Doğru: hastanın sağlık bilgileri ve kişisel verileri gizlidir; yalnızca tedavi ekibiyle ve yasal çerçevede (KVKK) paylaşılabilir."],
+["Reflektör hasta koltuğa yerleştikten sonra ağza yöneltilerek açılır.", true, "Doğru: reflektör hasta yerleştikten sonra açılır, ışık önce göğüs hizasına tutulup ağza doğru kaldırılır; böylece hastanın gözü kamaşmaz."],
 ["Ayak pedalı reflektörü kontrol eder.", false, "Yanlış: döner aletleri kontrol eder."]
 ]);
 
@@ -725,9 +725,9 @@ addQ("restor",[
 ["Hazır geçici dolgu materyalleri (çinko oksit esaslı) nasıl sertleşir?", ["Ağızdaki nemle","Işıkla","Isıyla","Hiç sertleşmez"], "Nem.", "Hazır macun geçici dolgular tükürükteki nemle sertleşir."],
 ["Diş kesiminde yüksek devirde kullanılan uç hangisidir?", ["Elmas frez","Lastik kon","Kağıt kon","Ekskavatör"], "Turbin.", "Elmas frezler turbinle yüksek devirde diş kesiminde kullanılır."]
 ],[
-["Kompozit ışıktan korunarak saklanır.", true, "Doğru."],
+["Kompozit ışıktan korunarak saklanır.", true, "Doğru: ışıkla sertleşen kompozit ortam ışığında da yavaş yavaş sertleşmeye başlar; kapağı kapalı, ışık geçirmeyen tüpte ve serin yerde saklanır."],
 ["Hazır geçici dolgu ışıkla sertleşir.", false, "Yanlış: nemle sertleşir."],
-["Işık cihazının ucu dişten uzak tutulursa polimerizasyon zayıflar.", true, "Doğru."]
+["Işık cihazının ucu dişten uzak tutulursa polimerizasyon zayıflar.", true, "Doğru: ışığın şiddeti mesafe arttıkça hızla azalır; uç dolguya yakın ve dik tutulmazsa kompozit yeterince sertleşmez."]
 ]);
 
 addQ("radyo",[
@@ -739,9 +739,9 @@ addQ("radyo",[
 ["Röntgen çekimi öncesi kadın hastaya ne sorulmalıdır?", ["Gebelik olasılığı","Saç rengi","Mesleği","Boyu"], "Koruma.", "Gebelik olasılığı sorulur; gereksiz çekimden kaçınılır."]
 ],[
 ["Kurşun önlük katlanarak saklanabilir.", false, "Yanlış: kurşun tabaka çatlar."],
-["Fosfor plaklar tekrar kullanılabilir.", true, "Doğru."],
+["Fosfor plaklar tekrar kullanılabilir.", true, "Doğru: fosfor plaklar okutulduktan sonra güçlü ışıkla silinir ve hijyenik kılıf içinde yeniden kullanılır; çizilmemeleri ve bükülmemeleri gerekir."],
 ["Banyoda fiksaj developmandan önce yapılır.", false, "Yanlış: önce developman."],
-["Panoramik çekimde hasta hareket etmemelidir.", true, "Doğru."]
+["Panoramik çekimde hasta hareket etmemelidir.", true, "Doğru: cihaz başın çevresinde dönerken görüntü alır; hasta hareket ederse görüntü bulanıklaşır ve çekim tekrarlanmak zorunda kalır."]
 ],null,[
 ["Görüntüleme ve kullanım", [["Bite-wing","Arayüz çürüğü"],["Periapikal","Kök ucu lezyonu"],["Panoramik","Gömülü 20 yaş dişi genel görünümü"],["CBCT","İmplant planlama"]]]
 ],[
@@ -758,8 +758,8 @@ addQ("endo",[
 ["Postun kanala yapıştırılmasında sık kullanılan materyal hangisidir?", ["Rezin siman","Aljinat","Alçı","Güta perka"], "Yapıştırıcı.", "Fiber postlar genellikle rezin simanla simante edilir."]
 ],[
 ["Güta perka otoklavda sterilize edilir.", false, "Yanlış: ısıyla bozulur; kimyasal dezenfeksiyon yapılır."],
-["Seans arasında kanal ağzı geçici dolguyla kapatılır.", true, "Doğru."],
-["Kanal patları farklı içeriklerde olabilir: kalsiyum hidroksit, rezin, MTA, cam iyonomer.", true, "Doğru."]
+["Seans arasında kanal ağzı geçici dolguyla kapatılır.", true, "Doğru: seanslar arasında geçici dolgu, kanalın tükürük ve bakterilerle yeniden kirlenmesini önler."],
+["Kanal patları farklı içeriklerde olabilir: kalsiyum hidroksit, rezin, MTA, cam iyonomer.", true, "Doğru: kanal patları içeriklerine göre sınıflanır; hekim vakaya göre kalsiyum hidroksit, rezin, MTA, cam iyonomer ya da çinko oksit öjenol esaslı pat seçer."]
 ],null);
 
 addQ("perio",[
@@ -769,7 +769,7 @@ addQ("perio",[
 ["Diş taşı temizliği sırasında hastaya ne verilir?", ["Koruyucu gözlük","Kulaklık","Ağrı kesici","Hiçbir şey"], "Aerosol ve sıçrama.", "Sıçramalara karşı hastaya koruyucu gözlük takılır."],
 ["İmplant çevresi ölçüm için hangi sonda kullanılır?", ["Plastik (renk kodlu) sonda","Metal Williams sondası","Kanca sonda","Nabers sondası"], "Metal çizer.", "Plastik sondalar implant yüzeyini çizmez."]
 ],[
-["Kavitron uçları hastalar arasında sterilize edilir.", true, "Doğru."],
+["Kavitron uçları hastalar arasında sterilize edilir.", true, "Doğru: kavitron uçları kan ve tükürükle temas ettiği için her hastadan sonra temizlenip otoklavda sterilize edilir."],
 ["Profilaksi patı turbinle uygulanır.", false, "Yanlış: düşük devirde lastik kon/fırçayla."]
 ]);
 
@@ -781,8 +781,8 @@ addQ("cer",[
 ["Dikişler alınırken hangi alet kullanılır?", ["Dikiş makası ve penset","Davye","Elevatör","Kemik pensi"], "İnce uçlu makas.", "Dikiş makası ile iplik kesilir, pensetle çekilir."]
 ],[
 ["Bistüri ucu çıplak parmakla takılmalıdır.", false, "Yanlış: portegü/klemp ile takılır."],
-["Anestezik solüsyon karpül içindedir.", true, "Doğru."],
-["Üst çenede infiltrasyon anestezisi sıklıkla yeterlidir.", true, "Doğru."]
+["Anestezik solüsyon karpül içindedir.", true, "Doğru: karpül, lokal anestezik solüsyonu içeren cam ya da plastik kartuştur ve karpül enjektörüne takılarak kullanılır."],
+["Üst çenede infiltrasyon anestezisi sıklıkla yeterlidir.", true, "Doğru: üst çene kemiği daha ince ve gözenekli olduğundan solüsyon kemikten kolay geçer; çoğu işlemde infiltrasyon anestezisi yeterli olur."]
 ]);
 
 addQ("olcu",[
@@ -792,8 +792,8 @@ addQ("olcu",[
 ["Agar agar kondisyonlama banyosunun bölmeleri hangileridir?", ["Kaynatma, saklama ve temperleme","Yıkama ve kurutma","Dondurma ve çözme","Developman ve fiksaj"], "Üç bölme.", "Agar önce kaynatılır, sonra saklama bölmesinde tutulur, kullanılmadan önce temperlenir."],
 ["Dijital ölçünün avantajı hangisidir?", ["Ölçü maddesi ve alçı gerektirmez, veri doğrudan gönderilir","Daha çok malzeme gerektirir","Hasta daha çok öğürür","Model dökmek gerekir"], "Dosya.", "Tarama verisi doğrudan laboratuvara/CAD sistemine gönderilir."]
 ],[
-["Dijital ölçü için ağız içi tarayıcı kullanılır.", true, "Doğru."],
-["Kaşık adezivi ölçü maddesinin kaşıktan ayrılmasını önler.", true, "Doğru."]
+["Dijital ölçü için ağız içi tarayıcı kullanılır.", true, "Doğru: ağız içi tarayıcı dişleri ve dokuları üç boyutlu tarar; veri, ölçü maddesi ve alçı model gerekmeden CAD/CAM sistemine aktarılır."],
+["Kaşık adezivi ölçü maddesinin kaşıktan ayrılmasını önler.", true, "Doğru: özellikle deliksiz kaşıkta ölçü maddesine uygun adeziv sürülüp kurutulur; böylece ölçü çıkarılırken kaşıktan kopmaz."]
 ]);
 
 addQ("tam",[
@@ -803,7 +803,7 @@ addQ("tam",[
 ["Yapay dişlerin rengi ve boyu kim tarafından seçilir?", ["Hekim, hastayla birlikte renk ve kalıp rehberiyle","Laboratuvar rastgele","Hasta tek başına","Seçilmez"], "Rehber.", "Diş rengi ve kalıbı renk/kalıp rehberleriyle seçilir."]
 ],[
 ["Protez temizliğinde çamaşır suyunda kaynatmak önerilir.", false, "Yanlış: akril bozulur."],
-["Kırılan protez klinikte onarılmalıdır.", true, "Doğru."]
+["Kırılan protez klinikte onarılmalıdır.", true, "Doğru: hastanın evde yapıştırıcıyla onarması protezin uyumunu bozar ve zararlı olabilir; kırılan protez mutlaka kliniğe getirilmelidir."]
 ]);
 
 addQ("gecici",[
@@ -811,14 +811,14 @@ addQ("gecici",[
 ["PEEK hangi formlarda bulunur?", ["Blok, pelet veya granül","Sadece sıvı","Sadece toz-likit","Jel"], "Endüstriyel.", "PEEK CAD/CAM için blok, pelet veya granül şeklinde bulunur."],
 ["Geçici kron simanı (iki tüplü) nasıl karıştırılır?", ["Baz ve katalizör eşit uzunlukta sıkılıp karıştırılır","Su ile","Toz ile","Isıtılarak"], "Eşit.", "Baz ve katalizör eşit miktarda karıştırılır."]
 ],[
-["CAD/CAM geçici kronlar blok veya diskten kazınarak üretilir.", true, "Doğru."]
+["CAD/CAM geçici kronlar blok veya diskten kazınarak üretilir.", true, "Doğru: bilgisayarda tasarlanan kron, frezeleme cihazında hazır PMMA ya da kompozit blok/diskten kazınarak (eksiltme yöntemiyle) üretilir."]
 ]);
 
 addQ("abut",[
 ["İyileşme başlığının (healing abutment) görevi nedir?", ["İmplant iyileşirken dişetinin şeklini korumak","Kronu yapıştırmak","Kemik eklemek","Ölçü almak"], "Dişeti tüneli.", "İyileşme başlığı implant üzerinde dişetinin uygun şekillenmesini sağlar."],
 ["İmplant parçaları nasıl saklanır?", ["Steril ambalajında, son kullanma tarihine dikkat edilerek","Açık kutuda","Cepte","Su içinde"], "Steril.", "İmplantlar steril ambalajda saklanır; ambalaj zarar görmüşse kullanılmaz."]
 ],[
-["İmplant ambalajı zarar görmüşse implant kullanılmamalıdır.", true, "Doğru."]
+["İmplant ambalajı zarar görmüşse implant kullanılmamalıdır.", true, "Doğru: ambalajı hasarlı implantın sterilliği ve yüzey özellikleri garanti edilemez; bu implant hastaya uygulanmaz."]
 ]);
 
 addQ("pedo",[
@@ -827,7 +827,7 @@ addQ("pedo",[
 ["Parmak emme alışkanlığı hangi kapanış bozukluğuna neden olabilir?", ["Ön açık kapanış","Derin kapanış","Çapraz kapanış her zaman","Hiçbiri"], "Ön dişler kapanmaz.", "Parmak emme ön dişler arasında açıklık (ön açık kapanış) oluşturabilir."],
 ["Bant ve kron yer tutucular dişe nasıl sabitlenir?", ["Simanla yapıştırılarak","Vida ile","Mıknatısla","Kroşeyle"], "Sabit.", "Sabit yer tutucuların bant/kronları simanla yapıştırılır."]
 ],[
-["Süt dişlenmede 20 diş bulunur.", true, "Doğru."],
+["Süt dişlenmede 20 diş bulunur.", true, "Doğru: her çenede 10 olmak üzere 20 süt dişi vardır; her yarım çenede 2 kesici, 1 kanin ve 2 süt azı bulunur, küçük azı yoktur."],
 ["Altı yaş dişi bir süt dişidir.", false, "Yanlış: ilk daimi büyük azı dişidir."]
 ]);
 
@@ -890,7 +890,7 @@ addQ("endo",[
 ["Retreatment (yeniden kanal tedavisi) ne zaman gerekir?", ["Önceki kanal tedavisi başarısızsa ve şikâyet/lezyon sürüyorsa","Her kanal tedavisinden sonra","Dolgu düşünce","Diş taşı varken"], "Başarısızlık.", "Eski dolgu sökülüp kanal yeniden temizlenir ve doldurulur."],
 ["Post-kor uygulamasının endikasyonu hangisidir?", ["Kanal tedavili, kuron kısmı büyük ölçüde kaybolmuş diş","Canlı ve sağlam diş","Süt dişi","Çekilecek diş"], "Kor tutunmalı.", "Kuron dokusu az kalan kanal tedavili dişlerde kora tutuculuk için post yapılır."]
 ],[
-["Kanal tedavisinde izolasyon giriş kavitesinden önce sağlanır.", true, "Doğru."],
+["Kanal tedavisinde izolasyon giriş kavitesinden önce sağlanır.", true, "Doğru: rubber-dam giriş kavitesi açılmadan takılırsa kanal baştan tükürükle kirlenmez ve küçük aletlerin yutulması önlenir."],
 ["Kanal patı ıslak kanala uygulanır.", false, "Yanlış: kanal kağıt konla kurutulduktan sonra doldurulur."],
 ["Plugger güta perkayı dikey yönde sıkıştırır.", true, "Doğru: spreader ise yana iter."],
 ["Seanslar arasında kanal açık bırakılır.", false, "Yanlış: kanal ağzı geçici dolguyla kapatılır."]
@@ -909,7 +909,7 @@ addQ("perio",[
 ["Periodontal tedavinin en önemli parçalarından biri hangisidir?", ["Hastaya ağız hijyeni eğitimi","Hastaya antibiyotik yazılması her zaman","Dişlerin çekilmesi","Diş beyazlatma"], "Plak kontrolü hastada.", "Hasta evde plak kontrolü yapmazsa tedavi kalıcı olmaz."],
 ["Ultrasonik cihazla çalışmadan önce hastaya ne yaptırılması aerosoldeki mikroorganizmaları azaltır?", ["Antiseptik (klorheksidin) gargarası","Su içmesi","Ağzını kapatması","Hiçbir şey"], "İşlem öncesi gargara.", "İşlem öncesi antiseptik gargara aerosoldeki bakteri yükünü azaltır."]
 ],[
-["Periodontal muayenede cep derinlikleri şemaya kaydedilir.", true, "Doğru."],
+["Periodontal muayenede cep derinlikleri şemaya kaydedilir.", true, "Doğru: her dişte birkaç noktadan ölçülen cep derinlikleri şemaya yazılır; tedavi buna göre planlanır ve kontrol seanslarında iyileşme karşılaştırılır."],
 ["Cila işlemi taş temizliğinden önce yapılır.", false, "Yanlış: temizlikten sonra yapılır."]
 ],null,null,[
 ["Diş taşı temizliği (detertraj) seansı", ["Anamnez ve hasta hazırlığı (önlük, gözlük)","Antiseptik gargara","Ultrasonik cihazla kaba taş temizliği","El aletleriyle ince temizlik","Lastik kon ve patla cila","Hastaya ağız hijyeni eğitimi"]],
@@ -926,7 +926,7 @@ addQ("cer",[
 ["İmplant yuvası hazırlanırken frezleme sırası nasıldır?", ["Pilot frezden başlayıp kademeli genişletme","En geniş frezle başlama","Rastgele","Sadece osteotomla"], "Küçükten büyüğe.", "Pilot frezle başlanır, kademeli olarak genişletilir; bol soğutma yapılır."]
 ],[
 ["Diş çekiminde önce davye, sonra elevatör kullanılır.", false, "Yanlış: önce elevatörle gevşetilir."],
-["Cerrahi öncesi aletler kullanım sırasına göre dizilir.", true, "Doğru."]
+["Cerrahi öncesi aletler kullanım sırasına göre dizilir.", true, "Doğru: aletlerin kullanım sırasına göre dizilmesi doğru aletin hızla uzatılmasını sağlar, işlemi kısaltır ve steril alanın korunmasına yardım eder."]
 ],null,null,[
 ["Basit diş çekimi", ["Anamnez ve radyografi kontrolü","Lokal anestezi","Dişetinin dişten ayrılması","Elevatörle luksasyon","Davyeyle çekim","Soketin kontrolü ve temizliği","Spanç ısırtılması ve talimatlar"]],
 ["Cerrahi masa hazırlığı (asistan)", ["El hijyeni ve kişisel koruyucu ekipman","Steril örtü serilir","Steril paketler açılır","Aletler kullanım sırasına göre dizilir","Aspiratör ucu takılır","Hasta steril örtüyle örtülür"]],
@@ -949,7 +949,7 @@ addQ("tam",[
 ["Tam protezin endikasyonu hangisidir?", ["Tamamen dişsiz çene","Tek diş eksikliği","Derin çürük","Diş taşı"], "Hiç diş yok.", "Tam protez tamamen dişsiz çenelerde yapılır."],
 ["Tam protez teslim edildikten sonra kontrol ne zaman yapılır?", ["24–48 saat içinde","1 yıl sonra","Hiç yapılmaz","10 yıl sonra"], "Erken kontrol.", "Baskı yaraları ve uyum için ilk kontrol 1–2 gün içinde yapılır."]
 ],[
-["Tam protez tesliminde hastaya protezi takıp çıkarmak öğretilir.", true, "Doğru."]
+["Tam protez tesliminde hastaya protezi takıp çıkarmak öğretilir.", true, "Doğru: teslimde hasta protezi takıp çıkarmayı, temizlemeyi ve geceleri dokuları dinlendirmeyi öğrenir; bu, uyum sürecini kolaylaştırır."]
 ],null,null,[
 ["Tam protez teslimi", ["Protez ağızda denenir, uyum kontrol edilir","Baskı noktaları düzeltilir","Kapanış kontrol edilir","Hastaya takıp çıkarma öğretilir","Bakım talimatları verilir","1–2 gün sonraya kontrol randevusu verilir"]]
 ]);
@@ -965,7 +965,7 @@ addQ("pedo",[
 ["Paslanmaz çelik kronun endikasyonu hangisidir?", ["Çok yüzeyli çürüklü veya pulpotomi yapılmış süt azı dişi","Tek yüzeyli küçük çürük","Daimi ön diş","Sağlam diş"], "Kapsamlı restorasyon.", "Geniş çürüklü ve pulpotomili süt azılarında paslanmaz çelik kron tercih edilir."],
 ["Fissür örtücü uygulamasında asitlemeden sonra mine nasıl görünmelidir?", ["Tebeşirimsi beyaz ve mat","Parlak ve ıslak","Kahverengi","Pembe"], "Mat görünüm.", "Doğru asitlenmiş ve kurutulmuş mine tebeşirimsi mat görünür."]
 ],[
-["Fissür örtücü sürmüş azı dişlerinde koruyucu olarak uygulanır.", true, "Doğru."],
+["Fissür örtücü sürmüş azı dişlerinde koruyucu olarak uygulanır.", true, "Doğru: fissür örtücü azı dişlerin derin çiğneme yüzeyi oluklarını kapatarak plak ve besin birikmesini önler; diş sürüp izole edilebildiğinde uygulanır."],
 ["Fissür örtücü uygulamasında tükürük bulaşması önemli değildir.", false, "Yanlış: izolasyon bozulursa örtücü tutunmaz."]
 ],null,null,[
 ["Fissür örtücü uygulaması", ["Diş temizlenir","İzolasyon (pamuk rulo veya rubber-dam)","Fosforik asitle asitleme","Yıkama ve kurutma (tebeşirimsi görünüm)","Örtücü uygulanır","Işıkla sertleştirilir","Kapanış kontrolü"]],
@@ -1082,15 +1082,15 @@ addQ("radyo",[
  ["Antagonisti olmayan dişlerde periodontal aralık nasıl görünür?",["İnce","Çok kalın","Hiç görünmez","Kırık"],"Fonksiyon yok.","Fonksiyon azalınca PL incelir; bruksizmde kalınlaşır.",null,3],
  ["Periapikal radyografta hangisi görülemez?",["Bukkal ve lingual kortikal tabakalar","Lamina dura","Pulpa","Periodontal aralık"],"Film yönü.","Periapikal grafide bukkal ve lingual kortikal tabakalar ayrı olarak görülemez.",null,3]
 ],[
- ["Paralel teknikte film dişin uzun eksenine paralel yerleştirilir.", true, "Doğru."],
+ ["Paralel teknikte film dişin uzun eksenine paralel yerleştirilir.", true, "Doğru: film dişin uzun eksenine paralel tutulur ve ışın ikisine de dik gönderilir; böylece görüntüdeki boyut bozulması en aza iner."],
  ["Aşırı vertikal açı görüntüyü uzatır.", false, "Yanlış: kısaltır; yetersiz açı uzatır."],
  ["Cone cut alanı radyografta beyaz (radyoopak) görünür.", true, "Doğru: ışın almayan bölge."],
  ["Bitewing radyografide kök uçları net görülür.", false, "Yanlış: apeksler görülmez."],
- ["Okluzal radyografi ağzını açamayan (trismus) hastalarda da kullanılabilir.", true, "Doğru."],
+ ["Okluzal radyografi ağzını açamayan (trismus) hastalarda da kullanılabilir.", true, "Doğru: okluzal film dişlerin arasına yerleştirilip hasta hafifçe ısırarak tutar; ağız içinde fazla yer gerektirmediği için ağzını az açabilen hastada da çekilebilir."],
  ["Hayalet görüntü gerçek objeyle aynı tarafta ve daha net oluşur.", false, "Yanlış: karşı tarafta, daha büyük ve bulanıktır."],
  ["Pulpa radyografta radyolusent görünür.", true, "Doğru: yumuşak dokudur."],
  ["Lamina dura radyolusent bir yapıdır.", false, "Yanlış: ince radyoopak kortikal kemiktir."],
- ["Mental fossa periapikal lezyonla karışabilir.", true, "Doğru."],
+ ["Mental fossa periapikal lezyonla karışabilir.", true, "Doğru: alt kesicilerin kökleri hizasındaki mental fossa (çukurluk) radyografide daha radyolüsent görünür ve periapikal lezyon sanılabilir."],
  ["Maksiller çekimlerde gözlük takılı kalabilir.", false, "Yanlış: görüntüye süperpoze olur, çıkarılmalıdır."],
  ["Çekim sırasında personel filmi hastanın ağzında tutmalıdır.", false, "Yanlış: film tutucu veya hastanın kendi parmağı kullanılır."]
 ],null,[
@@ -1127,9 +1127,9 @@ addQ("olcu",[
  ["Kalp pili olan hastada hangi retraksiyon yönteminden kaçınılır?",["Elektrocerrahi","Mekanik kord","Alüminyum klorürlü kord","Retraksiyon pastası"],"Elektrik akımı.","Elektrocerrahi kalp pilini etkileyebilir.",null,2]
 ],[
  ["Retraksiyon dişetini kalıcı olarak uzaklaştırır.", false, "Yanlış: geçici bir işlemdir."],
- ["Enflamasyonlu dişete retraksiyon yapılmamalıdır.", true, "Doğru."],
- ["Kordu 15 dakikadan uzun bırakmak sık yapılan bir hatadır.", true, "Doğru."],
- ["Çift kord tekniğinde ince kord ölçü sırasında sulkusta bırakılır.", true, "Doğru."],
+ ["Enflamasyonlu dişete retraksiyon yapılmamalıdır.", true, "Doğru: iltihaplı dişeti kolay kanar ve kord dokuyu daha da tahriş eder; önce dişeti sağlığı düzeltilir, sonra ölçü alınır."],
+ ["Kordu 15 dakikadan uzun bırakmak sık yapılan bir hatadır.", true, "Doğru: kord sulkusta gereğinden uzun kalırsa dişeti dokusunu ezer ve kalıcı dişeti çekilmesine yol açabilir; süre kısa tutulmalıdır."],
+ ["Çift kord tekniğinde ince kord ölçü sırasında sulkusta bırakılır.", true, "Doğru: önce yerleştirilen ince kord ölçü boyunca sulkusta kalır; üstteki kalın kord ölçüden hemen önce çıkarılarak sulkus açık tutulur."],
  ["Alüminyum klorür kalp hastalarında kontrendikedir.", false, "Yanlış: kardiyovasküler açıdan güvenlidir; asıl risk epinefrindedir."]
 ],null,[
  ["Retraksiyon kordu tipi", [["Bükülmüş (twisted)","Sıkı yapı, az emici"],["Örme (knitted)","Gevşek örgü, yüksek emici"],["Örgülü (braided)","Çok lifli, dayanıklı"]]],
@@ -1164,7 +1164,7 @@ addQ("pato",[
 ],[
  ["Yumuşak doku kalsifikasyonlarının çoğu tedavi gerektirmez.", true, "Doğru: çoğu tesadüfi bulgudur."],
  ["Sialolitler en sık parotis bezinde görülür.", false, "Yanlış: en sık submandibular bezde."],
- ["Flebolitler hemanjiyomla ilişkilidir.", true, "Doğru."],
+ ["Flebolitler hemanjiyomla ilişkilidir.", true, "Doğru: flebolitler damar içinde oluşan kalsifiye trombüslerdir; özellikle hemanjiyom ve damar malformasyonlarında görülür, radyografide yuvarlak, katmanlı opasite verir."],
  ["Metastatik kalsifikasyonda serum kalsiyumu normaldir.", false, "Yanlış: yüksek kalsiyum/fosfat söz konusudur; normal olan distrofik tiptir."]
 ],null,[
  ["Kalsifikasyon ve radyografik görünümü", [["Kalsifiye lenf nodu","Karnabahar"],["Tonsillolit","Üzüm salkımı"],["Arteriyel kalsifikasyon","Tramvay hattı"],["Flebolit","Boğa gözü"],["Sistiserkoz","Pirinç tanesi"],["Tritiseöz kıkırdak","Buğday tanesi"]]],
@@ -1296,7 +1296,7 @@ addQ("asistan",[
  ["Anamnezde görüşmenin kontrolü hastada olmalıdır.",false,"Yanlış: anamnezin doğru yürütülmesi için kontrol hekimde olmalıdır."],
  ["Hastanın sürekli kullandığı ilaçlar tıbbi anamnezde sorulur.",true,"Doğru: ilaçlar tedaviyi etkileyebilir."],
  ["Perküsyon dinleyerek yapılan muayenedir.",false,"Yanlış: perküsyon vurarak; oskültasyon dinleyerek yapılır."],
- ["Yardımcı personel iş ortamının stresini azaltmalı, kendisi stres nedeni olmamalıdır.",true,"Doğru."]
+ ["Yardımcı personel iş ortamının stresini azaltmalı, kendisi stres nedeni olmamalıdır.",true,"Doğru: sakin, düzenli ve öngörülü çalışan bir asistan hem hekimin hem hastanın kaygısını azaltır; ekip uyumu tedavinin kalitesini de artırır."]
 ],null,null,[
  ["Anamnezin aşamaları",["Hekim kendini tanıtır ve işlemi anlatır","Kimlik ve iletişim bilgileri kaydedilir","Şikâyet hastanın kendi sözleriyle kaydedilir","Şikâyetin geçmişi kaydedilir","Klinik ve radyolojik bulgular kaydedilir","Teşhis ve tedavi planı kaydedilir"]]
 ]);
@@ -1366,10 +1366,10 @@ addQ("perio",[
  ["Hemiseksiyon nedir?",["Çok köklü dişin ikiye ayrılıp bir yarısının çıkarılması","Dişetinin kesilmesi","Diş taşının temizlenmesi","Dişin tamamen çekilmesi"],"Yarıya ayırma","Hemiseksiyonda dişin kron ve kökü ikiye ayrılır, bir parçası çıkarılır.",null,3]
 ],[
  ["Radyografi periodontal cebin derinliğini gösterir.",false,"Yanlış: cep derinliği sonda ile ölçülür."],
- ["Fırçalama tekniğinden daha önemlisi temizliğin etkinliği ve sistematik fırçalamadır.",true,"Doğru."],
+ ["Fırçalama tekniğinden daha önemlisi temizliğin etkinliği ve sistematik fırçalamadır.",true,"Doğru: hangi teknik kullanılırsa kullanılsın tüm yüzeylere sırayla ulaşmak ve plağı gerçekten uzaklaştırmak, tekniğin adından daha önemlidir."],
  ["Periodontal sağlık için en iyi fırça çok sert kıllı olandır.",false,"Yanlış: orta sertlikte ve yuvarlatılmış kıllar önerilir."],
  ["Periodontitis diş kaybına yol açabilir.",true,"Doğru: destek dokuların yıkımı diş kaybına neden olabilir."],
- ["Diş ipi dişeti tepesini zedelemeden nazikçe yerleştirilmelidir.",true,"Doğru."]
+ ["Diş ipi dişeti tepesini zedelemeden nazikçe yerleştirilmelidir.",true,"Doğru: ip temas noktasından testere hareketiyle yavaşça geçirilir; zorla bastırılırsa dişeti papili kesilip kanayabilir."]
 ]);
 addQ("cer",[
  ["Oral cerrahide dental asistandan hangisi beklenmez?",["Cerrahi işlemi kendisinin yapması","Hastayı karşılaması","Malzemelerin steril olmasını sağlaması","İşlem sırasında cerrahı asiste etmesi"],"Ameliyat hekimin işi","Asistan hastayı karşılar, hazırlar, sterilite sağlar, asiste eder ve bilgilendirir.",null,1],
@@ -1398,10 +1398,10 @@ addQ("cer",[
  ["İmplant genellikle hangi materyalden yapılır?",["Titanyum","Altın","Akrilik","Alçı"],"Biyouyumlu metal","İmplantlar diş kökünü taklit eden titanyum yapılardır.",null,1]
 ],[
  ["Diş çekimi cerrahi bir işlemdir.",true,"Doğru: basit görünse de cerrahi bir işlemdir."],
- ["Cerrahi öncesi yüzeyler dezenfektanla silinir ve gerekli bekleme süresi tamamlanır.",true,"Doğru."],
+ ["Cerrahi öncesi yüzeyler dezenfektanla silinir ve gerekli bekleme süresi tamamlanır.",true,"Doğru: dezenfektan ancak ürünün önerdiği temas (bekleme) süresi boyunca yüzeyde kalırsa mikroorganizmaları etkili biçimde öldürür."],
  ["İmplant yerleştirilirken asistan implantı eldiveniyle tutabilir.",false,"Yanlış: asistan implant yüzeyiyle kesinlikle temas etmemelidir."],
  ["Çekimden sonraki ilk saatlerde normal fırçalamaya hemen devam edilir.",false,"Yanlış: normal ağız bakımına 24 saat sonra devam edilir."],
- ["24 saati geçen kanama, şişlik veya kötü koku olursa hasta hekime başvurmalıdır.",true,"Doğru."]
+ ["24 saati geçen kanama, şişlik veya kötü koku olursa hasta hekime başvurmalıdır.",true,"Doğru: ilk günlerde hafif sızıntı ve şişlik beklenir; 24 saati geçen kanama, artan şişlik ve kötü koku ise komplikasyon ya da enfeksiyon belirtisi olabilir."]
 ],null,null,[
  ["İmplant cerrahisi aşamaları",["Lokal anestezi","İnsizyon ve flep kaldırma","Serum fizyolojik altında frezlerle yuva hazırlama","İmplantın yerleştirilmesi","Kapama vidası veya iyileşme başlığı takılması","Yaranın dikilmesi"]]
 ]);
@@ -1424,10 +1424,10 @@ addQ("tam",[
  ["Dijital ölçü cihazları hangi adla anılır?",["CAD-CAM sistemleri","Artikülatör","Mufla","Vicat"],"Bilgisayar destekli","Dijital ölçü sistemleri CAD-CAM sistemleri olarak adlandırılır.",null,1],
  ["Hangisi sabit protez DEĞİLDİR?",["Total protez","Kron","Köprü","İnley"],"Takılıp çıkarılır","Total protez hareketli protezdir.",null,1]
 ],[
- ["Hareketli protezleri hasta kendisi takıp çıkarabilir.",true,"Doğru."],
+ ["Hareketli protezleri hasta kendisi takıp çıkarabilir.",true,"Doğru: tam ve bölümlü hareketli protezleri hasta kendisi takıp çıkarır; kron ve köprü gibi sabit protezler ise dişlere ya da implantlara simante edilir."],
  ["İmplant, titanyumdan yapılan vida şeklinde bir apareydir.",true,"Doğru: diş kökünü taklit eder."],
  ["TME hastasının şikâyetlerinin kaydı yardımcı personelin görevi değildir.",false,"Yanlış: şikâyetleri ayrıntılı kaydetmek ve takip etmek yardımcı personelin görevidir."],
- ["İnley ve onley sabit protez grubundadır.",true,"Doğru."]
+ ["İnley ve onley sabit protez grubundadır.",true,"Doğru: inley ve onley laboratuvarda hazırlanıp dişe simante edilir; hasta çıkaramadığı için sabit protez grubunda sayılır."]
 ]);
 addQ("steril",[
  ["Otoklavın çalışma prensibi nedir?",["Basınçlı sıcak su buharı","Kuru sıcak hava","Ultraviyole ışık","Alkol buharı"],"Buhar + basınç","Otoklav, basınçlı sıcak su buharını aletlere vererek sterilize eder.",null,1],

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="tepsi-build" content="07.12-K35">
+<meta name="tepsi-build" content="07.12-K36">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -1285,8 +1285,80 @@ html.m-mode .m-map .c3d-follow{top:auto;bottom:158px;font-size:.86rem;padding:7p
 .rest-note{display:flex;flex-direction:column;gap:3px;margin:8px 0 10px;padding:9px 12px;border-radius:12px;background:#fff7ec;border:1px solid #f3dcc0}
 .rest-note.ok{background:#eef8f2;border-color:#cfe9d9}
 .rest-note b{font-size:.95rem}
+.rules-list{margin:6px 0 8px;padding-left:18px;display:grid;gap:4px}
+/* klinik alt menüsü: 5 grup (dock) */
+html.m-mode .m-fab.m-dock{left:8px;right:8px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;overflow:visible;padding:0}
+.m-dock .m-fab-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px 2px 7px;border-radius:16px;font-size:.72rem;line-height:1.05;white-space:nowrap}
+.m-dock .m-fab-btn .ic{font-size:1.3rem;line-height:1}
+.m-dock .m-fab-btn .lb{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.m-dock .m-fab-btn .bd{position:absolute;top:-5px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#fff;color:#c62828;font-size:.68rem;font-weight:800;line-height:18px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.m-sheet-head.has-seg{flex-wrap:wrap;padding-bottom:6px}
+.m-seg{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
+.m-seg::-webkit-scrollbar{display:none}
+.m-seg-b{flex:none;border:1.5px solid var(--line,#d5e3de);background:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:.86rem;color:#12302b}
+.m-seg-b.on{background:#1c7562;color:#fff;border-color:#1c7562}
+.m-seg-acts{display:flex;gap:8px;flex-wrap:wrap}
+html.m-mode .m-dock .m-fab-btn{letter-spacing:0}
+/* ana sayfa: diğer oyun modları üçlü, kompakt */
+.modes.play3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.modes.play3 .mode{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 10px;min-height:0}
+.modes.play3 .mode p{display:none}
+.modes.play3 .mode h3{font-size:.98rem;margin:0}
+.modes.play3 .mode .best{text-align:center;margin:0}
+html.m-mode .modes.play3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html.m-mode .modes.play3 .mode{padding:12px 6px;min-height:0;align-items:center}
+html.m-mode .modes.play3 .mode h3{font-size:.86rem;line-height:1.15}
+/* şehir: telefonda tek kart */
+html.m-mode .city-shell .city-pick{top:72px;padding:6px;border-radius:16px}
+html.m-mode .city-shell .cp-head{display:none}
+html.m-mode .city-shell .cp-item{min-height:44px;padding:6px 10px}
+html.m-mode .city-shell .cp-item .cp-ic{font-size:1.25rem}
+html.m-mode .city-shell .cp-item .cp-tx small{font-size:.7rem}
+.cp-foot{display:flex;align-items:center;gap:8px;margin-top:6px}
+.cp-foot .cp-stats{flex:1;min-width:0;font-size:.72rem;color:#4a645e;line-height:1.25}
+.cp-foot .cp-go{width:auto;margin:0;flex:none;min-height:36px;padding:6px 12px;font-size:.84rem}
+html.m-mode .city-shell .city-head{display:none}
+html.m-mode .city-shell .city-tools{top:196px!important}
+html.m-mode .city-shell .city-feed{top:auto!important;bottom:calc(var(--tabh,64px) + env(safe-area-inset-bottom,0px) + 16px);left:10px;max-width:calc(100% - 80px)}
+/* bilgisayar: harita + yan sütun */
+.iso-section.has-side{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}
+.iso-side{display:flex;flex-direction:column;gap:12px;max-height:calc(clamp(380px,64vh,680px) + 70px);overflow:auto;padding-right:2px}
+.iso-side>*{margin:0!important;flex:none}
+@media (max-width:900px){.iso-section.has-side{grid-template-columns:minmax(0,1fr)}.iso-side{max-height:none}}
+/* 🏗 aşama tamamlandı bandı */
+.c3d-buildfx{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:240px;max-width:min(92%,460px);padding:14px 20px 13px;border-radius:20px;background:linear-gradient(160deg,#fff8e1,#ffe082);color:#3e2723;box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(255,255,255,.7) inset;text-align:center;pointer-events:none;animation:bfxIn .55s cubic-bezier(.2,1.4,.4,1)}
+.c3d-buildfx b{font-size:1.18rem;font-weight:900}
+.c3d-buildfx span{font-weight:800;font-size:.95rem;color:#5d4037}
+.c3d-buildfx small{font-size:.8rem;color:#6d4c41;font-weight:700}
+.c3d-buildfx small.nx{opacity:.8;font-weight:600}
+.c3d-buildfx.out{opacity:0;transform:translate(-50%,-10px);transition:opacity .6s,transform .6s}
+@keyframes bfxIn{from{opacity:0;transform:translate(-50%,16px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+/* 3B dekor küçük resimleri */
+img.decor-thumb{object-fit:contain;display:block;-webkit-user-drag:none;user-select:none}
+.decor-card img.decor-thumb{width:100%;height:96px;background:radial-gradient(ellipse at 50% 70%,#f4fbf2,#dff0da 70%);border-radius:8px;padding:4px;box-sizing:border-box}
+.inv-item img.decor-thumb{width:100%;height:100%;object-fit:contain}
+/* 🛋 bekleme salonu donanımı */
+.rec-note{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eef7f4;border:1px solid #cfe7df;border-radius:12px;padding:9px 12px;margin:0 0 10px;font-size:.86rem;line-height:1.35}
+.rec-note .btn{flex:none}
+.rec-up{margin-top:12px;border-top:1px dashed #cfdcd8;padding-top:10px}
+.rec-up-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rec-up-head small{color:#1c7562;font-weight:700}
+.rec-up-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.rec-up-card{display:flex;flex-direction:column;gap:5px;border:1px solid #dfe8e5;border-radius:12px;padding:8px;background:#fff}
+.rec-up-card.own{border-color:#9fd3c4;background:#f3fbf8}
+.rec-up-card.locked{opacity:.6}
+.rec-up-card .decor-thumb{width:100%;height:78px;border-radius:8px;background:radial-gradient(ellipse at 50% 70%,#f4fbf2,#dff0da 70%)}
+.rec-up-card img.decor-thumb{padding:3px;box-sizing:border-box}
+.rec-up-tx{display:flex;flex-direction:column;gap:2px}
+.rec-up-tx b{font-size:.86rem;line-height:1.2}
+.rec-up-tx small{font-size:.74rem;color:#5f6f6b;line-height:1.3}
+.rec-up-tx small.amb{color:#b04a7a;font-weight:700}
+.rec-up-card .btn,.rec-up-card .clinic-tag{align-self:flex-start}
+.rec-up-card small.lock{font-size:.74rem;color:#8a6d3b}
+html.m-mode .rec-up-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.case-by{color:#6b7a76;font-weight:600;font-size:.85em;white-space:nowrap}
 </style>
-<script src="js/three.min.js?v=07.12-K35"></script></head>
+<script src="js/three.min.js?v=07.12-K36"></script></head>
 <body>
 <main id="app"></main>
 <script>
@@ -1299,9 +1371,9 @@ window.addEventListener('error',function(event){
 });
 </script>
 
-<script src="js/sorular.js?v=07.12-K35"></script>
-<script src="js/sorular-ek.js?v=07.12-K35"></script>
-<script src="js/oyun.js?v=07.12-K35"></script>
+<script src="js/sorular.js?v=07.12-K36"></script>
+<script src="js/sorular-ek.js?v=07.12-K36"></script>
+<script src="js/oyun.js?v=07.12-K36"></script>
 <script>if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>
