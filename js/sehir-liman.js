@@ -297,7 +297,13 @@ R.liman.clinicEnv = function(A){
   if(MAR===0){ moor(4,Z0-3,5,"x",0); moor(11,Z0-2.6,2.8,"x",5); }
   /* kruvaziyer gemisi: sol açıkta, su taksisinin yolundan uzakta */
   const cruise=(Math.floor(Date.now()/864e5)%3)===0;
-  const ship=cruiseShip(T,M,night?glow:null); ship.position.set(X0-24,0,cruise?-13:-20); ship.rotation.y=.25; dyn(ship); scene.add(ship); boats.push({o:ship,y0:0,p:0,a:.05});
+  const ship=cruiseShip(T,M,(night||cruise)?glow:null); ship.position.set(X0-22,0,cruise?-11.5:-20); ship.rotation.y=.25; dyn(ship); scene.add(ship); boats.push({o:ship,y0:0,p:0,a:.05});
+  if(cruise){
+    /* Kruvaziyer gününde iskelede karşılama flamaları ve gemi etiketi */
+    const fc=["#fdd835","#ef5350","#29b6f6","#ffffff","#66bb6a"];
+    for(let k=0;k<8;k++){ const fl=mk(GEO.cone,M(fc[k%fc.length],{roughness:.5}),.16,.28,.06,-1.1+(k%2)*2.2,1.38,-1.2-Math.floor(k/2)*2.4,pier); fl.rotation.x=Math.PI; }
+    if(A.label){ try{ const cb=A.label("🛳️ KRUVAZİYER GÜNÜ · TURİST AKINI","#0277bd","#ffffff"); if(cb){ cb.position.set(X0-22,8.6,-11.5); cb.scale.multiplyScalar(1.35); scene.add(cb); } }catch(e){} }
+  }
   /* deniz feneri: sol-arka köşede kayalıkta */
   const lh=lighthouse(T,M,glow,night); lh.position.set(X0+2,0,-25); lh.scale.setScalar(.85); scene.add(lh);
   if(night && A.Q3>=2 && A.addLight){ A.addLight(0xfff3c0,1.2,18,X0+2,6.7,-25); }
@@ -405,7 +411,8 @@ R.liman.cityMap = function(T, stage, entries, opts){
   const piers=[L*.25, L*.7]; piers.forEach((px,i)=>{ box(2.4,.14,10,M("#a77b4f"),px,0,-5); for(let k=0;k<5;k++){ [-1.1,1.1].forEach(dx=>{ const pl=new T.Mesh(new T.CylinderGeometry(.13,.13,1.4,6),M("#6d4c41")); pl.position.set(px+dx,-.6,-1-k*2); scene.add(pl); }); } });
   const boats=[]; const moor=(o,x,z,r)=>{ o.position.set(x,-.05,z); o.rotation.y=r; scene.add(o); boats.push({o,p:Math.random()*6}); };
   piers.forEach((px,i)=>{ moor(P.yacht(T,MM,4.6,["#1e3a5f","#0d47a1"][i]),px-3.4,-3.5,Math.PI/2); moor(P.yacht(T,MM,5.4,["#00695c","#263238"][i]),px+3.6,-5.5,Math.PI/2); moor(P.sailboat(T,MM,3),px-3.2,-8.5,Math.PI/2); });
-  const ship=P.cruiseShip(T,MM,night?glow:null); ship.position.set(L*.5,0,-18); scene.add(ship); boats.push({o:ship,p:0,big:true});
+  const cruiseM=(Math.floor(Date.now()/864e5)%3)===0;
+  const ship=P.cruiseShip(T,MM,(night||cruiseM)?glow:null); ship.position.set(L*.5,0,cruiseM?-13:-19); scene.add(ship); boats.push({o:ship,p:0,big:true});
   const lh=P.lighthouse(T,MM,glow,night); lh.position.set(-8,0,-8); scene.add(lh);
   const sails=[0,1,2].map(i=>{ const s2=P.sailboat(T,MM,3+i*.4); s2.position.set(-40+i*30,0,-28-i*5); scene.add(s2); return s2; });
   /* kamera */

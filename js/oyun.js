@@ -24,13 +24,13 @@ const SECTIONS = [
   {id:"s_steril", name:"Sterilizasyon ve enfeksiyon kontrolü", iso:"06", hc:"#F2A7C3", hn:"#1b1b1b", mods:["steril"]},
   {id:"s_asistan", name:"Klinik asistanlık ve radyoloji", iso:"08", hc:"#9AA3A8", hn:"#1b1b1b", mods:["asistan","radyo"]},
   {id:"s_pedo", name:"Pedodonti", iso:"10", hc:"#8E5BD6", hn:"#ffffff", mods:["pedo"]},
-  {id:"s_orto", name:"Ortodonti", iso:"60", hc:"#F28C28", hn:"#1b1b1b", mods:["orto"]},
   {id:"s_endo", name:"Endodonti", iso:"15", hc:"#FFFFFF", hn:"#1b1b1b", mods:["endo"]},
   {id:"s_perio", name:"Periodontoloji", iso:"20", hc:"#F4C430", hn:"#1b1b1b", mods:["perio"]},
   {id:"s_cer", name:"Cerrahi ve implantoloji", iso:"25", hc:"#D63A2F", hn:"#ffffff", mods:["cer","abut"]},
   {id:"s_protez", name:"Protetik diş tedavisi", iso:"30", hc:"#2E6FD8", hn:"#ffffff", mods:["olcu","tam","gecici"]},
   {id:"s_restor", name:"Restoratif diş tedavisi", iso:"35", hc:"#2E9E4F", hn:"#ffffff", mods:["restor"]},
-  {id:"s_pato", name:"Patolojiler", iso:"40", hc:"#1C1C1C", hn:"#ffffff", mods:["pato"]}
+  {id:"s_pato", name:"Patolojiler", iso:"40", hc:"#1C1C1C", hn:"#ffffff", mods:["pato"]},
+  {id:"s_orto", name:"Ortodonti", iso:"60", hc:"#F28C28", hn:"#1b1b1b", mods:["orto"]}
 ];
 const SHORT={asistan:"Asistanlık",radyo:"Radyoloji",cer:"Cerrahi",abut:"İmplant abutment",olcu:"Ölçü maddeleri",tam:"Tam protez",gecici:"Kron-köprü/geçici kron"};
 SECTIONS.forEach(sc=>sc.mods.forEach(id=>{ if(MOD[id]){ MOD[id].hc=sc.hc; MOD[id].hn=sc.hn; MOD[id].iso=sc.iso; } }));
@@ -320,7 +320,7 @@ if(!S.newMods3){ ["steril","asistan","restor","radyo"].forEach(id=>SEL.add(id));
 function rec(item, ok){
   try{ studyTick(ok); }catch(e){}
   try{ if(ok) progTrack("correct",1); }catch(e){}
-  try{ if(ok) resGain(item.m, item.d||1); }catch(e){}
+  try{ if(ok){ const d0=(Number.isFinite(item.d)&&item.d>0)?item.d:(item.src?imgDiff(item,"name"):1); resGain(item.m, d0); } }catch(e){}
   try{ staffTick(ok); }catch(e){}
   try{ sfx(ok?"ok":"bad"); }catch(e){}
   const st = S.stats[item.m] || (S.stats[item.m]={a:0,c:0});
@@ -328,13 +328,13 @@ function rec(item, ok){
   S.answered++; if(ok) S.correct++;
   S.seen[item.id] = (S.seen[item.id]||0)+1;
   if(ok) {
-    delete S.weak[item.id];
+    if((S.weak[item.id]||0)>1) S.weak[item.id]--; else delete S.weak[item.id];
     const skillId=CLINIC_SKILL_BY_MODULE[item.m];
     if(skillId && !S.clinic.skillSeen[item.id]){
       S.clinic.skillSeen[item.id]=true;
       S.clinic.skill[skillId]=(S.clinic.skill[skillId]||0)+3;
     }
-  } else S.weak[item.id]=1;
+  } else S.weak[item.id]=2;
 }
 
 /* ---------- theme ---------- */
@@ -728,7 +728,7 @@ function home(){
         h("span",{class:"best"},"Çevrilen", h("b",null, fmt(S.cards)))),
       h("button",{class:"mode",disabled:weakN<3,onclick:()=>start("quiz",{weak:true})},
         h("span",{class:"ic"}, svg(ICON.weak)),
-        h("span",null, h("h3",null,"Zayıf noktalarım"), h("p",null, weakN<3? "Yanlış yaptığın sorular burada birikir. En az 3 soru olunca açılır." : "Yanlış yaptığın soru ve görsellerden kişisel sınav.")),
+        h("span",null, h("h3",null,"Zayıf noktalarım"), h("p",null, weakN<3? "Yanlış yaptığın sorular burada birikir (2 kez doğru bilinince düşer). En az 3 soru olunca açılır." : "Yanlış yaptığın sorular 2 kez doğru bilinince listeden temizlenir.")),
         h("span",{class:"best"},"Bekleyen", h("b",null, String(weakN))))
     );
   }
@@ -759,14 +759,14 @@ function home(){
       h("div",{class:"endobox"},
         h("div",{class:"boxhead"}, h("b",null,"Konu kutusu"), allBtn),
         files,
-        h("p",{class:"isonote"},"9 ana bölüm, sap renkleri gerçek ISO kanal eğesi renk koduyla: 06 pembe, 08 gri, 10 mor, 15 beyaz, 20 sarı, 25 kırmızı, 30 mavi, 35 yeşil, 40 siyah. Bir sapa dokununca o bölümün tüm alt konuları seçilir."))),
+        h("p",{class:"isonote"},"10 ana bölüm, sap renkleri gerçek ISO kanal eğesi renk koduyla: 06 pembe, 08 gri, 10 mor, 15 beyaz, 20 sarı, 25 kırmızı, 30 mavi, 35 yeşil, 40 siyah, 60 turuncu. Bir sapa dokununca o bölümün tüm alt konuları seçilir."))),
     h("div",{class:"cols"},
       h("section",null, h("h2",{class:"sect-t"},"Diğer oyunlar"), modes, h("div",{class:"study-sec"}, h("h2",{class:"sect-t",style:{marginTop:"18px"}},"Çalış"), studyModes)),
-      h("aside",null, (setTimeout(()=>{ try{ tutorialRun(); }catch(e){} },900), null), careerCard(), studyGoalCard(), questCard(), spinCard(), cityCard(), renderCompeteTeaser(), clinicBox, boardEl, renderDailyContest(), renderClinicShowcase(), renderActivityFeed(), badgeBox))
+      h("aside",null, (setTimeout(()=>{ try{ tutorialRun(); }catch(e){} },900), null), (()=>{ try{ return coachCard(); }catch(e){ console.warn("reçete",e); return null; } })(), careerCard(), studyGoalCard(), questCard(), spinCard(), cityCard(), renderCompeteTeaser(), clinicBox, boardEl, renderDailyContest(), renderClinicShowcase(), renderActivityFeed(), badgeBox))
   ));
 }
 
-const BUILD_ID="sürüm 07.12-K36";
+const BUILD_ID="sürüm 07.12-K39";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -1526,6 +1526,201 @@ const C3D={loading:null};
 let WEBGL_OK=null;
 function webglOK(){ if(WEBGL_OK!==null) return WEBGL_OK; try{ const c=document.createElement("canvas"); const gl=window.WebGLRenderingContext && (c.getContext("webgl")||c.getContext("experimental-webgl")); WEBGL_OK=!!gl;
   try{ const ext=gl&&gl.getExtension("WEBGL_lose_context"); if(ext) ext.loseContext(); }catch(e){} }catch(e){ WEBGL_OK=false; } return WEBGL_OK; }
+
+/* ---------- 🔍 3B KLİNİK DENETİMİ, 🤚 KOLTUK BAŞI ASİSTANLIK VE 📘 CİHAZ REHBERİ ---------- */
+const CLINIC_AUDITS=[
+  {rooms:["steri","reception"],ic:"☣️",tag:"Sterilizasyon",mod:"steril",t:"Kesici-delici atık kutusu taşmak üzere!",
+   desc:"Sterilizasyon alanında sarı kesici-delici atık kutusunun doluluk çizgisi aşılmış ve kapağı açık bırakılmış.",
+   q:"Sarı kesici-delici tıbbi atık kutuları en fazla ne kadar dolduğunda kilitlenerek yenisiyle değiştirilmelidir?",
+   o:["3/4 (%75) doluluk oranına ulaştığında, sıkıştırılmadan kapatılmalıdır","Tamamen (%100) dolana kadar eldivenle bastırılarak doldurulmalıdır","İçindeki iğneler otoklavlandıktan sonra boşaltılıp tekrar kullanılmalıdır","Yalnızca hafta sonu genel temizlikte kapatılmalıdır"],
+   e:"Kesici-delici atık kutuları 3/4 (%75) doluluk çizgisini geçmeden kilitlenir; kesinlikle elle bastırılmaz ve boşaltılıp tekrar kullanılmaz."},
+  {rooms:["steri"],ic:"♨️",tag:"Otoklav yükü",mod:"steril",t:"Otoklav poşetleri üst üste sıkıştırılmış!",
+   desc:"Otoklav tepsisinde sterilizasyon poşetleri yatay ve sıkışık dizilmiş; buhar sirkülasyonu engelleniyor.",
+   q:"Otoklavda poşetli aletlerin doğru yerleştirme kuralı aşağıdakilerden hangisidir?",
+   o:["Kağıt yüz kağıda, film yüz filme bakacak şekilde dik/aralıklı dizilir ve haznenin %75'i aşılmaz","Daha çok alet alması için poşetler yatay olarak üst üste sıkıca istiflenir","Film yüzeyler ısıyı tutması için altta, metal tepsiye yapışık konur","Nemli çıkan poşetler hemen elle alınıp kapalı çekmeceye kaldırılır"],
+   e:"Buharın nüfuz etmesi ve kurumanın tam olması için poşetler dikey tel raflara kağıt-kağıt / film-film bakacak biçimde aralıklı konur; nemli paketler soğuyup kuruyana dek ellenmez."},
+  {rooms:["xray"],ic:"🩻",tag:"Radyasyon",mod:"radyo",t:"Röntgen odasında koruyucu önlük askıda kalmış!",
+   desc:"Periapikal çekim hazırlığında kurşun önlük ve tiroid koruyucu hastaya giydirilmeden çekim düğmesine yönelinmiş.",
+   q:"Dental radyoloji çekimlerinde radyasyon güvenliği (ALARA ilkesi) için hangisi doğrudur?",
+   o:["Hastaya kurşun önlük ve tiroid koruyucu takılır; personel kurşun paravan arkasından veya en az 2 m uzaktan çekim yapar","Film kayarsa tekniker eldivenle filmi hastanın ağzında kendisi tutmalıdır","Dijital sensör kullanıldığında kurşun önlüğe ve kapalı kapıya hiç gerek yoktur","Işın tüpü hastanın yüzünden 30 cm uzakta tutulmalıdır"],
+   e:"ALARA ilkesi gereği hastaya kurşun önlük/tiroid koruyucu takılır; personel asla filmi eliyle tutmaz ve kurşunlu bölme arkasından çekimi başlatır."},
+  {rooms:["op1","op2","perio"],ic:"🪑",tag:"Ergonomi",mod:"asistan",t:"Dört elli çalışmada ergonomik saat pozisyonu hatası!",
+   desc:"Muayene koltuğunda asistan taburesi hekimle aynı hizada alçakta kalmış ve alet transferi hastanın yüz hizasının üzerinden yapılıyor.",
+   q:"Sağ elini kullanan bir diş hekimiyle dört elli çalışmada klinik asistanının doğru konum ve transfer kuralı nedir?",
+   o:["Asistan saat 2–4 bölgesinde, hekimden 10–15 cm daha yüksekte oturur; transferi hastanın çene hizasındaki transfer bölgesinde yapar","Asistan saat 9–10 bölgesinde ayakta durur ve aletleri hastanın göz hizasından uzatır","Asistan hekimden 15 cm daha alçakta oturarak tepsiyi kucağında tutar","Yüksek vakumlu aspiratörü hekim, aeratörü ise asistan tutar"],
+   e:"Sağlak hekim saat 9–12, asistan saat 2–4 aralığında konumlanır; görüş alanı için asistan taburesi hekimden 10–15 cm yüksek ayarlanır ve göz hizasından asla kesici alet geçirilmez."},
+  {rooms:["endo"],ic:"🌀",tag:"Endodonti",mod:"endo",t:"Kanal yıkamasında izolasyon ve iğne kontrolü!",
+   desc:"Endodonti tepsisinde sodyum hipoklorit (NaOCl) enjektörüne düz açık uçlu kalın iğne takılmış ve rubber-dam klempi hazır değil.",
+   q:"Kök kanalı irrigasyonunda hipoklorit kazasını (apikalden taşmayı) önlemek için hangi önlem zorunludur?",
+   o:["Rubber-dam takılmalı, yandan delikli irrigasyon iğnesi kanalda sıkıştırılmadan ve çalışma boyundan 1–2 mm kısa kullanılmalıdır","İğne apikal foramene tam sıkıştırılarak yüksek basınçla solüsyon verilmelidir","Rubber-dam yerine yalnızca pamuk rulo ile izolasyon yeterlidir","NaOCl yerine yalnızca basınçlı hava-su spreyi kullanılmalıdır"],
+   e:"NaOCl dokulara taşarsa şiddetli nekroz yapar; rubber-dam izolasyonu şarttır ve yandan delikli iğne kanalda sıkışmadan ileri-geri hareketle uygulanır."},
+  {rooms:["surgery","implant"],ic:"🦴",tag:"Asepsi",mod:"cer",t:"Cerrahi steril örtüye kontamine temas şüphesi!",
+   desc:"Cerrahi hazırlık sırasında steril eldiven giyilmeden önce steril örtünün kenarına ve davye ucuna temas edilmiş.",
+   q:"Steril cerrahi tepsiye steril olmayan bir el veya malzeme temas ettiğinde tekniker ne yapmalıdır?",
+   o:["Steril zincir bozulduğu için kontamine olan alet/örtü derhal değiştirilmeli, işleme öyle başlanmalıdır","Temas edilen bölge kuru gazlı bezle silinip işleme devam edilmelidir","Alkol sıkılıp 5 saniye beklenmesi sterilite için yeterlidir","Yalnızca implant vakalarında değiştirilir, diş çekiminde gerekmez"],
+   e:"Cerrahide asepsi mutlaktır: sterilitesi şüpheli her örtü veya alet kontamine kabul edilir ve yenisiyle değiştirilir."},
+  {rooms:["lab"],ic:"🧪",tag:"Ölçü hijyeni",mod:"olcu",t:"Dezenfekte edilmemiş ölçü kaşığı alçı tezgâhında!",
+   desc:"Hastanın ağzından çıkarılan aljinat ölçü, kan ve tükürük kalıntılarıyla doğrudan alçı döküm tezgâhına bırakılmış.",
+   q:"Ağızdan çıkarılan aljinat ölçünün laboratuvara geçmeden önceki doğru dezenfeksiyon protokolü hangisidir?",
+   o:["Önce akan su altında tükürük/kan yıkanır, uygun dezenfektan sprey sıkılıp nemli kapalı poşette önerilen süre bekletilir","Boyutsal değişim olmasın diye yıkanmadan doğrudan sert alçı dökülür","Otoklavda 121 °C'de 15 dakika steril edildikten sonra alçı dökülür","Saatlerce açık havada kurutulduktan sonra suya batırılır"],
+   e:"Aljinat ölçüler çapraz enfeksiyonu önlemek için önce akan suda durulanır, sprey dezenfektanla kısa süre kapalı nemli ortamda bekletilir ve bekletilmeden alçı dökülür."},
+  {rooms:["reception"],ic:"🛋️",tag:"İlk yardım",mod:"asistan",t:"Bekleme salonunda senkop (bayılma) hazırlık denetimi!",
+   desc:"Anamnezinde iğne korkusu ve tansiyon düşüklüğü olan hasta koltuğa alınacak; acil müdahale adımları soruluyor.",
+   q:"Dental koltukta vazovagal senkop (bayılma) gelişen hastada ilk yapılması gereken pozisyon ve uygulama nedir?",
+   o:["Ağız içi aletler çıkarılır, koltuk sırtüstü yatırılıp bacaklar kalp seviyesinin biraz üzerine kaldırılır (Trendelenburg / supin) ve hava yolu açılır","Hasta hemen dik oturtulup başı öne doğru dizlerinin arasına bastırılır","Bilinci kapalı hastaya hemen ağızdan şekerli su içirilir","Hasta ayağa kaldırılıp koridorda yürütülür"],
+   e:"Vazovagal senkopta beyin kanlanmasını artırmak için ağız içi temizlenir, hasta sırtüstü yatırılıp ayakları hafif yükseltilir ve solunum yolu kontrol edilir."}
+];
+const CHAIR_ASSISTS=[
+  {rooms:["op1","op2"],mod:"restor",q:"Hekim mine-dentin asitlemesini bitirdi, yıkayıp hafif kuruttu. Şimdi kaviteye ne uzatırsın?",
+   o:["Adeziv (bonding) ajan ve aplikatör fırça (microbrush)","Aljinat spatülü ve lastik kap","Gutta-perka ana konu","Sütür makası ve portegü"],
+   e:"Asitleme ve yıkama sonrası dentin nemliliği korunarak adeziv (bonding) ajan microbrush ile uygulanır ve ışıkla polimerize edilir."},
+  {rooms:["op1","op2"],mod:"restor",q:"Hekim kompozit tabakasını yerleştirdi ve şekillendirdi. Polimerizasyon için ne hazırlarsın?",
+   o:["LED ışınlı dolgu cihazı ve turuncu koruyucu filtre/gözlük","Ultrasonik kavitron ucu","Apeks bulucu dudak klipsi","Oklüzal mum ısıtıcısı"],
+   e:"Kompozit rezin mavi LED ışıkla polimerize edilirken hekim ve asistanın göz sağlığı için turuncu koruyucu filtre tutulur."},
+  {rooms:["op1","op2","perio","surgery","endo","implant"],mod:"asistan",q:"Aeratörle su soğutmalı kesim başladı; ağız tabanında su ve aerosol birikiyor. Ne yaparsın?",
+   o:["Yüksek vakumlu cerrahi aspiratör ucunu dişin çalışma yüzeyine yakın, hekimin görüşünü kapatmadan konumlandırırsın","Hastaya her 5 saniyede bir kalkıp tükürmesini söylersin","Aeratörün soğutma suyunu tamamen kapatırsın","Aspiratörü dilin tam ortasına bastırarak tutarsın"],
+   e:"Yüksek vakumlu aspiratör ucu çalışılan dişe yakın ve aynayı/görüşü engellemeyecek açıyla tutularak aerosol ve sıvı anında uzaklaştırılır."},
+  {rooms:["endo"],mod:"endo",q:"Hekim kök kanalı çalışma boyunu doğrulayacak. Hangi cihaz ve aparatı bağlarsın?",
+   o:["Elektronik apeks bulucu: dudak klipsi hastanın dudağına, eğe tutucu kanal eğesine","LED ışık cihazı: fiber uç kuron tepesine","Kavitron cihazı: su ayarı maksimumda","Artikülasyon kağıdı ve Miller pensi"],
+   e:"Apeks bulucu devresi dudak klipsi ve kanal içindeki metal eğeye takılan klips ile tamamlanarak apikal daralma tespit edilir."},
+  {rooms:["endo"],mod:"endo",q:"Kanal şekillendirme ve yıkama bitti; dolum öncesi kanalları kurutmak için hekim ne ister?",
+   o:["Son eğe numarasıyla uyumlu steril kağıt konlar (paper point) ve presel","Gümüş amalgam kapsülü ve fulvar","Karborundum separe diski","Kama ve Tofflemire matris tutucu"],
+   e:"İrrigasyon sonrası kök kanalları, ana eğe çapına uygun steril kağıt konlarla (paper point) presel yardımıyla kurulanır."},
+  {rooms:["perio"],mod:"perio",q:"Hekim supragingival diş taşlarını temizledi; şimdi kök yüzeyinde subgingival küretaj yapacak. Hangisini uzatırsın?",
+   o:["Bölgeye uygun numaralı Gracey küret","Üst molar çekim davyesi","Mum spatülü ve bol","Kuron sökücü çekiç"],
+   e:"Gracey küretler tek kesici kenarlı ve bölgeye özgü açılı oldukları için dişeti altı (subgingival) küretaj ve kök yüzeyi düzleştirmede kullanılır."},
+  {rooms:["surgery"],mod:"cer",q:"Hekim diş çekimi öncesi dişeti ataşmanını ayırdı, şimdi dişi alveol soketinde gevşetecek (lüksasyon). İlk ne uzatırsın?",
+   o:["Uygun uçlu düz veya açılı elevatör (bein elevatörü)","Polisaj lastiği ve profilaksi patı","Kanal patı ve lentülo","Ölçü kaşığı ve aljinat"],
+   e:"Çekimde davyeden önce elevatör kullanılarak dişin periodontal lifleri gevşetilir ve lüksasyon sağlanır; böylece kök kırığı riski azalır."},
+  {rooms:["surgery","implant"],mod:"cer",q:"Cerrahi işlem bitti, flep yerine adapte edildi ve dikiş atılacak. Hekime hangi üçlüyü uzatırsın?",
+   o:["Portegü (iğne tutucu), atravmatik sütür ve dişli doku pensi / cerrahi makas","Bunsen beki, mum spatülü ve artikülatör","Rubber-dam zımbası, klemp pensi ve çerçeve","Apeks bulucu, spreader ve güta-perka"],
+   e:"Sütür atılırken iğne portegü ile tutulur, flep kenarı doku pensi ile desteklenir ve düğüm sonrası cerrahi makasla kesilir."},
+  {rooms:["implant"],mod:"abut",q:"Hekim implant üstü abutment vidasını üretici değerinde kontrollü sıkmak istiyor. Hangisini verirsin?",
+   o:["Kalibreli tork anahtarı (raşet) ve uygun hex/torx tornavida ucu","Standart teknik pense","Kök ucu elevatörü","Amalgam tabancası"],
+   e:"İmplant üst yapı vidalarının gevşememesi veya kırılmaması için üreticinin belirttiği Ncm değerinde tork anahtarı (raşet) kullanılır."}
+];
+const TECH_GUIDE={
+  unit:{mods:["asistan","steril"],r:["Her hasta arasında reflektör kolu, tetiyer ve tabla yüzey dezenfektanıyla silinmelidir.","Gün başında ve hastalar arasında ünit su yolları ve aeratör hortumu 20–30 sn boşa çalıştırılmalıdır.","Gün sonunda aspiratör filtreleri temizlenmeli ve aspirasyon hattından özel dezenfektan solüsyon geçirilmelidir."]},
+  unit2:{mods:["asistan","steril"],r:["İkinci tedavi odasında çapraz kontaminasyonu önlemek için tek kullanımlık bariyer filmler her hastada yenilenir.","Başlıklar (aeratör, anguldruva) her hasta sonrası sökülüp iç-dış yağlanarak otoklavlanmalıdır.","Ayak pedalı ve hekim/asistan tabure yüksekliği dört elli çalışma ergonomisine göre ayarlanır."]},
+  steri:{mods:["steril"],r:["Poşetler kağıt yüz kağıda, film yüz filme bakacak şekilde dik dizilir; kazan hacminin %75'i aşılmaz.","Her döngüde kimyasal indikatör (Bowie-Dick / sınıf 5-6), düzenli aralıklarla biyolojik spor testi kontrol edilir.","Döngü bittiğinde nemli paketlere el sürülmez; tam kuruduktan sonra tarih kontrolüyle kapalı dolaba kaldırılır."]},
+  xray:{mods:["radyo"],r:["Çekim öncesi hastanın metal takı/hareketli protezleri çıkarılır ve kurşun önlük + tiroid koruyucu giydirilir.","Dijital sensör veya fosfor plak her hastada tek kullanımlık hijyenik kılıfla ağız içine yerleştirilir.","Tekniker asla sensörü hastanın ağzında eliyle tutmaz; kurşun bölme arkasından veya ≥ 2 m uzaktan şutlama yapar."]},
+  cbct:{mods:["radyo","cer"],r:["3B tomografi öncesi hareket artefaktını önlemek için çene desteği ve baş sabitleyici simetrik ayarlanır.","ALARA ilkesi gereği yalnızca ilgili bölgeyi kapsayan en küçük görüntüleme alanı (FOV) seçilir.","Gözlük, küpe, saç tokası ve metal protezler saçılma (metal artefaktı) yapmaması için mutlaka çıkartılır."]},
+  apex:{mods:["endo"],r:["Dudak klipsi mukozaya temas edecek biçimde köşeye asılır; eğe klipsi metal şafta takılır.","Kanal içindeki aşırı NaOCl/kan taşması kısa devre yapıp hatalı ölçüm vereceğinden pulpa odası pamukla kurulanır.","Eğe klipsi ve dudak kancası her hasta sonrası otoklavda steril edilmelidir (ana kablo dezenfekte edilir)."]},
+  endo:{mods:["endo"],r:["Kullanılacak NiTi döner eğe sisteminin üretici devir (RPM) ve tork (Ncm) değerleri motora doğru girilmelidir.","Kanal şekillendirme sırasında eğe zorlanmamalı, her eğe geçişinde NaOCl irrigasyonu yapılmalıdır.","Anguldruva başlığı her hastadan sonra yağlanıp poşetlenerek otoklavlanır."]},
+  rotary:{mods:["endo"],r:["NiTi döner eğeler kullanılmadan önce yiv açılması veya bükülme (metal yorgunluğu) açısından gözle kontrol edilir.","Her eğenin kullanım sayısı endoblok/silikon stoper halkalarıyla takip edilerek kırılma riski önlenir.","Kullanım sonrası ultrasonik banyoda organik artıklar uzaklaştırılıp otoklavda steril edilir."]},
+  obturation:{mods:["endo"],r:["Isı ucu çalışma boyundan 3–5 mm kısa olacak biçimde silikon stoperle işaretlenir.","Tek kullanımlık veya steril gutta-perka kartuşları cihaza takılırken ısı koruyucu kılıf kontrol edilir.","İşlem bitiminde uç soğumadan dokunulmaz; gutta kalıntıları uygun çözücüyle temizlenir."]},
+  microscope:{mods:["endo"],r:["Mercek yüzeyleri çizilmemesi için yalnızca mikrofiber lens beziyle silinir; alkollü mendil sürülmez.","Tutma kollarına her hasta öncesi steril veya tek kullanımlık bariyer kılıf geçirilir.","Hasta koltuğu yatırıldıktan sonra önce hekimin pupiller mesafesi ve netlik ayarı sabitlenir."]},
+  scaler:{mods:["perio"],r:["Ultrasonik uç diş yüzeyine dik değil, 0–15° paralel açıyla ve hafif temasla uygulanır (mineyi çizmemek için).","Isınmayı önlemek için su soğutma spreyi ince sis oluşturacak biçimde açık tutulur ve yüksek vakumla çekilir.","Kalp pili (eski tip) taşıyan hastalarda manyetostriktif cihazlar açısından anamnez mutlaka kontrol edilir."]},
+  airflow:{mods:["perio"],r:["Toz haznesine yalnızca üreticinin belirttiği granül boyutundaki (glisin/eritritol/bikarbonat) kuru toz konur.","Nozul dişeti oluğuna dik tutulmaz; hastaya ve ekibe koruyucu gözlük takılır, güçlü aspirasyon yapılır.","Tıkanmayı önlemek için gün sonunda hava-su hattı kuru havayla üflenerek temizlenir."]},
+  forceps:{mods:["cer"],r:["Üst çene davyelerinde uçlar sapla düz/hafif açılı, alt çene davyelerinde ise sapla ~90° dik açılıdır; tepsiye dişe göre seçilir.","Menteşe bölgesinde kan ve doku kalıntısı kalmaması için fırçalama/ultrasonik yıkama sonrası menteşe açık poşetlenir.","Otoklav öncesi cerrahi alet sütü (suda çözünür yağlayıcı) ile eklem hareketliliği korunur."]},
+  elevators:{mods:["cer"],r:["Elevatör komşu sağlam dişe değil, alveol kemiğine destek alınarak kontrollü rotasyonla kullanılır.","Uç kenarlarında çentik veya körelme varsa cerrahi öncesi hekime bildirilir.","Kesici/sivri uçların poşeti delmemesi için otoklav poşetine uç koruyucu ile yerleştirilir."]},
+  suture:{mods:["cer"],r:["Atravmatik sütür paketinin iğne kesiti (ters keskin/yuvarlak), kalınlığı (3/0, 4/0) ve son kullanma tarihi kontrol edilir.","Portegü ucunun kilit dişleri aşınmışsa iğne döneceğinden paketleme öncesi test edilir.","İşlem bitiminde sütür iğnesi elden ele verilmez; doğrudan portegüyle sarı kesici-delici atık kutusuna atılır."]},
+  implantmotor:{mods:["abut","cer"],r:["Fizyodispenser serum fizyolojik irrigasyon hattı steril serum torbasına aseptik teknikle bağlanır.","Osteotomi sırasında kemiğin ısınmaması için dış/iç serum akışı çalışmadan önce pedal ile test edilir.","İmplant yerleştirme aşamasında devir düşürülüp (ör. 25–35 RPM) tork sınırı (Ncm) hekimin istediği değere alınır."]},
+  torque:{mods:["abut"],r:["Tork anahtarı (raşet) yay mekanizmasının bozulmaması için otoklava yüksüz (sıfır/gevşek) konumda konur.","İmplant markasına uygun hex/torx driver ucu tam oturtulmadan kuvvet uygulanmaz.","Hasta ağzına düşme (aspirasyon) riskine karşı driver arkasına diş ipi bağlanması güvenlik sağlar."]},
+  tray:{mods:["olcu"],r:["Kaşık boyutu diş arkını tüm yüzeylerden 3–4 mm boşluk bırakacak ve tüberleri/retromolar bölgeyi örtecek biçimde seçilir.","Aljinat veya elastomerik ölçü maddesinin kaşıktan ayrılmaması için delikli kaşık veya uygun kaşık adezivi kullanılır.","Metal kaşıklar alçı/ölçü artıklarından tamamen arındırıldıktan sonra otoklavda steril edilir."]},
+  articulator:{mods:["tam","gecici"],r:["Modeller artikülatöre bağlanmadan önce insizal pin '0' çizgisine sabitlenir ve kondil kilitleri kapatılır.","Montaj alçısının genleşmesini azaltmak için düşük genleşmeli montaj alçısı doğru su/toz oranıyla karıştırılır.","İşlem sonrası alçı kalıntıları nemli bezle temizlenir; hareketli menteşeler kuru tutulur."]},
+  furnace:{mods:["gecici"],r:["Porselen fırını her çalışma haftasında vakum pompası sızdırmazlığı ve sıcaklık kalibrasyonu açısından kontrol edilir.","Restorasyonlar pişirme tablasına (petek/pin) glazür yüzeyi tablaya değmeyecek şekilde yerleştirilir.","Soğuma aşamasında termal şok çatlağını önlemek için fırın kapağı ani açılmaz."]},
+  scanner:{mods:["olcu","gecici"],r:["Tarama öncesi diş yüzeyleri ve dişeti oluğu hava spreyiyle kurutulur; kan ve tükürük optik sapma yaratır.","Tarayıcı kamera ucu (tip) her hasta sonrasında sökülerek üretici protokolüne göre otoklavlanır.","Ayna yüzeyinde buğulanma veya çizik varsa tarama kalitesi düşeceğinden kontrol edilir."]},
+  cadcam:{mods:["gecici","restor"],r:["Tasarım aşamasında siman aralığı, marjinal uyum ve oklüzal temas noktaları dijital artikülatörde kontrol edilir.","Blok seçimi (lityum disilikat, zirkonya, kompozit) hastanın diş rengi (Vita skalası) ve endikasyona göre doğrulanır.","Freze öncesi blok tutucu vidası torkunda sıkılır ve frez uçlarının ömrü ekrandan kontrol edilir."]},
+  milling:{mods:["gecici"],r:["Freze haznesindeki soğutma sıvısı seviyesi ve filtre temizliği aşındırma doğruluğu için günlük kontrol edilir.","Elmas/karbit frez uçları aşınma uyarısı verdiğinde kırık marjin oluşmaması için çift olarak yenilenir.","Islak kazıma sonrası restorasyon ultrasonik suda temizlenip sinterleme/kristalizasyon fırınına alınır."]}
+};
+function techGuideFor(it){
+  if(TECH_GUIDE[it.id]) return TECH_GUIDE[it.id];
+  const g=String(it.group||"");
+  if(/cerrahi/i.test(g)) return {mods:["cer"],r:["İşlem öncesi paket bütünlüğü ve kimyasal sterilizasyon indikatörü kontrol edilerek steril örtüye açılır.","Kullanım sonrası organik artıklar kurumadan enzimatik solüsyonda ön temizliğe alınır.","Kesici/delici uçlar koruyucuyla poşetlenip 134 °C otoklav döngüsünde steril edilir."]};
+  if(/perio/i.test(g)) return {mods:["perio"],r:["Dişeti dokusunu travmatize etmemek için çalışma uçları ve su soğutma hattı işlem öncesi kontrol edilir.","Aerosol kontrolü için yüksek vakumlu aspiratör ve kişisel koruyucu ekipman (maske, siperlik) kullanılır.","Her hasta sonrası el aletleri ve uçlar ultrasonik yıkama + otoklav protokolünden geçirilir."]};
+  if(/endo/i.test(g)) return {mods:["endo"],r:["Endodontik işlemlerde aspirasyon ve kontaminasyonu önlemek için rubber-dam izolasyonu esastır.","Küçük kanal aletleri ve uçlar kullanım sayısı ve deformasyon açısından büyüteç altında kontrol edilir.","Sterilizasyon öncesi kan ve doku artıkları fırça + ultrasonik banyo ile tamamen uzaklaştırılır."]};
+  if(/implant/i.test(g)) return {mods:["abut","cer"],r:["İmplant setindeki frez ve parçalar cerrahi sıra dizilimine göre kasetinde eksiksiz kontrol edilir.","Titanyum yüzeylere zarar vermemek için paslanmaz çelik aletlerle temas ve temizlik kurallarına uyulur.","Torklu parçalar yüksüz konumda temizlenip poşetlenerek otoklavlanır."]};
+  if(/protetik/i.test(g)) return {mods:["olcu","tam","gecici"],r:["Klinik ile laboratuvar arasında giden her ölçü ve prova parçası çapraz enfeksiyona karşı dezenfekte edilir.","Malzeme karıştırma oranları (su/toz, baz/katalizör) boyutsal doğruluk için üretici ölçeğiyle hazırlanır.","Cihaz kalibrasyonu ve çalışma tablası temizliği her işlem sonunda yenilenir."]};
+  if(/görüntü/i.test(g)) return {mods:["radyo"],r:["ALARA ilkesi doğrultusunda en düşük doz ve doğru açılandırma ile tekrar çekim önlenir.","Hastaya kurşun önlük ve tiroid koruyucu takılır; ağız içi alıcılar tek kullanımlık kılıfla kullanılır.","Çekim sırasında personel kurşun paravan arkasında güvenli mesafede bulunur."]};
+  return {mods:["asistan","steril"],r:["Hasta kabulünden önce cihaz yüzeyleri ve temas noktaları orta düzey yüzey dezenfektanıyla silinir.","Sarf malzemeleri ve tek kullanımlık bariyerler her hasta değişiminde yenilenir.","Periyodik bakım ve kalibrasyon kayıtları klinik teknik defterinde takip edilir."]};
+}
+function itemGuideQuiz(it, guide){
+  const mods=(guide&&guide.mods)||["asistan","steril"];
+  const kw=String(it.t||"").split(/\s+/).filter(w=>w.length>=4).map(w=>w.toLowerCase());
+  let all=P.mcq.filter(q=>mods.includes(q.m)); if(all.length<3) all=P.mcq.slice();
+  const hit=all.filter(q=>kw.some(k=>(q.q+" "+q.o.join(" ")).toLowerCase().includes(k)));
+  const qs=(hit.length>=3? shuffle(hit) : shuffle(hit).concat(shuffle(all.filter(q=>!hit.includes(q))))).slice(0,3);
+  let i=0, ok=0; const body=h("div",{class:"mini-body"});
+  const m=miniBox(`📘 ${it.t} · Kendini dene`,body);
+  const show=()=>{
+    if(i>=qs.length){
+      resetDaily(); S.daily.devQ=S.daily.devQ||{}; const first=!S.daily.devQ[it.id];
+      let coins=0, xp=0;
+      if(ok>=2){ S.daily.devQ[it.id]=1; coins=first?25:8; xp=first?20:6; S.coins+=coins; S.xp+=xp; S.daily.gameCoins=(S.daily.gameCoins||0)+coins; try{ fxText(`+${coins} 🪙`,"#1c7562"); sfx("up"); liveCoins(); }catch(e){} }
+      save(); try{ pushBoard(); }catch(e){}
+      body.replaceChildren(h("div",{class:"mini-res"},
+        h("div",{class:"mini-score "+(ok>=2?"good":"bad")},`${ok}/${qs.length}`),
+        h("p",null, ok>=2? `Tebrikler! ${it.t} bilgin klinik düzeye hazır. 🪙 +${coins} · ⭐ +${xp} XP` : "En az 2 doğru gerekiyordu. Tekniker rehberini okuyup tekrar deneyebilirsin!"),
+        h("button",{class:"btn",onclick:()=>m.remove()},"Tamam")));
+      return;
+    }
+    const q=qs[i], opts=shuffle(q.o.map((t,j)=>({t,ok:j===0}))), fb=h("div",{class:"id-fb"});
+    const btns=opts.map(o=>h("button",{class:"mini-item",onclick:()=>{
+      btns.forEach(b=>b.disabled=true); const right=opts.find(x=>x.ok);
+      btns.forEach((b,k)=>{ if(opts[k].ok) b.classList.add("id-right"); else if(opts[k]===o) b.classList.add("id-wrong"); });
+      if(o.ok) ok++; try{ rec(q,o.ok); }catch(e){}
+      fb.replaceChildren(h("p",{class:"small "+(o.ok?"id-ok":"id-no")}, o.ok?"✓ Doğru!":"✗ Doğrusu: "+right.t), q.e? h("p",{class:"small muted"},q.e):null,
+        h("button",{class:"btn sm",onclick:()=>{ i++; show(); }}, i+1<qs.length?"Sonraki →":"Sonucu gör"));
+    }},o.t));
+    body.replaceChildren(q.img? h("img",{class:"id-qimg",src:q.img,alt:"Soru görseli"}) : null, h("p",{class:"mini-task"},`${i+1}/${qs.length} · ${q.q}`), h("div",{class:"ev-opts"},btns), fb);
+  };
+  show();
+}
+function openClinicAudit(sc, onDone){
+  const opts=shuffle(sc.o.map((t,j)=>({t,ok:j===0}))), fb=h("div",{class:"id-fb"});
+  let answered=false;
+  const body=h("div",{class:"mini-body"});
+  const m=miniBox(`🔍 Klinik Denetimi · ${sc.tag}`, body, ()=>{ if(!answered) onDone&&onDone(false); });
+  const btns=opts.map(o=>h("button",{class:"mini-item",onclick:()=>{
+    if(answered) return; answered=true;
+    btns.forEach(b=>b.disabled=true); const right=opts.find(x=>x.ok);
+    btns.forEach((b,k)=>{ if(opts[k].ok) b.classList.add("id-right"); else if(opts[k]===o) b.classList.add("id-wrong"); });
+    resetDaily(); const used=S.daily.audits||0;
+    try{ const sample=P.mcq.find(q=>q.m===sc.mod); if(sample) rec(sample,o.ok); }catch(e){}
+    let msg="";
+    if(o.ok){
+      S.daily.audits=used+1; const coins=used<6?35:10, xp=used<6?25:8;
+      S.coins+=coins; S.xp+=xp; S.daily.gameCoins=(S.daily.gameCoins||0)+coins;
+      try{ dirtSet(Math.max(0,clinicDirt()-15)); bumpRep(3); confetti(35); fxText(`🔍 +${coins} 🪙`,"#d97706"); sfx("up"); liveCoins(); }catch(e){}
+      msg=`✓ Denetim kusuru giderildi! 🪙 +${coins} · ⭐ +${xp} XP · Hijyen ve itibar arttı`;
+    } else { try{ sfx("bad"); }catch(e){} msg=`✗ Yanlış müdahale. Doğrusu: ${right.t}`; }
+    save(); try{ pushBoard(); }catch(e){}
+    fb.replaceChildren(h("p",{class:"small "+(o.ok?"id-ok":"id-no")},msg), h("p",{class:"small muted"},sc.e),
+      h("button",{class:"btn sm",onclick:()=>{ m.remove(); onDone&&onDone(o.ok); }},"Tamam"));
+  }},o.t));
+  body.replaceChildren(
+    h("div",{class:"rest-note"}, h("b",null,`${sc.ic} ${sc.t}`), h("span",{class:"small"},sc.desc)),
+    h("p",{class:"mini-task"},sc.q), h("div",{class:"ev-opts"},btns), fb);
+}
+function openChairAssist(roomId, trName, onDone){
+  const pool=CHAIR_ASSISTS.filter(a=>a.rooms.includes(roomId));
+  const sc=(pool.length?pool:CHAIR_ASSISTS)[Math.floor(Math.random()*(pool.length||CHAIR_ASSISTS.length))];
+  const opts=shuffle(sc.o.map((t,j)=>({t,ok:j===0}))), fb=h("div",{class:"id-fb"});
+  const LIM=9; let left=LIM, done=false, tm=null;
+  const bar=h("i",{style:{width:"100%"}}), tw=h("div",{class:"mini-timer"},bar), body=h("div",{class:"mini-body"});
+  const finishA=(ok,timeout)=>{
+    if(done) return; done=true; clearInterval(tm);
+    btns.forEach((b,k)=>{ b.disabled=true; if(opts[k].ok) b.classList.add("id-right"); });
+    const right=opts.find(x=>x.ok);
+    try{ const sample=P.mcq.find(q=>q.m===sc.mod); if(sample) rec(sample,ok); }catch(e){}
+    let msg="";
+    if(ok){
+      resetDaily(); const used=S.daily.assists||0; S.daily.assists=used+1;
+      const coins=used<8?30:10, xp=used<8?20:6;
+      S.coins+=coins; S.xp+=xp; S.daily.gameCoins=(S.daily.gameCoins||0)+coins;
+      try{ bumpRep(2); fxText(`🤚 +${coins} 🪙`,"#00897b"); sfx("coin"); liveCoins(); }catch(e){}
+      msg=`✓ Tam zamanında uzattın! Hasta tedavisi hızla tamamlandı · 🪙 +${coins} · ⭐ +${xp} XP`;
+    } else { try{ sfx("bad"); }catch(e){} msg=(timeout?"⏱ Süre doldu! ":"✗ Yanlış alet. ")+`Doğrusu: ${right.t}`; }
+    save(); try{ pushBoard(); }catch(e){}
+    fb.replaceChildren(h("p",{class:"small "+(ok?"id-ok":"id-no")},msg), h("p",{class:"small muted"},sc.e),
+      h("button",{class:"btn sm",onclick:()=>{ m.remove(); onDone&&onDone(ok); }},"Klinik sahnesine dön"));
+  };
+  const btns=opts.map(o=>h("button",{class:"mini-item",onclick:()=>{ if(!o.ok) btns[opts.indexOf(o)].classList.add("id-wrong"); finishA(o.ok,false); }},o.t));
+  const m=miniBox(`🤚 Hekim Çağırıyor · ${trName}`, body, ()=>{ clearInterval(tm); if(!done){ done=true; onDone&&onDone(false); } });
+  body.replaceChildren(h("p",{class:"small muted"},`Dört elli çalışma: ${LIM} saniye içinde hekime doğru alet veya malzemeyi uzat!`), tw, h("p",{class:"mini-task"},sc.q), h("div",{class:"ev-opts"},btns), fb);
+  tm=setInterval(()=>{ if(done) return; left=Math.max(0,left-.1); bar.style.width=(100*left/LIM)+"%"; if(left<=0) finishA(false,true); },100);
+}
 function loadThree(){ if(window.THREE) return Promise.resolve(window.THREE); if(C3D.loading) return C3D.loading;
   C3D.loading=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
     s.onload=()=>window.THREE? res(window.THREE) : rej(new Error("THREE bulunamadı")); s.onerror=()=>{ C3D.loading=null; rej(new Error("Three.js yüklenemedi")); }; document.head.append(s); });
@@ -1535,7 +1730,7 @@ function renderClinic3D(opts, fallback){
   // görsel veriyi ŞİMDİ kopyala (ziyaretlerde S.clinic geçici değişir)
   const area=buildArea();
   const snap={ c:JSON.parse(JSON.stringify(S.clinic)), area, layout:JSON.parse(JSON.stringify(getLayout())), rk:(opts.rk!=null)?opts.rk:clinicRank().i,
-    pending: opts.readOnly?0:clinicPending(), cases: opts.cases||0, BX:ISO.BX, BY:ISO.BY, edit:!!(opts.edit&&opts.edit.on), dist:(typeof prestigeDistrict==='function')?prestigeDistrict():null, pspd:(typeof prestigeSpeed==='function')?prestigeSpeed():1, ev:(typeof evCur==='function' && evCur())? S.clinic.ev.cur : null, cases:(()=>{ try{ return casesState().q.length; }catch(e){ return 0; } })(), floorStyle:JSON.parse(JSON.stringify(S.clinic.floorStyle||{})), look:(S.look?JSON.parse(JSON.stringify(S.look)):{top:0,hair:0,show:true}), nick:S.nick||'Sen', dirt:opts.readOnly?0:((typeof clinicDirt==='function')?clinicDirt():0), staff:(typeof staffList==='function')?JSON.parse(JSON.stringify(staffList())):[], deskMult:(typeof staffDeskMult==='function')?staffDeskMult():1, lanes:(typeof staffDeskLanes==='function')?staffDeskLanes():1, roomMult:(typeof staffRoomMult==='function')?(id=>staffRoomMult(id)*((typeof roomSpeedUp==='function')?roomSpeedUp(id):1)*((typeof resSpeed==='function')?resSpeed(id):1)):null, resPay:(typeof resPayMult==='function')?resPayMult():1, resVip:(typeof resVipBonus==='function')?resVipBonus():0, resCpl:(typeof resCpl==='function')?resCpl():[], mgr:(typeof hasMgr==='function')?AUTO_ROOMS.filter(r=>hasMgr(r[0])).map(r=>r[0]):[], layoutOn:!!opts.layoutOn, layoutSel:opts.layoutSel||null, ghost:(opts.edit&&opts.edit.ghost)||null,
+    pending: opts.readOnly?0:clinicPending(), visitName: opts.visitName||"", certs: opts.readOnly?(S.clinic._visitMt||[]):((typeof idMtAll==="function")?idMtAll().filter(M=>M.tier>0).map(M=>[M.sc.iso,M.sc.hc,M.tier]):[]), champs: opts.readOnly?(S.clinic._visitCh||0):((S.league&&S.league.champ)||0), cases: opts.cases||0, BX:ISO.BX, BY:ISO.BY, edit:!!(opts.edit&&opts.edit.on), dist:(typeof prestigeDistrict==='function')?prestigeDistrict():null, pspd:(typeof prestigeSpeed==='function')?prestigeSpeed():1, ev:(typeof evCur==='function' && evCur())? S.clinic.ev.cur : null, cases:(()=>{ try{ return casesState().q.length; }catch(e){ return 0; } })(), floorStyle:JSON.parse(JSON.stringify(S.clinic.floorStyle||{})), look:(S.look?JSON.parse(JSON.stringify(S.look)):{top:0,hair:0,show:true}), nick:S.nick||'Sen', dirt:opts.readOnly?0:((typeof clinicDirt==='function')?clinicDirt():0), staff:(typeof staffList==='function')?JSON.parse(JSON.stringify(staffList())):[], deskMult:(typeof staffDeskMult==='function')?staffDeskMult():1, lanes:(typeof staffDeskLanes==='function')?staffDeskLanes():1, roomMult:(typeof staffRoomMult==='function')?(id=>staffRoomMult(id)*((typeof roomSpeedUp==='function')?roomSpeedUp(id):1)*((typeof resSpeed==='function')?resSpeed(id):1)):null, resPay:(typeof resPayMult==='function')?resPayMult():1, resVip:(typeof resVipBonus==='function')?resVipBonus():0, resCpl:(typeof resCpl==='function')?resCpl():[], mgr:(typeof hasMgr==='function')?AUTO_ROOMS.filter(r=>hasMgr(r[0])).map(r=>r[0]):[], layoutOn:!!opts.layoutOn, layoutSel:opts.layoutSel||null, ghost:(opts.edit&&opts.edit.ghost)||null,
     fac: (!opts.readOnly && typeof FAC!=="undefined")? { exp:!!S.facExp, PW0:Math.max(27,ISO.BX+area.W+6), PD:Math.max(19,ISO.BY+area.D+5,S.facExp?21:0), list:FAC.map(F=>({id:F.id,t:F.t,ic:F.ic,slot:F.slot||null,lv:facLv(F.id),st:facState(F.id)})), sign:facCityInfo().sign, tool:facCityInfo().tool } : null };
   const stage=h("div",{class:"iso-stage c3d-stage"}, h("div",{class:"c3d-loading"},"🧊 3B klinik hazırlanıyor…"));
   const tools=h("div",{class:"iso-tools c3d-tools"}), overlay=h("div",{class:"c3d-overlay"});
@@ -1609,7 +1804,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   const clouds=[];
   if(!night){ for(let i=0;i<(WX==="clear"?7:12);i++){ const g=new T.Group(); g.userData.dyn=true; const cm=M(WX!=="clear"?"#b0bec5":(sunset?"#ffe3cc":"#ffffff"),{roughness:1,emissive:WX!=="clear"?"#90a4ae":(sunset?"#ffd2b0":"#ffffff"),emissiveIntensity:.25});
       for(let k=0;k<4;k++){ const sp=new T.Mesh(GEO.sph,cm); sp.scale.set(1.6+((i+k)%3)*.5,.9,1.3); sp.position.set(k*1.5-2.2,((k%2)*.4),((k*7)%3)*.5); g.add(sp); }
-      g.position.set(-30+i*14,22+(i%3)*3,-22+(i%4)*9); scene.add(g); clouds.push(g); } }
+      g.position.set(-34+i*15,32+(i%3)*4,-46-(i%4)*10); scene.add(g); clouds.push(g); } }
   else { const N=300, pos=new Float32Array(N*3); for(let i=0;i<N;i++){ const a=Math.random()*Math.PI*2, e=.25+Math.random()*1.1, r=180; pos[i*3]=Math.cos(a)*Math.cos(e)*r; pos[i*3+1]=Math.sin(e)*r; pos[i*3+2]=Math.sin(a)*Math.cos(e)*r; }
     const gg=new T.BufferGeometry(); gg.setAttribute("position",new T.BufferAttribute(pos,3)); const stars=new T.Points(gg,new T.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false})); stars.userData.dyn=true; scene.add(stars); }
   const GLASS=M("#bfe6f4",{transparent:true,opacity:.28,roughness:.08,metalness:.1});
@@ -1751,7 +1946,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const POSES={
       stand:{},
       sit:{hipY:.42,spine:.05,head:0,thigh:[-1.52,-1.52],shin:[1.5,1.5],up:[-.4,-.4],upZ:[.12,.12],fo:[-.75,-.75]},
-      lie:{hipY:.47,spine:-1.08,head:.5,thigh:[-1.28,-1.28],shin:[.32,.32],up:[-.15,-.15],upZ:[.32,.32],fo:[-1.35,-1.35]},
+      lie:{hipY:.51,spine:-1.08,head:.5,thigh:[-1.22,-1.22],shin:[.26,.26],up:[-.15,-.15],upZ:[.32,.32],fo:[-1.35,-1.35]},
       lean:{spine:.34,head:.28,up:[-1.0,-1.1],upZ:[.12,.12],fo:[-.55,-.65]},
       hand:{spine:.12,head:.1,up:[-.55,-1.2],upZ:[.18,.05],fo:[-1.05,-.15]}
     };
@@ -2584,7 +2779,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       B(WG.e[1],.25,.55,D+.25,wc,W+.12,0,D/2); B(WG.e[1],.31,.07,D+.3,capC,W+.12,.55,D/2);
       if(JB && build===3) ["n","s","w","e"].forEach(k=>WG[k].forEach(g=>RISE.push({o:g,kind:"wall"})));
       const can=G(ent.x+.5,D+.6); B(can,1.9,.1,1.2,COAST?"#1e3a5f":"#1c7562",0,1.55,0); if(COAST){ for(let k=0;k<5;k++) B(can,.38,.04,1.22,k%2?"#ffffff":"#29b6f6",-.76+k*.38,1.61,0); } B(can,.06,1.55,.06,"#90a4ae",-.85,0,.5); B(can,.06,1.55,.06,"#90a4ae",.85,0,.5); B(can,1.3,1.3,.03,GLASS,0,.1,-.6);
-      const sg=label(COAST?"⚓ MAVİ LİMAN":"🦷 TEPSİ KLİNİK", COAST?"#1e3a5f":undefined); if(COAST) sg.scale.multiplyScalar(.75); sg.position.set(ent.x+.5,2.05,D+.6); scene.add(sg); }
+      const sgTxt=snap.visitName? ("🏥 "+String(snap.visitName).slice(0,22)) : (COAST?"⚓ MAVİ LİMAN":"🦷 TEPSİ KLİNİK");
+      const sg=label(sgTxt, COAST?"#1e3a5f":undefined); if(COAST||snap.visitName) sg.scale.multiplyScalar(.78); sg.position.set(ent.x+.5,2.05,D+.6); scene.add(sg); }
     rooms.forEach(r=>{ if(!r.ok && build<3) return; const c0=scene.children.length;
       const fc=(C.roomColors&&C.roomColors[r.id])||(COAST&&CITY.floors&&CITY.floors[r.id])||r.floor;
       const fst=(snap.floorStyle&&snap.floorStyle[r.id])||(r.id==="reception"||r.id==="rest"?"parke":"karo");
@@ -2743,8 +2939,10 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         const slotX=i=>-tiles.length/2+.25+i*.5;
         if(sets.length){ const lvS=Math.max(...sets.map(c=>itemLv3(c.it.id))); const tx=(slotX(0)+slotX(Math.min(1,slots-1)))/2; const o=new T.Group(); o.position.set(tx,.76,.02); g.add(o); instrTray(o,sets.map(c=>c.col||"#90a4ae"),lvS); si=Math.min(2,slots);
           sets.slice(0,Math.floor((tiles.length-.1)/.17)).forEach((c,i)=>B(g,.12,.09,.012,M(c.col||"#90a4ae",{roughness:.45}),-tiles.length/2+.16+i*.17,1.32,.064)); B(g,tiles.length-.04,.34,.008,GLASS,0,1.28,.075);
-          const js=sets.map(c=>c.it.id).find(id=>JUSTUP&&JUSTUP.id===id); if(lvS>=2||js) lvFxSmall(g,lvS,tx,js||sets[0].it.id); }
-        const onC=devs.slice(0,Math.max(0,slots-si)); onC.forEach((c,i)=>{ const o=new T.Group(); o.position.set(slotX(si+i),.76,0); g.add(o); const lv=itemLv3(c.it.id); eqModel(o,c.it.id,c.col,lv); if(lv>=2||(JUSTUP&&JUSTUP.id===c.it.id)) lvFxSmall(g,lv,slotX(si+i),c.it.id); });
+          const js=sets.map(c=>c.it.id).find(id=>JUSTUP&&JUSTUP.id===id); if(lvS>=2||js) lvFxSmall(g,lvS,tx,js||sets[0].it.id);
+          if(sets[0]&&sets[0].it){ g.updateMatrixWorld(true); const wp=new T.Vector3(tx,.95,.02); g.localToWorld(wp); const pm=mk(GEO.box,M("#fff",{transparent:true,opacity:0}),.65,.5,.5,wp.x,wp.y,wp.z,null,false); pm.userData.item=sets[0].it.id; pm.userData.room=r.id; pm.userData.keep=true; pickable.push(pm); } }
+        const onC=devs.slice(0,Math.max(0,slots-si)); onC.forEach((c,i)=>{ const sx0=slotX(si+i); const o=new T.Group(); o.position.set(sx0,.76,0); g.add(o); const lv=itemLv3(c.it.id); eqModel(o,c.it.id,c.col,lv); if(lv>=2||(JUSTUP&&JUSTUP.id===c.it.id)) lvFxSmall(g,lv,sx0,c.it.id);
+          if(c.it&&c.it.id){ g.updateMatrixWorld(true); const wp=new T.Vector3(sx0,.98,0); g.localToWorld(wp); const pm=mk(GEO.box,M("#fff",{transparent:true,opacity:0}),.46,.52,.46,wp.x,wp.y,wp.z,null,false); pm.userData.item=c.it.id; pm.userData.room=r.id; pm.userData.keep=true; pickable.push(pm); } });
         smalls=devs.slice(onC.length); tiles.forEach(t=>used.add(t.join(","))); } }
     ROOMBOX[r.id]={x:r.x,y:r.y,w:r.w,d:r.d};
     const free=[]; for(let j=0;j<r.d;j++) for(let i=0;i<r.w;i++){ const t=[r.x+i,r.y+j]; if(!used.has(t.join(","))) free.push(t); }
@@ -2958,9 +3156,27 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       else { B(g,.6,.4,.021,"#e3f2fd",0,y+.09,.03); (m=>{ m.scale.x*=.8; m.scale.z*=.2; })(Sp(g,.12,"#ffffff",0,y+.32,.04)); B(g,.32,.04,.021,"#26a69a",0,y+.14,.035); }
       return g; };
     const sconce=(x,z,rotY,par)=>{ const g=G(x,z,rotY,par); B(g,.16,.12,.06,night?GLOW("#ffe0a3",1.6):M("#fff3d6",{emissive:"#ffe0a3",emissiveIntensity:.25}),0,1.85,.04); };
-    // dış arka duvarlar boyunca tablolar ve aplikler (koridora bakan yerlerde)
+    // dış arka duvarlar boyunca ustalık sertifikaları panosu, tablolar ve aplikler
+    const certList=Array.isArray(snap.certs)?snap.certs:[];
+    const honorX=Math.max(2.0,Math.min(W-2.0,W*0.5));
+    { const hg=G(honorX,.14,0,WG&&WG.n[0]);
+      B(hg,2.45,.82,.045,"#4e342e",0,1.12,0); B(hg,2.33,.7,.02,"#f7f3e8",0,1.18,.026);
+      B(hg,.95,.13,.03,M("#1c7562",{roughness:.4}),0,1.81,.03);
+      const FM=[null,M("#cd7f32",{metalness:.55,roughness:.35}),M("#b0bec5",{metalness:.7,roughness:.28}),M("#ffd54f",{metalness:.85,roughness:.22})];
+      for(let i=0;i<10;i++){ const col=i%5, row=Math.floor(i/5), fx=-.88+col*.44, fy=1.52-row*.31;
+        const c=certList[i];
+        if(c){ const tr=Math.max(1,Math.min(3,c[2]||1));
+          B(hg,.36,.25,.025,FM[tr],fx,fy,.032); B(hg,.3,.19,.012,"#ffffff",fx,fy+.03,.046);
+          B(hg,.3,.042,.014,c[1]||"#1c7562",fx,fy+.17,.05);
+          Sp(hg,.026,FM[tr],fx+.09,fy+.08,.056).scale.z*=.35;
+          B(hg,.16,.016,.012,"#546e7a",fx-.03,fy+.11,.052); B(hg,.12,.014,.012,"#90a4ae",fx-.05,fy+.07,.052);
+        } else { B(hg,.34,.23,.012,"#e6dfd1",fx,fy+.01,.03); }
+      }
+      if(snap.champs>0){ const cg=G(honorX+1.45,.28,0,WG&&WG.n[0]); B(cg,.36,.08,.28,"#4e342e",0,1.15,0); Cy(cg,.07,.04,FM[3],0,1.23,0); Cy(cg,.02,.12,FM[3],0,1.27,0); Sp(cg,.085,FM[3],0,1.43,0); }
+      if(!RO){ const hm=mk(GEO.box,M("#fff",{transparent:true,opacity:0}),2.5,.9,.35,honorX,1.52,.22,null,false); hm.userData.mastery=true; hm.userData.keep=true; pickable.push(hm); }
+    }
     let pk=0;
-    for(let x=0;x<W;x++){ if(isC(x,0) && x%3===1){ painting(x+.5,1.15,.14,0,pk++,WG&&WG.n[0]); sconce(x+.5+(x%2?.6:-.6),.14,0,WG&&WG.n[0]); } }
+    for(let x=0;x<W;x++){ if(Math.abs((x+.5)-honorX)<1.6) continue; if(isC(x,0) && x%3===1){ painting(x+.5,1.15,.14,0,pk++,WG&&WG.n[0]); sconce(x+.5+(x%2?.6:-.6),.14,0,WG&&WG.n[0]); } }
     for(let y=0;y<D;y++){ if(isC(0,y) && y%3===1){ painting(.14,1.15,y+.5,Math.PI/2,pk++,WG&&WG.w[0]); } }
     // oturma köşeleri: duvara (dış duvar veya oda duvarı) yaslanan, karşısı koridor olan karolar
     const seatRow=(x,z,rotY,col,occ)=>{ const g=G(x,z,rotY); g.position.y=.12; B(g,.9,.04,.36,"#90a4ae",0,.36,0); [-.4,.4].forEach(dx=>B(g,.05,.36,.3,"#78909c",dx,0,0));
@@ -3297,7 +3513,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const upright=o=>{ o.parent.updateWorldMatrix(true,false); o.parent.getWorldQuaternion(QI); o.quaternion.copy(QI.invert()); };
     const showP=(w,k)=>{ const P=w.props; if(!P) return; for(const n in P){ const v=k.indexOf(n)>=0; if(P[n].visible!==v) P[n].visible=v; } };
     const mouthAt=(c,out)=>boneW(c.head,0,.06,.12,out);
-    const LIE={hy:.47,sx:-1.08,hx:.5,t:-1.28,s:.32};
+    const LIE={hy:.51,sx:-1.08,hx:.5,t:-1.22,s:.26};
     const animW=(w,dt,now)=>{ const c=w.stand.userData.char; if(!c||!w.active||!w.g.visible) return; const t=now/1000+w.seed*1.37;
       if(w.fresh){ w.fresh=false; CK.pose(c, w.pz==="sit"?"sit":"stand"); if(w.yawT!=null) w.g.rotation.y=w.yawT; }
       if(w.yawT!=null) w.g.rotation.y=AN.dang(w.g.rotation.y,w.yawT,w.path?9:6,dt);
@@ -3676,6 +3892,16 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         const d=new Date(), sec=d.getSeconds(); if(sec!==ckS){ ckS=sec; const H=REC.tv.hands, m=d.getMinutes(), hr=d.getHours()%12; H[0].rotation.z=-(hr+m/60)/12*Math.PI*2; H[1].rotation.z=-(m+sec/60)/60*Math.PI*2; H[2].rotation.z=-sec/60*Math.PI*2; } }
       if(REC.aq && !RM) stepAquarium(REC.aq,t,dt);
       if(REC.q){ const Q=REC.q; if(Q.flash>0){ Q.flash=Math.max(0,Q.flash-dt); qAcc+=dt; if(qAcc>.12){ qAcc=0; Q.dirty=true; } } if(Q.dirty){ Q.dirty=false; try{ paintQ(Q.S,Q,t); }catch(e){} } } }); }
+  /* 🔍 3B klinik denetim işaretçisi (mergeStatic3D öncesi dyn olarak sahneye eklenir) */
+  let auditG=null, auditRing=null, auditCone=null, auditHit=null;
+  if(built && !RO && !snap.edit){
+    auditG=new T.Group(); auditG.userData.dyn=true; auditG.visible=false; scene.add(auditG);
+    auditRing=new T.Mesh(new T.TorusGeometry(.42,.045,8,24),GLOW("#f59e0b",1.5)); auditRing.rotation.x=Math.PI/2; auditRing.position.y=.04; auditG.add(auditRing);
+    B(auditG,.34,.32,.28,"#fdd835",0,.04,0); B(auditG,.36,.05,.3,"#d32f2f",0,.36,0); B(auditG,.16,.14,.01,"#d32f2f",0,.13,.145);
+    auditCone=new T.Mesh(GEO.cone,GLOW("#ef4444",1.6)); auditCone.scale.set(.12,.26,.12); auditCone.rotation.x=Math.PI; auditCone.position.y=.85; auditG.add(auditCone);
+    Sp(auditG,.055,GLOW("#ef4444",1.6),0,.62,0);
+    auditHit=mk(GEO.box,M("#fff",{transparent:true,opacity:0}),.95,1.3,.95,0,-50,0,null,false); auditHit.userData.audit=true; auditHit.userData.keep=true; pickable.push(auditHit);
+  }
   mergeStatic3D(T,scene);
   /* --- kamera --- */
   const HOME={tx:W/2,tz:D/2+1,dist:Math.max(W,D)*(mob?2.25:1.6),yaw:Math.PI/4,pitch:.66};
@@ -3753,14 +3979,87 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     opts.redraw? tb({auto:"🕒",day:"☀️",sunset:"🌅",night:"🌙"}[todMode()],"Günün saati",()=>{ const o=["auto","day","sunset","night"]; ISO_STATE.tod=o[(o.indexOf(todMode())+1)%4]; ISO_STATE.night=null; opts.redraw(); }) : null,
     null].filter(Boolean));
   /* --- üst katman: balonlar ve oda etiketleri --- */
-  const tags=[]; const addTag=(el,pos)=>{ overlay.append(el); tags.push({el,pos}); };
+  const tags=[]; const addTag=(el,pos,hide)=>{ overlay.append(el); const o={el,pos,hide:!!hide}; tags.push(o); return o; };
   facTags.forEach(([id,txt,pos])=>addTag(h("button",{class:"c3d-bub coin",onclick:()=>opts.onFacilityAction&&opts.onFacilityAction(id)},txt),pos));
   if(built && (!snap.edit || snap.layoutOn)) rooms.filter(r=>r.ok || snap.layoutOn).forEach(r=>addTag(h("button",{class:"c3d-tag sm"+((snap.layoutOn?snap.layoutSel:ISO_STATE.sel)===r.id?" on":"")+(snap.edit?" passive":""),onclick:()=>selectRoom(r)},r.t),[r.x+r.w/2,.9,r.y+r.d/2]));
   const rec=rooms.find(r=>r.id==="reception"); const recP=rec?[rec.x+rec.w/2,2.2,rec.y+rec.d/2]:[ent.x+.5,2.2,D-1];
   if(built && !snap.edit && snap.pending>0 && opts.onCollect) addTag(h("button",{class:"c3d-bub coin",onclick:()=>opts.onCollect()},`🪙 +${fmt(snap.pending)} Topla`),recP);
   if(built && !snap.edit && snap.cases>0 && opts.onCase) addTag(h("button",{class:"c3d-bub case",onclick:()=>opts.onCase()},`🚑 ${snap.cases} hasta bekliyor`),[ent.x+.5,2.0,D+.4]);
+  /* 🔍 3B Denetim & 🤚 Koltuk Başı Asistanlık döngüsü */
+  const c3dLive={audit:null,assist:null};
+  let trigAudit=null;
+  if(auditG){
+    let auditWait=5.5, curA=null;
+    const aBtn=h("button",{class:"c3d-bub audit"},"🔍 Klinik denetimi");
+    const aTag=addTag(aBtn,[W/2,1.6,D/2],true);
+    const clearA=()=>{ curA=null; c3dLive.audit=null; auditG.visible=false; aTag.hide=true; auditHit.position.set(0,-50,0); };
+    trigAudit=()=>{
+      if(!curA||curA.open) return; curA.open=true;
+      try{ flyTo(roomView(curA.room)); }catch(e){}
+      openClinicAudit(curA.sc,()=>{ clearA(); auditWait=45+Math.random()*15; });
+    };
+    aBtn.onclick=()=>trigAudit();
+    const pickSpot=rm=>{
+      for(let j=0;j<rm.d;j++) for(let i=0;i<rm.w;i++){ const x=rm.x+i, y=rm.y+j; if(!OCC.has(x+","+y)&&!BLOCK.has(x+","+y)) return [x+.5,y+.5]; }
+      return [rm.x+rm.w*.5, rm.y+rm.d*.5];
+    };
+    TICKS.push((dt,now)=>{
+      if(curA){
+        auditRing.scale.setScalar(.92+Math.sin(now/240)*.12);
+        auditCone.position.y=.86+Math.sin(now/220)*.08;
+        auditCone.rotation.y+=dt*2.4;
+        return;
+      }
+      if(document.querySelector(".modal")) return;
+      auditWait-=dt; if(auditWait>0) return;
+      const openR=rooms.filter(r=>r.ok); if(!openR.length){ auditWait=10; return; }
+      const cands=CLINIC_AUDITS.filter(a=>a.rooms.some(rid=>openR.some(r=>r.id===rid)));
+      const sc=(cands.length?cands:CLINIC_AUDITS)[Math.floor(Math.random()*(cands.length||CLINIC_AUDITS.length))];
+      const rm=openR.find(r=>sc.rooms.includes(r.id))||openR[0];
+      const sp=pickSpot(rm);
+      curA={sc,room:rm,pos:sp,open:false}; c3dLive.audit={tag:sc.tag,room:rm.id,pos:sp};
+      auditG.position.set(sp[0],.12,sp[1]); auditG.visible=true;
+      auditHit.position.set(sp[0],.75,sp[1]);
+      aBtn.textContent=`🔍 Denetim: ${sc.tag}`; aTag.pos=[sp[0],1.45,sp[1]]; aTag.hide=false;
+    });
+  }
+  if(built && !RO && !snap.edit && ANIM && CH_SLOTS.length){
+    let asWait=7.5, curS=null;
+    const sBtn=h("button",{class:"c3d-bub assist"},"🤚 Hekim çağırıyor!");
+    const sTag=addTag(sBtn,[W/2,2.05,D/2],true);
+    const clearS=()=>{ curS=null; c3dLive.assist=null; sTag.hide=true; };
+    sBtn.onclick=()=>{
+      if(!curS||curS.open) return; curS.open=true;
+      const sl=curS.st, rm=rooms.find(r=>r.id===sl.room);
+      if(rm){ try{ flyTo(roomView(rm)); }catch(e){} }
+      const trN=(sl.busy&&sl.busy.cpl&&sl.busy.cpl.t)||(rm&&rm.t)||"Tedavi";
+      openChairAssist(sl.room, trN, (ok)=>{
+        if(ok && sl.busy && sl.dur!=null){ sl.t=Math.max(sl.t, sl.dur-.05); }
+        clearS(); asWait=24+Math.random()*12;
+      });
+    };
+    TICKS.push((dt)=>{
+      if(curS){
+        const sl=curS.st;
+        if(curS.open){ if(sl.busy && sl.dur!=null) sl.t=Math.max(0,sl.t-dt); return; }
+        curS.ttl-=dt;
+        if(sl.busy && sl.dur!=null && sl.t>sl.dur*.72) sl.t=Math.max(0,sl.t-dt*.75);
+        if(!sl.busy || sl.dur==null || curS.ttl<=0){ clearS(); asWait=20+Math.random()*10; }
+        return;
+      }
+      if(document.querySelector(".modal")) return;
+      asWait-=dt; if(asWait>0) return;
+      const active0=CH_SLOTS.filter(s=>s.busy && !s.busy.path && s.dur!=null && s.t>.35 && s.t<s.dur*.88 && !(s.dentP&&s.dentP.brk));
+      if(!active0.length){ asWait=1.0; return; }
+      const diffR=(c3dLive.audit && c3dLive.audit.room)? active0.filter(s=>s.room!==c3dLive.audit.room) : [];
+      const pool=diffR.length? diffR : active0;
+      const sl=pool[Math.floor(Math.random()*pool.length)];
+      curS={st:sl,ttl:16,open:false}; c3dLive.assist={room:sl.room,x:sl.x,z:sl.z};
+      sTag.pos=[sl.x,2.05,sl.z]; sTag.hide=false;
+    });
+  }
   const V=new T.Vector3();
-  const placeTags=()=>{ const w=stage.clientWidth, hh=stage.clientHeight; tags.forEach(t=>{ V.set(t.pos[0],t.pos[1],t.pos[2]).project(cam); if((!snap.edit && st.dist<8 && t.el.classList.contains("c3d-tag"))||V.z>1||V.x<-1.2||V.x>1.2||V.y<-1.2||V.y>1.2){ t.el.style.display="none"; return; } t.el.style.display=""; t.el.style.transform=`translate(${((V.x+1)/2*w).toFixed(1)}px,${((1-V.y)/2*hh).toFixed(1)}px) translate(-50%,-50%)`; }); };
+  const placeTags=()=>{ const w=stage.clientWidth, hh=stage.clientHeight; tags.forEach(t=>{ if(t.hide){ t.el.style.display="none"; return; } V.set(t.pos[0],t.pos[1],t.pos[2]).project(cam); const isBub=t.el.classList.contains("c3d-bub"); if((!snap.edit && st.dist<8 && t.el.classList.contains("c3d-tag"))||V.z>1||V.x<-1.2||V.x>1.2||V.y<-1.2||V.y>1.2){ t.el.style.display="none"; return; } t.el.style.display=""; let px=(V.x+1)/2*w, py=(1-V.y)/2*hh; if(isBub){ const topPad=mob?(DEMO?144:112):26, botPad=mob?86:26; px=Math.max(64,Math.min(Math.max(64,w-64),px)); py=Math.max(topPad,Math.min(Math.max(topPad,hh-botPad),py)); } t.el.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-50%)`; }); };
   /* --- etkileşim --- */
   const cv=renderer.domElement, ptrs=new Map(); let drag=null, pinch=null, moved=false;
   const GPL=new T.Plane(new T.Vector3(0,1,0),-.12);
@@ -3785,6 +4084,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     if(tap){ const r=cv.getBoundingClientRect(); NDC.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(NDC,cam);
       if(snap.edit && opts.edit && opts.edit.onTile){ const p=ray.ray.intersectPlane(GPL,new T.Vector3()); if(p) opts.edit.onTile(Math.floor(p.x)+snap.BX, Math.floor(p.z)+snap.BY); return; }
       const hit=ray.intersectObjects(pickable,false)[0];
+      if(hit && hit.object.userData.audit){ if(trigAudit) trigAudit(); return; }
+      if(hit && hit.object.userData.mastery){ if(!RO && typeof idMastery==="function"){ idMastery(); return; } }
       if(hit && hit.object.userData.item){ if(opts.onItem){ opts.onItem(hit.object.userData.item); return; } }
       if(hit && hit.object.userData.fac){ opts.onFacility&&opts.onFacility(hit.object.userData.fac); return; }
       if(hit && hit.object.userData.expand){ opts.onExpand&&opts.onExpand(); return; }
@@ -3931,7 +4232,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const o=document.createElement("canvas"); o.width=o.height=160; const ox=o.getContext("2d"); ox.imageSmoothingQuality="high"; ox.drawImage(cv,0,0,160,160); url=o.toDataURL("image/png");
     }catch(e){ url=null; } finally { renderer.setRenderTarget(pT); renderer.setClearColor(pC,pA); renderer.shadowMap.autoUpdate=pS; rt.dispose(); TS.remove(g); }
     if(url) TC.set(t,url); return url; };
-  window.__c3d={thumb:thumbOf,follow:()=>follow&&{on:true,who:follow.w?walkers.indexOf(follow.w):-1,cap:FCAP.textContent},startFollow,renderer,scene,cam,BX:snap.BX,BY:snap.BY,block:[...BLOCK],live:LIVE,dentalChair,pickable,nav:()=>({gates:[...GATES_EXPORT], rooms:rooms.map(r=>({id:r.id,x:r.x,y:r.y,w:r.w,d:r.d,doors:DOORS(r).map(o=>[o.side,o.x,o.y])})), W, D, ent}),perf:()=>({q:Q3,fps:perf.last}),CK,specFor,T,occ:[...OCC],cam3d:st,walkers:(typeof walkers!=="undefined")?walkers:[],chairs:CH_SLOTS,seats:SEATS};
+  window.__c3d={thumb:thumbOf,follow:()=>follow&&{on:true,who:follow.w?walkers.indexOf(follow.w):-1,cap:FCAP.textContent},startFollow,renderer,scene,cam,BX:snap.BX,BY:snap.BY,block:[...BLOCK],live:LIVE,dentalChair,pickable,c3dLive,nav:()=>({gates:[...GATES_EXPORT], rooms:rooms.map(r=>({id:r.id,x:r.x,y:r.y,w:r.w,d:r.d,doors:DOORS(r).map(o=>[o.side,o.x,o.y])})), W, D, ent}),perf:()=>({q:Q3,fps:perf.last}),CK,specFor,T,occ:[...OCC],cam3d:st,walkers:(typeof walkers!=="undefined")?walkers:[],chairs:CH_SLOTS,seats:SEATS};
   requestAnimationFrame(frame);
   cleanups.push(()=>{});
 }
@@ -3969,7 +4270,7 @@ function weekProgress(){ const d=new Date(); const day=(d.getDay()+6)%7; return 
 function rng(seed){ let s=7; for(const ch of String(seed)) s=(s*31+ch.charCodeAt(0))>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
 function shuffleSeeded(a,r){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function clinicRepBase_(){ return Math.max(0,Math.min(100, S.clinic.rep==null?50:S.clinic.rep)); }
-function clinicRep(){ return Math.max(0,Math.min(100, clinicRepBase_() + (typeof staffRepBonus==="function"? staffRepBonus():0) + (typeof resRepBonus==="function"? resRepBonus():0) - (typeof dirtRepPen==="function"? dirtRepPen():0) + (S.clinic.repAdj||0))); }
+function clinicRep(){ return Math.round(Math.max(0,Math.min(100, clinicRepBase_() + (typeof staffRepBonus==="function"? staffRepBonus():0) + (typeof resRepBonus==="function"? resRepBonus():0) - (typeof dirtRepPen==="function"? dirtRepPen():0) + (S.clinic.repAdj||0)))); }
 function bumpRep(n){ S.clinic.repAdj=Math.max(-25,Math.min(25,(S.clinic.repAdj||0)+n*0.08)); }
 function clinicRepMult(){ return 0.9 + clinicRep()/500; }
 function repStars(r){ const n=Math.max(0,Math.min(5,Math.round((r==null?clinicRep():r)/20))); return "★".repeat(n)+"☆".repeat(5-n); }
@@ -4160,34 +4461,150 @@ function clinicSnap(){ const sn=clinicSnap0(); try{ const ob=socialOutbox(); if(
   try{ const c=S.clinic, T2=c.theme&&c.theme.cur? THEMES[c.theme.cur] : null; const rc=(c.roomColors||{}).reception;
     sn.fx={th:(c.theme&&c.theme.cur)||"", fs:((c.floorStyle||{}).reception)||"parke", ac: rc || (T2? ({modern:"#5c7c8a",cocuk:"#f28c28",luks:"#8d6e63",doga:"#43a047"})[c.theme.cur] : "#26a69a")}; }catch(e){}
   return sn; }
-function clinicSnap0(){ const c=S.clinic, o={}; Object.keys(c.owned||{}).forEach(k=>{ if(c.owned[k]>0) o[k]=c.owned[k]; }); return {land:c.landTier, build:c.buildTier, owned:o, rk:clinicRank().i, rep:clinicRep(), decor:(c.decor||[]).slice(0,80).map(d=>({t:d.t,x:d.x,y:d.y,id:d.id})), colors:c.roomColors||{}, layout:Array.isArray(c.layout)?c.layout:null, lv:c.lv||{}, rec:Object.keys(c.recUp||{}).filter(k=>c.recUp[k]&&REC_BY[k])}; }
+function clinicSnap0(){ const c=S.clinic, o={}; Object.keys(c.owned||{}).forEach(k=>{ if(c.owned[k]>0) o[k]=c.owned[k]; }); const mt=(typeof idMtAll==="function")?idMtAll().filter(M=>M.tier>0).map(M=>[M.sc.iso,M.sc.hc,M.tier]):[]; return {land:c.landTier, build:c.buildTier, owned:o, rk:clinicRank().i, rep:clinicRep(), decor:(c.decor||[]).slice(0,80).map(d=>({t:d.t,x:d.x,y:d.y,id:d.id})), colors:c.roomColors||{}, layout:Array.isArray(c.layout)?c.layout:null, lv:c.lv||{}, rec:Object.keys(c.recUp||{}).filter(k=>c.recUp[k]&&REC_BY[k]), mt, ch:(S.league&&S.league.champ)||0}; }
 function botSnap(b){ const r=rng(b.seed+"snap"), tier=S.league?S.league.tier:0, owned={starter:1};
   CLINIC_ITEMS.forEach(it=>{ if(r()<.25+tier*.12) owned[it.id]=Math.min(it.max,1+Math.floor(r()*it.max)); });
   const dk=Object.keys(DECOR).filter(k=>!REC_BY[k]), decor=[]; const nd=3+Math.floor(r()*10); for(let i=0;i<nd;i++){ const x=Math.floor(r()*ISO.PW), y=ISO.BY+13+Math.floor(r()*3); if(!decor.some(d=>d.x===x&&d.y===y)) decor.push({t:dk[Math.floor(r()*Math.min(dk.length,8+tier*3))],x,y,id:"b"+i}); }
   return {decor, land:Math.min(5,Math.floor(r()*6)), build:Math.min(11,3+Math.floor(r()*9)), owned, rk:Math.min(4,Math.floor(r()*(tier+2))), rep:40+Math.floor(r()*60)}; }
-function visitClinic(name, snap, back){
+const LIMAN_TOUR_CASES=[
+  {id:"lt_baro",name:"Hans",age:38,country:"🇩🇪 Almanya",mod:"restor",t:"Barodontalji (Dalış Sonrası Basınç Ağrısı)",
+   complaint:"Mavi Liman koyunda tüplü dalış yaparken 15 metre derinlikte eski dolgulu üst azı dişimde keskin bir basınç ağrısı başladı!",
+   q:"Dalış veya uçuş sırasında basınç değişimiyle ortaya çıkan bu diş ağrısının (barodontalji) en sık klinik nedeni ve hazırlığı nedir?",
+   o:["Sızdıran/sekonder çürüklü restorasyon veya pulpal patoloji altındaki sıkışmış hava boşluğu; periapikal radyograf ve restoratif/endodontik tepsi hazırlanır","Deniz suyunun mineyi eritmesi; yalnızca flor vernik sürülüp gönderilir","Tükürük taşının basınçla büyümesi; diş çekim davyesi hazırlanır","Normal fizyolojik durumdur; röntgen çekmeden ağrı kesici yazılıp tekrar dalışa gönderilir"],
+   e:"Barodontalji çoğunlukla kenar sızıntılı eski dolgular, sekonder çürük veya akut/kronik pulpa lezyonlarındaki mikro hava boşluklarının basınçla genleşmesinden kaynaklanır."},
+  {id:"lt_lam",name:"Giulia",age:29,country:"🇮🇹 İtalya",mod:"gecici",t:"Seramik Lamina (Veneer) Desimantasyonu",
+   complaint:"Kruvaziyer gemisinde akşam yemeğinde üst ön yaprak porselenim (lamina) kırılmadan bütün halinde yerinden çıktı!",
+   q:"Kırılmamış cam seramik (lityum disilikat/feldspatik) laminanın yeniden yapıştırılmasında iç yüzey hazırlığı için hangi sıra doğrudur?",
+   o:["Seramik iç yüzeyine hidroflorik (HF) asit + yıkama/kurutma + silan uygulanır; diş yüzeyi temizlenip fosforik asit + bonding + adeziv rezin siman kullanılır","Doğrudan çinko oksit öjenollü geçici simanla kalıcı olarak yapıştırılır","Seramik iç yüzeyine hiçbir ajan sürmeden tükürükle ıslatıp polikarboksilat siman konur","Lamina otoklavda 134 °C'de steril edilip amalgamla sabitlenir"],
+   e:"Cam seramik laminaların mikromekanik ve kimyasal bağlantısı için seramik iç yüzeyi HF asitle pürüzlendirilip silanlanır ve ışıkla/dual sertleşen rezin simanla yapıştırılır."},
+  {id:"lt_imp",name:"Oliver",age:54,country:"🇬🇧 İngiltere",mod:"abut",t:"Yat Turunda İmplant Üstü Vida Gevşemesi",
+   complaint:"Yatla limana yanaştık; implant üstü porselen kronum hafif sallanıyor, yarın sabah yelken açmadan sabitlenebilir mi?",
+   q:"Vidalı implant üstü kronda vida gevşemesi müdahalesinde teknikerin hazırlaması gereken doğru ekipman hangisidir?",
+   o:["Uyumlu implant tornavida ucu (hex/torx driver), kalibreli tork anahtarı (raşet), vida kanalını korumak için teflon bant ve kompozit","Kuron sökücü çekiç, bein elevatörü ve sütür seti","Aljinat kaşığı, alçı vibratörü ve mufla","Kanal eğesi, sodyum hipoklorit ve güta-perka"],
+   e:"Abutment/oklüzal vida uygun driver ve tork anahtarıyla üretici Ncm değerinde sıkılır; vida başı teflon bantla örtülüp giriş kavitesi kompozitle kapatılır."},
+  {id:"lt_surf",name:"Sanne",age:22,country:"🇳🇱 Hollanda",mod:"endo",t:"Su Sporu Travması — Komplike Kuron Kırığı",
+   complaint:"Sörf tahtası üst ön dişime çarptı; dişimin köşesi kırıldı ve ortasında toplu iğne başı kadar kırmızı bir nokta soğukta çok sızlıyor!",
+   q:"Yeni oluşmuş küçük vital pulpa açılımı olan bu komplike kuron kırığında vital pulpa tedavisi (direkt kuafaj / parsiyel pulpotomi) için ne hazırlanır?",
+   o:["Rubber-dam izolasyonu, steril serum/klorheksidin, MTA veya kalsiyum hidroksit esaslı kuafaj materyali ve adeziv kompozit restorasyon seti","Formokrezol ve gümüş amalgam","Asit jelini doğrudan açık pulpanın üzerine sıkacak şırınga","Sıcak stenç mumu ve akrilik likidi"],
+   e:"Travmatik genç/vital küçük pulpa açılımlarında kanama kontrolü sonrası biyouyumlu kuafaj materyali (MTA/biyoseramik/Ca(OH)2) uygulanır; asit asla açık pulpaya sürülmez."},
+  {id:"lt_prov",name:"Camille",age:46,country:"🇫🇷 Fransa",mod:"gecici",t:"Sağlık Turizmi — Geçici Köprü Simantasyonu",
+   complaint:"Zirkonya köprülerim yarın teslim edilecek ama geçici dişlerim otelde çıktı; yarın daimî yapıştırma rezin simanla yapılacakmış.",
+   q:"Ertesi gün rezin simanla daimî simantasyon yapılacak dişlerde geçici köprüyü yapıştırmak için hangi geçici siman tercih edilmelidir?",
+   o:["Öjenolsüz (non-eugenol) geçici yapıştırma simanı","Bol öjenollü çinko oksit öjenol (ZOE) patı","Siyanoakrilat (japon yapıştırıcısı)","Alçı ve vazelin karışımı"],
+   e:"Serbest öjenol rezin esaslı simanların polimerizasyonunu bozduğu için, sonrasında rezin siman kullanılacak vakalarda mutlaka öjenolsüz geçici siman seçilir."}
+];
+function openLimanTourCase(tc, mult, after){
+  const opts=shuffle(tc.o.map((t,j)=>({t,ok:j===0}))), fb=h("div",{class:"id-fb"});
+  let done=false;
+  const body=h("div",{class:"mini-body"});
+  const m=miniBox(`⚓ Sağlık Turizmi · ${tc.t}`, body, ()=>{ after&&after(); });
+  const btns=opts.map(o=>h("button",{class:"mini-item",onclick:()=>{
+    if(done) return; done=true;
+    btns.forEach(b=>b.disabled=true); const right=opts.find(x=>x.ok);
+    btns.forEach((b,k)=>{ if(opts[k].ok) b.classList.add("id-right"); else if(opts[k]===o) b.classList.add("id-wrong"); });
+    try{ const sample=P.mcq.find(q=>q.m===tc.mod); if(sample) rec(sample,o.ok); }catch(e){}
+    resetDaily(); S.daily.limanTourN=(S.daily.limanTourN||0)+1;
+    let msg="";
+    if(o.ok){
+      const coins=Math.round(55*mult), xp=Math.round(40*mult), lg=Math.round(50*mult);
+      S.coins+=coins; S.xp+=xp; S.daily.gameCoins=(S.daily.gameCoins||0)+coins;
+      S.clinic.foreignN=(S.clinic.foreignN||0)+1; noteClinicPayment("patient",coins); leagueAdd(lg);
+      S.clinic.rep=Math.max(0,Math.min(100,clinicRep()+4));
+      try{ confetti(45); fxText(`⚓ +${coins} 🪙`,"#0284c7"); sfx("up"); liveCoins(); }catch(e){}
+      msg=`✓ ${tc.name} (${tc.country}) çok memnun ayrıldı! 🪙 +${coins} · ⭐ +${xp} XP · itibar +4 · lig +${lg}`;
+    } else { try{ sfx("bad"); }catch(e){} msg=`✗ Doğru protokol: ${right.t}`; }
+    save(); try{ pushBoard(); }catch(e){}
+    fb.replaceChildren(h("p",{class:"small "+(o.ok?"id-ok":"id-no")},msg), h("p",{class:"small muted"},tc.e),
+      h("button",{class:"btn sm",onclick:()=>{ m.remove(); after&&after(); }},"Tamam"));
+  }},o.t));
+  body.replaceChildren(
+    h("p",{class:"small muted"},`${tc.country} · ${tc.name}, ${tc.age} yaş`+(mult>1?" · 🛳️ Kruvaziyer Günü ×1,5 ödül":"")),
+    h("p",{class:"case-complaint",style:{margin:"4px 0 8px"}},"“"+tc.complaint+"”"),
+    h("p",{class:"mini-task"},tc.q), h("div",{class:"ev-opts"},btns), fb);
+}
+function guestInternQuiz(name, snap, entry, onDone){
+  const own=snap&&snap.owned||{};
+  const pref=(own.endo||own.apex)?"endo":(own.surgery||own.forceps)?"cer":(own.scaler||own.probe)?"perio":(own.xray||own.cbct)?"radyo":(own.tray||own.furnace||own.lab)?"olcu":"steril";
+  let pool=P.mcq.filter(q=>q.m===pref && !q.img); if(pool.length<3) pool=P.mcq.filter(q=>!q.img);
+  const q=pool[Math.floor(Math.random()*pool.length)];
+  const opts=shuffle(q.o.map((t,j)=>({t,ok:j===0}))), fb=h("div",{class:"id-fb"});
+  let done=false; const body=h("div",{class:"mini-body"});
+  const m=miniBox(`🤝 Misafir Stajyer · ${name}`, body);
+  const btns=opts.map(o=>h("button",{class:"mini-item",onclick:()=>{
+    if(done) return; done=true;
+    btns.forEach(b=>b.disabled=true); const right=opts.find(x=>x.ok);
+    btns.forEach((b,k)=>{ if(opts[k].ok) b.classList.add("id-right"); else if(opts[k]===o) b.classList.add("id-wrong"); });
+    try{ rec(q,o.ok); }catch(e){}
+    resetDaily(); S.daily.visitHelps=S.daily.visitHelps||{};
+    const vKey=String((entry&&entry.id)||name).slice(0,28);
+    let msg="";
+    if(o.ok){
+      S.daily.visitHelps[vKey]=1;
+      const coins=35, xp=25; S.coins+=coins; S.xp+=xp; S.daily.gameCoins=(S.daily.gameCoins||0)+coins; leagueAdd(15);
+      let sentNote="";
+      if(entry && !entry.bot && !entry.me && !DEMO){ try{ if(socialSend(entry,"consult")) sentNote=" · arkadaşına +25 🪙 destek bildirimi gönderildi"; }catch(e){} }
+      try{ confetti(35); fxText(`🤝 +${coins} 🪙`,"#1c7562"); sfx("up"); liveCoins(); }catch(e){}
+      msg=`✓ Konsültasyon desteğin başarılı! 🪙 +${coins} · ⭐ +${xp} XP · lig +15${sentNote}`;
+    } else { try{ sfx("bad"); }catch(e){} msg=`✗ Bu sefer olmadı. Doğrusu: ${right.t}`; }
+    save(); try{ pushBoard(); }catch(e){}
+    fb.replaceChildren(h("p",{class:"small "+(o.ok?"id-ok":"id-no")},msg), q.e? h("p",{class:"small muted"},q.e) : null,
+      h("button",{class:"btn sm",onclick:()=>{ m.remove(); onDone&&onDone(o.ok); }},"Tamam"));
+  }},o.t));
+  body.replaceChildren(
+    h("p",{class:"small muted"},`🏥 ${name} kliniğinde stajyer konsültasyonu (${MOD[q.m]?MOD[q.m].name:"Klinik"} birimi):`),
+    h("p",{class:"mini-task"},q.q), h("div",{class:"ev-opts"},btns), fb);
+}
+function visitClinic(name, snap, back, entry){
   CUR_TAB=null;
   const saved=S.clinic, savedSel=ISO_STATE.sel; ISO_STATE.sel=null;
-  S.clinic=Object.assign({}, saved, {landTier:snap.land, buildTier:snap.build, owned:snap.owned||{}, decor:snap.decor||[], roomColors:snap.colors||{}, layout:snap.layout||null, lv:snap.lv||{}, recUp:Object.fromEntries((Array.isArray(snap.rec)?snap.rec:[]).filter(k=>REC_BY[k]).map(k=>[k,1])), lastCollect:Date.now()});
-  let el; try{ el=renderClinicIso({readOnly:true, rk:snap.rk, onSelect:()=>{}}); } finally { S.clinic=saved; ISO_STATE.sel=savedSel; }
-  screen(h("div",{class:"wrap"}, h("div",{class:"ghead"}, h("button",{class:"btn ghost",onclick:back},"← Kliniğime dön"), h("span",{class:"t"},"🏥 "+name), h("span",{class:"small muted"}, repStars(snap.rep)+" · "+(CLINIC_RANKS[snap.rk]?CLINIC_RANKS[snap.rk].t:""))), el));
+  S.clinic=Object.assign({}, saved, {landTier:snap.land, buildTier:snap.build, owned:snap.owned||{}, decor:snap.decor||[], roomColors:snap.colors||{}, layout:snap.layout||null, lv:snap.lv||{}, recUp:Object.fromEntries((Array.isArray(snap.rec)?snap.rec:[]).filter(k=>REC_BY[k]).map(k=>[k,1])), _visitMt:Array.isArray(snap.mt)?snap.mt:[], _visitCh:Number(snap.ch)||0, lastCollect:Date.now()});
+  let el; try{ el=renderClinicIso({readOnly:true, rk:snap.rk, visitName:name, onSelect:()=>{}}); } finally { S.clinic=saved; ISO_STATE.sel=savedSel; }
+  const helpBar=h("div",{class:"visit-help"});
+  const drawHelp=()=>{
+    resetDaily(); const vh=S.daily.visitHelps||{}; const vKey=String((entry&&entry.id)||name).slice(0,28);
+    const cnt=Object.keys(vh).length, doneHere=!!vh[vKey], full=cnt>=3;
+    helpBar.replaceChildren(
+      h("div",null,
+        h("b",null,`🤝 Misafir Stajyer Konsültasyonu (${Math.min(3,cnt)}/3 günlük ziyaret)`),
+        h("p",{class:"small muted",style:{margin:"2px 0 0"}}, doneHere? `${name} kliniğinde bugünkü konsültasyon desteğini tamamladın.` : full? "Bugünkü 3 misafir konsültasyon hakkını tamamladın; yarın yine destek verebilirsin." : `Bu kliniğin uzmanlık biriminde 1 vaka sorusu çözerek staj ödülü kazan${entry&&!entry.bot&&!DEMO?" ve arkadaşına destek gönder":""}.`)),
+      doneHere? h("span",{class:"clinic-tag"},"✓ Destek verildi")
+        : h("button",{class:"btn sm",disabled:full,onclick:()=>guestInternQuiz(name,snap,entry,()=>drawHelp())}, full?"Günlük hak doldu":"🤝 Konsültasyon çöz (+35 🪙)"));
+  };
+  drawHelp();
+  screen(h("div",{class:"wrap"}, h("div",{class:"ghead"}, h("button",{class:"btn ghost",onclick:back},"← Kliniğime dön"), h("span",{class:"t"},"🏥 "+name), h("span",{class:"small muted"}, repStars(snap.rep)+" · "+(CLINIC_RANKS[snap.rk]?CLINIC_RANKS[snap.rk].t:""))), helpBar, el));
 }
 function competeSection(redraw){
   const C=casesState(), L=leagueState(), wk=weekKey(), lg=LEAGUES[L.tier];
   const wait = Math.max(1,Math.ceil((CASE_EVERY-(Date.now()-C.last))/60000));
   const qList = C.q.length? C.q.map(cs=>h("div",{class:"case-row"+(cs.urgent?" urgent":"")}, h("span",{class:"case-av"}, cs.maint?"🔧":cs.vip?"🧳":cs.urgent?"🚑":caseIcon(cs)), h("div",null,h("b",null,`${cs.name}${cs.age?`, ${cs.age}`:""} · ${MOD[cs.mod].name}`), h("small",null,"“"+cs.complaint+"”"+(cs.par?` — ${cs.par}`:cs.by?` — ${cs.by}`:""))), h("button",{class:"btn sm",onclick:()=>openCase(cs,redraw)},"Muayene et")))
     : [h("p",{class:"small muted"}, !(S.clinic.buildTier>=1)? "Klinik inşa edilince hastalar gelmeye başlar." : C.n>=caseDay()? "Bugünkü hasta kontenjanı doldu; yarın yeni hastalar gelecek." : `Şu an bekleyen hasta yok. Sıradaki hasta yaklaşık ${wait} dk içinde gelir.`)];
+  resetDaily(); const cUsed=S.daily.consultN||0;
+  const cPick=CONSULT_CASES[(new Date().getDate()+cUsed)%CONSULT_CASES.length];
+  const consultRow = (S.clinic.buildTier>=1 && cUsed<2 && cPick)? h("div",{class:"case-row consult"},
+    h("span",{class:"case-av"},"🌟"),
+    h("div",null, h("b",null,`${cPick.name}, ${cPick.age} · 3 Adımlı Konsültasyon (${2-cUsed} hak)`), h("small",null,"“"+cPick.complaint+"”")),
+    h("button",{class:"btn sm",onclick:()=>openConsultCase(Object.assign({},cPick,{steps:cPick.steps.map(s=>Object.assign({},s))}),redraw)},"Konsültasyon")) : null;
+  const isLimanC = typeof brCur==="function" && brCur()==="liman";
+  const cruiseOn = isLimanC && typeof brCruiseDay==="function" && brCruiseDay();
+  const cruiseLeft = isLimanC && !cruiseOn ? (3-(Math.floor(Date.now()/864e5)%3)) : 0;
+  const limanMax = cruiseOn? 2 : 1, limanUsed = S.daily.limanTourN||0;
+  const ltPick = LIMAN_TOUR_CASES[(new Date().getDate()+limanUsed)%LIMAN_TOUR_CASES.length];
+  const cruiseBar = isLimanC? h("div",{class:"liman-cruise"}, cruiseOn? "🛳️ Bugün Kruvaziyer Günü! Limana yanaşan gemiden özel sağlık turizmi vakaları geliyor (×1,5 ödül)." : `⚓ Mavi Liman Sağlık Turizmi aktif · Sıradaki Kruvaziyer Günü'ne ${cruiseLeft} gün kaldı.`) : null;
+  const limanRow = (isLimanC && S.clinic.buildTier>=1 && limanUsed<limanMax && ltPick)? h("div",{class:"case-row liman-tour"},
+    h("span",{class:"case-av"},"🛳️"),
+    h("div",null, h("b",null,`${ltPick.name} (${ltPick.country}) · ${ltPick.t}`), h("small",null,"“"+ltPick.complaint+"”")),
+    h("button",{class:"btn sm",onclick:()=>openLimanTourCase(ltPick,cruiseOn?1.5:1,redraw)},"Turist vakası")) : null;
   const casesCard=h("section",{class:"clinic-panel compete-card"}, h("h2",null,"🚑 Bekleyen hastalar"),
-    h("p",{class:"small muted"},`Doğru tedavi: jeton, itibar ve lig puanı. Acil hastanın süresi kısa, ödülü büyük. Bugün ${C.n}/${caseDay()} hasta · tedavi serisi ×${C.streak||0}.`), ...qList,
+    h("p",{class:"small muted"},`Doğru tedavi: jeton, itibar ve lig puanı. Acil hastanın süresi kısa, ödülü büyük. Bugün ${C.n}/${caseDay()} hasta · tedavi serisi ×${C.streak||0}.`), cruiseBar, limanRow, consultRow, ...qList,
     h("div",{class:"rep-line"}, h("span",{class:"stars"},repStars()), h("span",null,` İtibar ${clinicRep()}/100 · gelir çarpanı ×${clinicRepMult().toFixed(2)}`)));
   const rows=leagueBots(wk,L.tier).map(b=>({nick:b.nick,av:b.av,pts:botPts(b),b})).concat([{nick:(S.nick||"Sen")+" (sen)",av:S.avatar||"🦷",pts:L.pts,me:true}]).sort((a,b)=>b.pts-a.pts);
   let res=null; if(L.lastResult && !L.seenResult){ const R=L.lastResult; res=h("div",{class:"newb"}, `Geçen hafta ${R.place}. oldun (${fmt(R.pts)} puan) · ödül 🪙 ${R.reward}. ${R.to>R.from?"Üst lige çıktın! 🎉":R.to<R.from?"Bir alt lige düştün.":"Ligde kaldın."}`); L.seenResult=true; save(); }
   const leagueCard=h("section",{class:"clinic-panel compete-card"}, h("h2",null,`${lg.ic} Haftalık lig: ${lg.t}`),
     h("p",{class:"small muted"},`Oyun puanının onda biri ve tedavi ettiğin hastalar lig puanı kazandırır. Hafta sonunda ilk 3 üst lige çıkar (1.: 300, 2.: 200, 3.: 150 jeton), son 3 düşer. Kalan: ${Math.max(0,Math.ceil((1-weekProgress())*7))} gün.`), res,
-    h("ol",{class:"league"}, rows.map((r,i)=>h("li",{class:(r.me?"me ":"")+(i<3?"up ":"")+(i>=7&&L.tier>0?"down":"")}, h("span",{class:"rk"},String(i+1)), h("span",{class:"av"},r.av), h("span",{class:"nk"},r.nick), h("span",{class:"pt"},fmt(r.pts)), r.b? h("button",{class:"linkbtn",onclick:()=>visitClinic(r.nick, botSnap(r.b), redraw)},"Ziyaret et") : h("span",null," ")))));
+    h("ol",{class:"league"}, rows.map((r,i)=>h("li",{class:(r.me?"me ":"")+(i<3?"up ":"")+(i>=7&&L.tier>0?"down":"")}, h("span",{class:"rk"},String(i+1)), h("span",{class:"av"},r.av), h("span",{class:"nk"},r.nick), h("span",{class:"pt"},fmt(r.pts)), r.b? h("button",{class:"linkbtn",onclick:()=>visitClinic(r.nick, botSnap(r.b), redraw, {id:r.b.id,nick:r.nick,bot:true})},"Ziyaret et") : h("span",null," ")))));
   const cls=(NET.rows||[]).filter(r=>r.week===wk && r.id!==NET.uid).sort((a,b)=>(b.weekPts||0)-(a.weekPts||0)).slice(0,10);
   const classCard=h("section",{class:"clinic-panel compete-card"}, h("h2",null,"🏥 Sınıf klinikleri"),
-    cls.length? h("ol",{class:"league"}, cls.map((r,i)=>{ const nk=String(r.nick||"Adsız").slice(0,24); return h("li",null, h("span",{class:"rk"},String(i+1)), h("span",{class:"av"},String(r.avatar||"🦷").slice(0,8)), h("span",{class:"nk"},nk, h("small",null," "+repStars(r.rep))), h("span",{class:"pt"},fmt(r.weekPts||0)), (r.snap&&r.snap.owned)? h("button",{class:"linkbtn",onclick:()=>visitClinic(nk, r.snap, redraw)},"Ziyaret et") : h("span",null," ")); }))
+    cls.length? h("ol",{class:"league"}, cls.map((r,i)=>{ const nk=String(r.nick||"Adsız").slice(0,24); return h("li",null, h("span",{class:"rk"},String(i+1)), h("span",{class:"av"},String(r.avatar||"🦷").slice(0,8)), h("span",{class:"nk"},nk, h("small",null," "+repStars(r.rep))), h("span",{class:"pt"},fmt(r.weekPts||0)), (r.snap&&r.snap.owned)? h("button",{class:"linkbtn",onclick:()=>visitClinic(nk, r.snap, redraw, {id:r.id,nick:nk,bot:false})},"Ziyaret et") : h("span",null," ")); }))
       : h("p",{class:"small muted"}, NET.db? "Bu hafta lig puanı olan sınıf arkadaşın henüz yok. Onlar oynadıkça klinikleri burada görünür ve ziyaret edebilirsin." : "Ortak sınıf tablosu bu ortamda çalışmıyor; lig tablosundaki rakip klinikleri ziyaret edebilirsin."));
   return h("div",{class:"compete-grid"}, casesCard, leagueCard, classCard);
 }
@@ -4362,8 +4779,18 @@ function clinicMain(){
       return h("div",{class:"clinic-visual-item"},productVisual(it,"clinic-mini-art"),h("div",null,h("b",null,it.t),h("small",null,`${count} adet kurulu`)));
     });
 
-    const landCards=CLINIC_LANDS.map((land,i)=>{
-      const currentPrice=hasLand?CLINIC_LANDS[Math.min(landTier,CLINIC_LANDS.length-1)].price:0;
+    const isLiman = typeof brCur==="function" && brCur()==="liman";
+    const LIMAN_LANDS = [
+      {t:"Sahil koyu parseli",d:"İskeleye cepheli sakin kıyı parseli; yatlarla gelen ilk yabancı hastalar için ideal başlangıç.",road:"Kıyı sokak"},
+      {t:"Marina kordonu parseli",d:"Yat limanı yürüyüş kordonunda, görünürlüğü yüksek köşe sahil parseli.",road:"Marina kordonu"},
+      {t:"Palmiyeli sahil bulvarı",d:"Geniş sahil kaldırımlı, deniz manzaralı ve ana kordona cepheli prestijli konum.",road:"Sahil bulvarı"},
+      {t:"Denizcilik kampüsü yanı",d:"Denizcilik fakültesi ve yat kulübü çevresinde, eğitim kliniğine uygun kıyı parseli.",road:"Liman yolu"},
+      {t:"Kruvaziyer limanı bölgesi",d:"Kruvaziyer iskelesi ve sağlık turizmi otellerinin bulunduğu büyük sahil parseli.",road:"Kruvaziyer aksı"},
+      {t:"Mavi Liman prestij burnu",d:"Özel yat yanaşma alanı ve helikopter bağlantısına sahip en üst düzey yarımada parseli.",road:"Prestij burnu"}
+    ];
+    const ACTIVE_LANDS=isLiman? CLINIC_LANDS.map((b,i)=>LIMAN_LANDS[i]?Object.assign({},b,LIMAN_LANDS[i]):b) : CLINIC_LANDS;
+    const landCards=ACTIVE_LANDS.map((land,i)=>{
+      const currentPrice=hasLand?ACTIVE_LANDS[Math.min(landTier,ACTIVE_LANDS.length-1)].price:0;
       const cost=hasLand?Math.max(0,land.price-currentPrice):land.price;
       const active=landTier===i;
       const owned=landTier>i;
@@ -4505,7 +4932,7 @@ function clinicMain(){
       if(!(S.clinic.landTier>=0) || !hasBuilding) return null;
       const on=!!ISO_STATE.layOn; const L=getLayout();
       const head=h("div",{class:"decor-head"}, h("button",{class:"btn sm"+(on?"":" ghost"),onclick:()=>{ ISO_STATE.layOn=!on; ISO_STATE.editOn=false; ISO_STATE.hand=null; ISO_STATE.lay={sel:null}; draw(); }}, on?"✓ Düzeni bitir":"🏗 Oda düzeni"),
-        h("span",{class:"amb"}, (AREA_.marina? `İnşaat alanı ${AREA_.W}×${AREA_.D} · arkadaki ${AREA_.marina} sıra deniz üstü iskele (ahşap) · ${(CITIES[S.clinic.city]||{}).t||""} sahil parseli` : `İnşaat alanı ${AREA_.W}×${AREA_.D} kutucuk · ${CLINIC_LANDS[Math.max(0,S.clinic.landTier)].t}`)));
+        h("span",{class:"amb"}, (AREA_.marina? `İnşaat alanı ${AREA_.W}×${AREA_.D} · arkadaki ${AREA_.marina} sıra deniz üstü iskele (ahşap) · ${ACTIVE_LANDS[Math.max(0,S.clinic.landTier)].t}` : `İnşaat alanı ${AREA_.W}×${AREA_.D} kutucuk · ${ACTIVE_LANDS[Math.max(0,S.clinic.landTier)].t}`)));
       if(!on) return h("div",{class:"decor-bar"},head);
       const placed=new Set(L.map(q=>q.id));
       const addable=ISO_ROOMS.filter(r=>!placed.has(r.id) && buildTier>=r.tier);
@@ -4531,15 +4958,21 @@ function clinicMain(){
       fxText(`★${I.next} ${ITEM_LV_NAMES[I.next]}`,"#b8860b"); sfx("up"); const nb=checkBadges({}); save(); pushBoard(); toast(`${it.t} → ${ITEM_LV_NAMES[I.next]} (seviye ${I.next}) ✨`+(nb.length?` · Yeni rozet: ${nb.map(b=>b.t).join(", ")}`:"")); keepScroll(()=>draw()); }
     function itemSheet(it){
       const box=h("div",{class:"item-sheet-in"}); const close=()=>{ m.remove(); };
+      const guide=techGuideFor(it);
       const fill=()=>{ const I=lvInfo(it), n=S.clinic.owned[it.id]||0;
         box.replaceChildren(
           h("div",{class:"is-head"}, h("b",null,`${it.ic||"🦷"} ${it.t}`), h("button",{class:"btn sm ghost",onclick:close},"✕")),
+          productVisual(it,"clinic-item-art"),
           h("p",{class:"small muted"}, it.d||""),
+          h("div",{class:"tech-guide"},
+            h("b",null,"📘 Tekniker Rehberi (Kullanım & Bakım)"),
+            h("ol",{class:"tech-rules"}, guide.r.map(r=>h("li",null,r))),
+            h("button",{class:"btn sm",style:{width:"100%"},onclick:()=>{ close(); itemGuideQuiz(it,guide); }},"⚡ Bu cihazdan 3 soru çöz (+25 🪙)")),
           h("p",{class:"small"}, `Sende: ${n} adet · Seviye: ${"★".repeat(I.lv)} ${ITEM_LV_NAMES[I.lv]} (gelir ×${ITEM_LV_MULT[I.lv]})`),
           I.max? h("p",{class:"small ok"},"En üst seviye ✨")
             : h("div",null,
                 h("p",{class:"small muted"},`Sonraki: ${ITEM_LV_NAMES[I.next]} · gelir ×${ITEM_LV_MULT[I.next]} · +${fmt(clinicUpgradeGain(it))}/saat`),
-                h("button",{class:"btn"+(I.rkOk?"":" ghost"),onclick:()=>{ const before=itemLv(it.id); upgradeItem(it); if(itemLv(it.id)!==before) fill(); }},
+                h("button",{class:"btn"+(I.rkOk?"":" ghost"),style:{width:"100%"},onclick:()=>{ const before=itemLv(it.id); upgradeItem(it); if(itemLv(it.id)!==before) fill(); }},
                   I.rkOk? `⬆ ${ITEM_LV_NAMES[I.next]} · 🪙 ${fmt(I.cost)}` : `🔒 ${CLINIC_RANKS[I.needRk].t}`)));
       };
       fill();
@@ -4570,7 +5003,10 @@ function clinicMain(){
           : rOk? "Bu odaya ait ekipmanlar. Aldığın her cihaz haritada odaya yerleşir." : `Bu oda ${selRoom.tier}. inşaat aşamasında açılır. Önceden aldığın ekipmanlar kutularda bekler.`),
         h("div",{class:"iso-items"}, items.length? items.map(it=>{ const st=itemState(it); const n=S.clinic.owned[it.id]||0;
           return h("div",{class:"iso-item"+(n?" own":"")}, productVisual(it,"iso-item-pic"), h("div",null,h("b",null,it.t),h("small",null,`${n}/${it.max} kurulu · ${"★".repeat(itemLv(it.id))} ${ITEM_LV_NAMES[itemLv(it.id)]} · katkı +${fmt(clinicMarginal(it))}/saat`)),
-            h("button",{class:"btn sm"+(st.canBuy?"":" ghost"),disabled:!st.canBuy,onclick:()=>buyItem(it)}, st.text), n>0? lvRow(it) : null, (n>0 && it.id!=="starter")? h("button",{class:"btn sm ghost",onclick:()=>{ const refund=Math.floor(it.price*0.4); ask("Ekipman satılsın mı?",`${it.t} satılırsa fiyatının %40’ı olan ${fmt(refund)} jeton iade alırsın.`,"Sat",()=>{ S.clinic.owned[it.id]=n-1; S.coins+=refund; S.clinic.invested=Math.max(0,(S.clinic.invested||0)-refund); save(); pushBoard(); toast(`${it.t} satıldı: +${fmt(refund)} jeton`); draw(); }); }},"Sat (%40 iade)") : null); }) : h("p",{class:"small muted"},"Bu oda temel donanımla çalışır.")));
+            h("div",{class:"iso-acts"},
+              h("button",{class:"btn sm ghost",onclick:()=>itemSheet(it)},"📘 Rehber"),
+              h("button",{class:"btn sm"+(st.canBuy?"":" ghost"),disabled:!st.canBuy,onclick:()=>buyItem(it)}, st.text)),
+            n>0? lvRow(it) : null, (n>0 && it.id!=="starter")? h("button",{class:"btn sm ghost",onclick:()=>{ const refund=Math.floor(it.price*0.4); ask("Ekipman satılsın mı?",`${it.t} satılırsa fiyatının %40’ı olan ${fmt(refund)} jeton iade alırsın.`,"Sat",()=>{ S.clinic.owned[it.id]=n-1; S.coins+=refund; S.clinic.invested=Math.max(0,(S.clinic.invested||0)-refund); save(); pushBoard(); toast(`${it.t} satıldı: +${fmt(refund)} jeton`); draw(); }); }},"Sat (%40 iade)") : null); }) : h("p",{class:"small muted"},"Bu oda temel donanımla çalışır.")));
     })();
     if(roomPanel && selRoom && selRoom.id==="reception" && hasBuilding && buildTier>=selRoom.tier){ try{ roomPanel.append(recUpSection()); }catch(e){ console.warn("bekleme salonu",e); } }
     const marketCards=CLINIC_ITEMS.filter(it=>it.id!=="starter").map(it=>{
@@ -4619,9 +5055,9 @@ function clinicMain(){
     /* ---- sade inşaat kartı: sıradaki tek adım ---- */
     const simpleDev=(()=>{
       const LT=Number(S.clinic.landTier); const hasL=LT>=0; const nb=CLINIC_BUILDS[buildTier]||null;
-      const curLand=hasL?CLINIC_LANDS[Math.min(LT,CLINIC_LANDS.length-1)]:null; const nextLand=CLINIC_LANDS[hasL?LT+1:0]||null;
+      const curLand=hasL?ACTIVE_LANDS[Math.min(LT,ACTIVE_LANDS.length-1)]:null; const nextLand=ACTIVE_LANDS[hasL?LT+1:0]||null;
       const avail=S.coins+pending;
-      const buyLandI=(i)=>{ const land=CLINIC_LANDS[i]; if(S.xp<land.xp){ toast(`Bu arsa için ${fmt(land.xp-S.xp)} XP daha gerekli.`); return; }
+      const buyLandI=(i)=>{ const land=ACTIVE_LANDS[i]; if(S.xp<land.xp){ toast(`Bu arsa için ${fmt(land.xp-S.xp)} XP daha gerekli.`); return; }
         const due=land.price-(hasL?curLand.price:0); if(!clinicSpend(due)){ toast(`${fmt(Math.max(0,due-S.coins))} jeton daha gerekli.`); return; }
         S.clinic.landTier=i; S.clinic.landInvested=land.price; S.clinic.invested+=due; clinicActivity(`${land.t} arsasını satın aldı.`,"🏞️");
         save(); pushBoard(); try{ confetti(40); }catch(e){} fxText("📍 "+land.t,"#1c7562"); sfx("build"); toast(`📍 ${land.t} artık senin!`); draw(); };
@@ -4631,7 +5067,7 @@ function clinicMain(){
         const cine=!reduceMotion() && use3D(); ISO_STATE.justBuilt=cine? {tier:S.clinic.buildTier, at:Date.now()} : null; if(cine) ISO_STATE.msheet=null;
         save(); pushBoard(); if(!cine){ try{ confetti(55); }catch(e){} fxText("🏗 "+nb.t,"#1c7562"); } sfx("build"); toast(`🏗 ${nb.t} tamamlandı!`); draw(); };
       let step=null;
-      if(!hasL) step={obj:CLINIC_LANDS[0],cost:CLINIC_LANDS[0].price,title:"Kliniğin için arsanı satın al",act:()=>buyLandI(0),btn:"Arsayı satın al"};
+      if(!hasL) step={obj:ACTIVE_LANDS[0],cost:ACTIVE_LANDS[0].price,title:"Kliniğin için arsanı satın al",act:()=>buyLandI(0),btn:"Arsayı satın al"};
       else if(nb) step={obj:nb,cost:nb.price,title:`Aşama ${buildTier+1}: ${nb.t}`,act:buildNow,btn:"İnşa et"};
       else if(nextLand) step={obj:nextLand,cost:nextLand.price-curLand.price,title:`Daha büyük arsaya taşın: ${nextLand.t}`,act:()=>buyLandI(LT+1),btn:"Taşın"};
       const dots=hasL? h("div",{class:"sd-dots","aria-label":`İnşaat ${buildTier}/${CLINIC_BUILDS.length}`}, CLINIC_BUILDS.map((b,i)=>h("i",{class:i<buildTier?"done":i===buildTier?"now":"",title:b.t}))) : null;
@@ -4802,6 +5238,10 @@ function mobileClinic(wrap, draw, info){
   ].map(g=>Object.assign(g,{segs:g.segs.filter(([k])=>avail(k)), acts:g.acts.filter(([k])=>avail(k))})).filter(g=>g.segs.length||g.acts.length);
   const act=k=>{ if(k==="dekor"){ ISO_STATE.editOn=true; ISO_STATE.layOn=false; ISO_STATE.hand=null; ISO_STATE.msheet=null; draw(); return; }
     if(k==="duzen"){ ISO_STATE.layOn=true; ISO_STATE.editOn=false; ISO_STATE.hand=null; ISO_STATE.lay={sel:null}; ISO_STATE.msheet=null; draw(); return; } };
+  let fab=null;
+  const syncDock=()=>{ if(!fab) return; const cur=sheet.hidden? null : ISO_STATE.msheet;
+    fab.querySelectorAll(".m-fab-btn").forEach(b=>{ const bk=b.dataset.k; const G=GROUPS.find(x=>x.k===bk);
+      const on=!!cur && (cur===bk || !!(G && G.segs.some(sg=>sg[0]===cur))); b.classList.toggle("on",on); }); };
   function openSheet(k){ const g=GROUPS.find(G=>G.k===k||G.segs.some(sg=>sg[0]===k)); let key=k;
     ISO_STATE.mseg=ISO_STATE.mseg||{};
     if(g && k===g.k){ const last=ISO_STATE.mseg[g.k]; key= g.segs.some(sg=>sg[0]===last)? last : (g.segs[0]||[null])[0]; }
@@ -4809,13 +5249,16 @@ function mobileClinic(wrap, draw, info){
     const d= key? SH[key] : null; if(!d && !(g&&g.acts.length)) return; ISO_STATE.msheet= key||k;
     const segBar= g&&g.segs.length>1? h("div",{class:"m-seg",role:"tablist"}, g.segs.map(([sk,st])=>h("button",{class:"m-seg-b"+(sk===key?" on":""),role:"tab","aria-selected":sk===key?"true":"false",onclick:()=>openSheet(sk)},st))) : null;
     const actBar= g&&g.acts.length? h("div",{class:"m-seg-acts"}, g.acts.map(([ak,at])=>h("button",{class:"btn sm",onclick:()=>act(ak)},at))) : null;
-    sheet.replaceChildren(h("div",{class:"m-sheet-head"+(segBar?" has-seg":"")}, h("span",{class:"grab","aria-hidden":"true"}), h("b",null, g? g.ic+" "+g.t : d.t), h("button",{class:"btn sm ghost",onclick:()=>{ ISO_STATE.msheet=null; sheet.hidden=true; }},"✕"), segBar),
+    sheet.replaceChildren(h("div",{class:"m-sheet-head"+(segBar?" has-seg":"")}, h("span",{class:"grab","aria-hidden":"true"}), h("b",null, g? g.ic+" "+g.t : d.t), h("button",{class:"btn sm ghost",onclick:()=>{ ISO_STATE.msheet=null; sheet.hidden=true; syncDock(); }},"✕"), segBar),
       h("div",{class:"m-sheet-body"}, actBar, ...(d? d.els.filter(Boolean) : [])));
     if(key==="kasa")updateCashPanel(sheet.querySelector(".cash-panel"));
-    sheet.hidden=false; sheet.scrollTop=0; }
+    sheet.hidden=false; sheet.scrollTop=0; syncDock(); }
   const B=[["hasta","🚑","Hastalar"],["pers","👥","Personel"]].filter(([k])=>avail(k)).concat(GROUPS.map(g=>[g.k,g.ic,g.t]));
-  const fab = editing? null : h("div",{class:"m-fab m-dock"}, B.map(([k,ic,t])=>h("button",{class:"m-fab-btn"+(k==="hasta"&&C?" alert":""),"aria-label":t+(k==="hasta"&&C?` (${C} hasta)`:""),onclick:()=>{
-      const G=GROUPS.find(x=>x.k===k); if(G && !G.segs.length && G.acts.length===1){ act(G.acts[0][0]); return; } openSheet(k); }},
+  fab = editing? null : h("div",{class:"m-fab m-dock"}, B.map(([k,ic,t])=>h("button",{class:"m-fab-btn"+(k==="hasta"&&C?" alert":""),"data-k":k,"aria-label":t+(k==="hasta"&&C?` (${C} hasta)`:""),onclick:()=>{
+      const G=GROUPS.find(x=>x.k===k);
+      const isCur=!sheet.hidden && (ISO_STATE.msheet===k || !!(G && G.segs.some(sg=>sg[0]===ISO_STATE.msheet)));
+      if(isCur){ ISO_STATE.msheet=null; sheet.hidden=true; syncDock(); return; }
+      if(G && !G.segs.length && G.acts.length===1){ act(G.acts[0][0]); return; } openSheet(k); }},
       h("span",{class:"ic","aria-hidden":"true"},ic), h("span",{class:"lb"},t), (k==="hasta"&&C)? h("span",{class:"bd"},String(C)) : null)));
   let DRT=0; try{ DRT=info.hasBuilding? clinicDirt() : 0; }catch(e){}
   const hud=h("div",{class:"m-hud"}, h("span",{class:"m-chip"},"🪙 "+fmt(S.coins)), DRT>=40? h("button",{class:"m-chip warn",onclick:()=>openSheet("pers")},`🧹 ${dirtLabel(DRT)} · temizle`) : null,
@@ -4971,6 +5414,71 @@ function studyTick(ok){
   }
 }
 function streakNow(){ const s=S.streak; if(!s) return 0; const today=new Date().toDateString(), y=new Date(Date.now()-86400000).toDateString(); return (s.last===today||s.last===y)? s.n : 0; }
+/* ---------- 🩺 DEFNE HOCA'NIN AKILLI TEKRAR REÇETESİ ---------- */
+function coachWeakMods(){
+  const practiced=MODS.map(m=>{ const st=S.stats&&S.stats[m.id]; return (st&&st.a>=2)? {id:m.id,name:m.name,acc:Math.round(100*st.c/st.a),a:st.a} : null; }).filter(Boolean).sort((a,b)=>a.acc-b.acc||b.a-a.a);
+  if(practiced.length>=2) return practiced.slice(0,2);
+  const unp=MODS.filter(m=>SEL.has(m.id)&&!practiced.some(p=>p.id===m.id)).slice(0,2-practiced.length).map(m=>({id:m.id,name:m.name,acc:null,a:0}));
+  return practiced.concat(unp);
+}
+function openCoachRx(after){
+  const wMods=coachWeakMods().map(x=>x.id);
+  const weakItems=shuffle(Object.keys(S.weak||{}).map(id=>BYID[id]).filter(x=>x&&(x.o||x.src))).slice(0,3).map(x=>x.src?imgQuestion(x):x);
+  const usedIds=new Set(weakItems.map(x=>x.id));
+  let modPool=shuffle(P.mcq.filter(q=>wMods.includes(q.m)&&!usedIds.has(q.id)));
+  if(modPool.length<5-weakItems.length) modPool=modPool.concat(shuffle(P.mcq.filter(q=>!usedIds.has(q.id))));
+  const qs=weakItems.concat(modPool.slice(0,5-weakItems.length)).slice(0,5);
+  if(!qs.length){ toast("Soru havuzu bulunamadı."); return; }
+  let i=0, ok=0; const body=h("div",{class:"mini-body"});
+  const m=miniBox("🩺 Defne Hoca'nın Tekrar Reçetesi",body,()=>{ after&&after(); });
+  const show=()=>{
+    if(i>=qs.length){
+      resetDaily(); const first=!S.daily.rxDone; S.daily.rxDone=true;
+      const xp=Math.round(ok*(first?22:8)), coins=ok*(first?10:3)+(first&&ok>=4?25:0);
+      if(xp>0) S.xp+=xp; if(coins>0){ S.coins+=coins; S.daily.gameCoins=(S.daily.gameCoins||0)+coins; }
+      try{ if(ok>=4){ confetti(55); sfx("up"); } else sfx("ok"); liveCoins(); }catch(e){}
+      save(); try{ pushBoard(); }catch(e){}
+      body.replaceChildren(h("div",{class:"mini-res"},
+        h("div",{class:"mini-score "+(ok>=4?"good":ok>=3?"ok":"bad")},`${ok} / ${qs.length}`),
+        h("div",{class:"cr-bubble"}, h("span",{class:"cr-av"},"👩‍🏫"), h("p",null, ok>=4? "Harika iş çıkardın! Zorlandığın konuları pekiştirerek kalıcı öğrenmeyi sağladın." : "Eksik noktaları görmek en büyük kazançtır; açıklamaları hatırlayıp yarın yine tekrar edelim.")),
+        h("p",{class:"small"},`Ödül: ⭐ +${xp} XP${first?" (1,5× reçete bonusu)":""} · 🪙 +${coins} jeton`),
+        h("button",{class:"btn",onclick:()=>{ m.remove(); after&&after(); if(CUR_TAB==="home") home(); }},"Tamam")));
+      return;
+    }
+    const q=qs[i], opts=shuffle(q.o.map((t,j)=>({t,ok:j===0}))), fb=h("div",{class:"id-fb"});
+    const wLeft=S.weak&&S.weak[q.id];
+    const btns=opts.map((o)=>h("button",{class:"mini-item",onclick:()=>{
+      btns.forEach(b=>b.disabled=true); const right=opts.find(x=>x.ok);
+      btns.forEach((b,k)=>{ if(opts[k].ok) b.classList.add("id-right"); else if(opts[k]===o) b.classList.add("id-wrong"); });
+      if(o.ok) ok++;
+      try{ rec(BYID[q.id]||q,o.ok); }catch(e){}
+      const rem=S.weak&&S.weak[q.id];
+      fb.replaceChildren(
+        h("p",{class:"small "+(o.ok?"id-ok":"id-no")}, o.ok? ("✓ Doğru!"+(wLeft? (rem? " (Pekiştirme 1/2 tamam — 1 doğru daha kaldı)" : " (2/2 pekiştirildi, zayıf listesinden temizlendi! ✨)") : "")) : "✗ Doğrusu: "+right.t),
+        q.e? h("p",{class:"small muted"},q.e) : null,
+        h("button",{class:"btn sm",onclick:()=>{ i++; show(); }}, i+1<qs.length?"Sonraki soru →":"Reçeteyi tamamla"));
+    }},o.t));
+    body.replaceChildren(
+      h("p",{class:"small muted"},`Reçete ${i+1}/${qs.length} · ${MOD[q.m]?MOD[q.m].name:""}`+(wLeft?` · 🔁 Pekiştirme bekleyen soru`:"")),
+      q.img? h("img",{class:"id-qimg",src:q.img,alt:"Soru görseli"}) : null,
+      h("p",{class:"mini-task"},q.q),
+      h("div",{class:"ev-opts"},btns), fb);
+  };
+  show();
+}
+function coachCard(){
+  try{ resetDaily(); }catch(e){}
+  const done=!!(S.daily&&S.daily.rxDone);
+  const wm=coachWeakMods();
+  const weakCnt=Object.keys(S.weak||{}).filter(id=>BYID[id]&&(BYID[id].o||BYID[id].src)).length;
+  return h("section",{class:"panel rx-card"+(done?" done":"")},
+    h("div",{class:"quest-top"}, h("b",null,"🩺 Defne Hoca'nın Tekrar Reçetesi"), h("span",{class:"small muted"}, done?"✅ Bugün tamam":"1,5× XP")),
+    h("p",{class:"small muted",style:{margin:"6px 0"}}, weakCnt>0
+      ? `Pekiştirme bekleyen ${weakCnt} yanlış sorun var (kalıcı ustalık için 2 kez doğru bilinmeli).`
+      : "En çok zorlandığın veya az çalıştığın konulardan 5 soruluk akıllı günlük reçete."),
+    wm.length? h("div",{class:"rx-tags"}, wm.map(m=>h("span",{class:"rx-tag"}, `${SHORT[m.id]||m.name}${m.acc!=null?` · %${m.acc}`:" · yeni"}`))) : null,
+    h("button",{class:"btn"+(done?" ghost sm":""),onclick:()=>openCoachRx()}, done?"🩺 Ek tekrar çöz":"🩺 5 soruluk reçeteyi başlat (1,5× XP)"));
+}
 function studyGoalCard(){
   const n=studyToday(), pct=Math.min(100,100*n/STUDY_GOAL), m=studyMult(), st=streakNow();
   return h("section",{class:"panel study-card"+(n>=STUDY_GOAL?" done":"")},
@@ -5172,6 +5680,26 @@ function teacherPanel(){
     h("div",{class:"row",style:{justifyContent:"flex-end",gap:"8px",marginTop:"10px"}}, h("button",{class:"btn ghost",onclick:close},"Vazgeç"), h("button",{class:"btn",onclick:open},"Aç"))));
   document.body.append(m); setTimeout(()=>inp.focus(),50);
 }
+function openTeacherBoardQ(modId){
+  let pool=P.mcq.filter(q=>(!modId||q.m===modId)); if(!pool.length) pool=P.mcq.slice();
+  const q=pool[Math.floor(Math.random()*pool.length)];
+  const opts=shuffle(q.o.map((t,j)=>({t,ok:j===0}))), fb=h("div",{class:"id-fb"});
+  const body=h("div",{class:"mini-body"});
+  const m=miniBox(`📺 Tahtada Sınıf Sorusu · ${MOD[q.m]?MOD[q.m].name:""}`,body);
+  const btns=opts.map((o,idx)=>h("button",{class:"mini-item",style:{fontSize:"1rem",padding:"12px"},onclick:()=>{
+    btns.forEach(b=>b.disabled=true); const right=opts.find(x=>x.ok);
+    btns.forEach((b,k)=>{ if(opts[k].ok) b.classList.add("id-right"); else if(opts[k]===o) b.classList.add("id-wrong"); });
+    fb.replaceChildren(h("p",{class:"small "+(o.ok?"id-ok":"id-no"),style:{fontSize:".95rem"}}, o.ok?"✓ Doğru cevap!":"✗ Doğru cevap: "+right.t),
+      q.e? h("p",{class:"small muted",style:{fontSize:".9rem"}},q.e) : null,
+      h("div",{class:"row",style:{gap:"8px",marginTop:"8px"}},
+        h("button",{class:"btn sm",onclick:()=>{ m.remove(); openTeacherBoardQ(modId); }},"🔄 Aynı konudan yeni soru"),
+        h("button",{class:"btn sm ghost",onclick:()=>m.remove()},"Kapat")));
+  }},`${"ABCD"[idx]}) ${o.t}`));
+  body.replaceChildren(
+    q.img? h("img",{class:"id-qimg",src:q.img,alt:"Soru görseli"}) : null,
+    h("p",{class:"mini-task",style:{fontSize:"1.08rem"}},q.q),
+    h("div",{class:"ev-opts"},btns), fb);
+}
 function teacherScreen(live){
   if(!live){ fbTeacherFetch().then(()=>{ if(CUR_TAB==="teacher") teacherScreen(true); }); }
   CUR_TAB="teacher"; const keepY=live? window.scrollY : 0;
@@ -5179,9 +5707,29 @@ function teacherScreen(live){
   const rows=(NET.rows||[]).slice().sort((a,b)=>String(a.nick||"").localeCompare(String(b.nick||""),"tr"));
   const ago=t=>{ if(!t) return "—"; const mi=Math.round((Date.now()-t)/60000); return mi<60? `${mi} dk önce` : mi<1440? `${Math.round(mi/60)} sa önce` : `${Math.round(mi/1440)} gün önce`; };
   const weak=r=>{ const e=Object.entries(r.mods||{}).filter(([m,v])=>v[0]>=5&&MOD[m]).map(([m,v])=>[m,v[1]/v[0]]).sort((a,b)=>a[1]-b[1])[0]; return e? `${MOD[e[0]].name} (%${Math.round(e[1]*100)})` : "—"; };
+  /* Sınıf konu ısı haritası (mevcut r.mods verisinden, yeni Firestore alanı gerekmez) */
+  const agg={};
+  const srcRows=rows.length? rows : (S.answered? [{mods:Object.fromEntries(Object.entries(S.stats||{}).map(([k,v])=>[k,[v.a||0,v.c||0]]))}] : []);
+  srcRows.forEach(r=>{ Object.entries(r.mods||{}).forEach(([m,v])=>{ if(!MOD[m]||!Array.isArray(v)||!(v[0]>0)) return;
+    if(!agg[m]) agg[m]={a:0,c:0}; agg[m].a+=Number(v[0])||0; agg[m].c+=Number(v[1])||0; }); });
+  const heatList=Object.entries(agg).filter(([,v])=>v.a>=3).map(([m,v])=>({id:m,name:MOD[m].name,a:v.a,pct:Math.round(100*v.c/v.a)})).sort((a,b)=>a.pct-b.pct||b.a-a.a);
+  const topWeak=heatList.slice(0,3);
+  const heatPanel=h("section",{class:"panel t-heat"},
+    h("div",{class:"t-heat-top"},
+      h("div",null, h("b",null,"📊 Sınıf Konu Isı Haritası"+(rows.length?"":" (bu cihaz önizlemesi)")),
+        h("p",{class:"small muted",style:{margin:"2px 0 0"}}, topWeak.length? "Derste tekrar önerilen en zayıf 3 konu: "+topWeak.map(x=>`${SHORT[x.id]||x.name} (%${x.pct})`).join(" · ") : "Öğrenciler soru çözdükçe sınıfın konu bazlı doğruluk dağılımı burada oluşur.")),
+      h("button",{class:"btn sm",onclick:()=>openTeacherBoardQ(topWeak[0]&&topWeak[0].id)},"📺 Tahtada Sınıf Sorusu Aç")),
+    heatList.length? h("div",{class:"t-heat-grid"}, heatList.map(x=>{
+      const col=x.pct<55?"#e74c3c":x.pct<75?"#f39c12":"#2ecc71";
+      return h("div",{class:"t-hbar"},
+        h("div",{class:"t-hbar-hd"}, h("span",null,SHORT[x.id]||x.name), h("span",{style:{color:col}},`%${x.pct} (${fmt(x.a)})`)),
+        h("div",{class:"t-hbar-tr"}, h("i",{style:{width:x.pct+"%",background:col}})),
+        h("button",{class:"linkbtn",style:{padding:"2px 0",marginTop:"3px"},onclick:()=>openTeacherBoardQ(x.id)},"Tahtada bu konudan sor →"));
+    })) : null);
   const csv=["Takma ad\tSeviye\tXP\tÇözülen soru\tDoğruluk %\tBugün\tSeri gün\tSon giriş\tEn zayıf bölüm"].concat(rows.map(r=>[r.nick,r.level,r.xp,r.answered,r.acc,tdy(r),r.streak,ago(r.updatedAt),weak(r)].join("\t"))).join("\n");
   screen(h("div",{class:"wrap teacher"},
     h("div",{class:"ghead"}, h("button",{class:"btn ghost",onclick:home},"← Ana sayfa"), h("span",{class:"t"},"👩‍🏫 Öğretmen paneli"), h("span",{class:"small muted"},`${rows.length} öğrenci`)),
+    heatPanel,
     rows.length? null : h("p",{class:"muted"}, FB.want? "Henüz kayıtlı öğrenci yok ya da bağlantı kuruluyor. Birkaç saniye sonra ↻ Yenile’ye bas." : "Öğretmen paneli GitHub sitesinde, Firebase bağlantısıyla çalışır."),
     h("div",{class:"t-scroll"}, h("table",{class:"t-table"}, h("thead",null,h("tr",null,...["Takma ad","Seviye","XP","Soru","Doğruluk","Bugün","Seri","Son giriş","En zayıf bölüm"].map(t=>h("th",null,t)))),
       h("tbody",null, rows.map(r=>h("tr",{class:tdy(r)>=STUDY_GOAL?"ok":""}, h("td",null,String(r.nick||"")+((r.snap&&r.snap.br&&r.snap.br.liman)?" ⚓":"")), h("td",null,String(r.level||"")), h("td",null,fmt(r.xp||0)), h("td",null,fmt(r.answered||0)), h("td",null,`%${r.acc||0}`), h("td",null,`${tdy(r)}/${STUDY_GOAL}`), h("td",null,(r.streak?`🔥 ${r.streak}`:"—")), h("td",null,ago(r.updatedAt)), h("td",null,weak(r))))))),
@@ -5374,7 +5922,7 @@ function cityScreen(){
       h("div",{class:"city-ch"}, h("span",{class:"city-av"},e.avatar), h("div",null, h("b",null,(e.me?"Sen · ":"")+e.nick+(e.bot?" (rakip)":"")), h("p",{class:"small muted"},`${e.level||""} · ${fmt(e.xp)} XP`))),
       h("div",{class:"city-tags"}, h("span",null,"🏙 "+CITY_MODELS[e.model]), h("span",null,"📍 "+zone), e.champ? h("span",null,["","🥇","🥈","🥉"][e.champ]+" Haftanın "+e.champ+".si") : null, e.streak? h("span",null,`🔥 ${e.streak} gün seri`) : null, e.done? h("span",{class:"ok"},"✅ Bugünkü hedef tamam") : null, h("span",null,`🏆 Bu hafta ${fmt(e.weekPts)} lig puanı`)),
       h("div",{class:"row",style:{gap:"8px",flexWrap:"wrap"}},
-        e.me? h("button",{class:"btn",onclick:()=>{ CITY.on=false; clinic(); }},"🏥 Kliniğime git") : (e.snap && e.model>0? h("button",{class:"btn",onclick:()=>{ CITY.on=false; visitClinic(e.nick, e.snap, cityScreen); }},"👀 Kliniğini ziyaret et") : null),
+        e.me? h("button",{class:"btn",onclick:()=>{ CITY.on=false; clinic(); }},"🏥 Kliniğime git") : (e.snap && e.model>0? h("button",{class:"btn",onclick:()=>{ CITY.on=false; visitClinic(e.nick, e.snap, cityScreen, e); }},"👀 Kliniğini ziyaret et") : null),
         e.me? h("button",{class:"btn ghost",onclick:()=>{ CITY.on=false; start("quiz"); }},"⚡ Binamı büyüt: soru çöz") : null,
         (!e.me && !e.bot)? h("button",{class:"btn ghost",onclick:()=>{ socialSend(e,"clap"); }},"👏 Tebrik et") : null,
         (!e.me && !e.bot)? h("button",{class:"btn ghost",onclick:()=>{ socialSend(e,"gift"); }},`🎁 Hediye (${GIFT_COST} 🪙)`) : null),
@@ -5779,7 +6327,7 @@ function deskSection(redraw){
   const price=staffCost("sekreter"), can=n.length<R.max;
   return h("section",{class:"panel desk-sec"},
     h("h3",null,"🛋️ Kabul bankosu"),
-    h("p",{class:"small muted"},`Bankoda ${lanes} sıra açık · kayıt ve ödeme hızı ×${mult.toFixed(2)}. Her sekreter hızı artırır; ikinciden itibaren her biri bankoda yeni bir sıra açar.`),
+    h("p",{class:"small muted"},`Bankoda ${lanes} sıra açık · kayıt ve ödeme hızı ×${mult.toFixed(2)}. Her sekreter hızı artırır; ikinciden itibaren bankoda yeni bir sıra açar (Personel listesindeki Sekreter kadrosuyla ortaktır).`),
     h("div",{class:"desk-row"},
       h("div",{class:"desk-cell"}, h("b",null,"👩‍💼 Banko görevlileri"), h("p",{class:"small muted"},`${n.length}/${R.max} kişi`),
         h("button",{class:"btn sm"+(can?"":" ghost"),disabled:!can,onclick:()=>{ if(staffHire("sekreter")) redraw&&redraw(); }}, can? `İşe al · 🪙 ${fmt(price)}` : "Kadro dolu")),
@@ -5899,6 +6447,112 @@ function resSection(redraw){
 }
 
 /* ---------- 🧰 PROSEDÜR MİNİ OYUNLARI ---------- */
+const CONSULT_CASES=[
+  {id:"cc_endo",ic:"🌀",name:"Murat",age:34,mod:"endo",title:"Akut Apikal Periodontitis Konsültasyonu",
+   complaint:"Sol alt büyük azı dişimde gece uyutmayan zonklayıcı ağrı ve üzerine basınca şiddetli hassasiyet var.",
+   steps:[
+     {t:"1. Muayene & Radyograf",q:"Periapikal radyografta #36 dişin kök ucunda radyolüsensi görülüyor ve perküsyon (+). Hekim işleme başlamadan önce izolasyon için ne hazırlamalısın?",
+      o:["Rubber-dam örtüsü, molar klemp, klemp pensi ve çerçeve","Aljinat kaşığı ve mum kapanış","Davye ve kemik keskisi","Polisaj patı ve kıl fırça"],
+      e:"Endodontik tedavide tükürük kontaminasyonunu ve kanal aleti/NaOCl aspirasyonunu önlemek için rubber-dam izolasyonu ilk adımdır."},
+     {t:"2. Kanal Hazırlığı & İrrigasyon",q:"Giriş kavitesi açıldı ve apeks bulucu ile çalışma boyu belirlendi. Kök kanallarını yıkamak için hekime hangi solüsyon ve iğneyi hazırlarsın?",
+      o:["Sodyum hipoklorit (NaOCl) solüsyonu ve yandan delikli irrigasyon enjektörü","Fosforik asit (%37) şırıngası","Alkol ve kalın uçlu anestezi iğnesi","Öjenol ve lentülo"],
+      e:"NaOCl organik doku çözücü ve antibakteriyel ana irrigasyon solüsyonudur; apikalden taşmaması için yandan delikli iğneyle verilir."},
+     {t:"3. Seans Sonu & Hasta Bilgilendirme",q:"Kanala kalsiyum hidroksit konup geçici dolgu yerleştirildi. Hastayı taburcu ederken hangi bilgiyi vermelisin?",
+      o:["Anestezi geçene kadar bir şey yememesi, geçici dolgu sertleşene dek (ilk 1–2 saat) o tarafla çiğnememesi ve randevusuna zamanında gelmesi","Geçici dolguyu akşam kürdanla çıkarıp açık bırakması","Ağrısı geçerse ikinci seansa hiç gelmesine gerek olmadığı","Sıcak su torbasını yanağının dışından uygulaması"],
+      e:"Geçici dolgunun aşınmaması ve dudak/yanak ısırma yaralanması olmaması için uyuşukluk geçene dek yemek yenmemeli ve tedavi mutlaka tamamlanmalıdır."}
+   ]},
+  {id:"cc_cer",ic:"🦴",name:"Selin",age:24,mod:"cer",title:"Alt Yirmi Yaş Cerrahi Çekim Konsültasyonu",
+   complaint:"Sağ alt en arkadaki 20 yaş dişim yarı gömülü; etrafındaki dişeti şişti ve ağzımı açarken ağrı yapıyor.",
+   steps:[
+     {t:"1. Görüntüleme & Hazırlık",q:"Cerrahi çekim öncesi alt 20 yaş dişinin mandibular kanala (n. alveolaris inferior) komşuluğunu görmek için ilk hangi radyograf değerlendirilir?",
+      o:["Panoramik radyograf (gerekirse ileri değerlendirmede CBCT)","Isırma (bite-wing) radyografı","Sefalometrik radyograf","El-bilek radyografı"],
+      e:"Gömülü alt 3. molarların kök morfolojisi ve mandibular kanalla ilişkisi panoramik radyograf ve şüpheli vakalarda CBCT ile incelenir."},
+     {t:"2. Cerrahi Tepsi Düzeni",q:"Flep kaldırılıp kemik retansiyonu kaldırılacak ve çekim sonrası dikiş atılacak. Cerrahi tepside hangi set eksiksiz olmalıdır?",
+      o:["Bistüri (#15), periost elevatörü, serum soğutmalı cerrahi başlık, bein elevatörü, davye, küret ve portegü-sütür","Rubber-dam, spreader, kağıt kon ve güta-perka","Ölçü kaşığı, aljinat, bol ve spatül","Braket pensi, ark teli ve ligatür"],
+      e:"Gömülü diş cerrahisinde insizyon, mukoperiostal flep, serum fizyolojik irrigasyonlu osteotomi, lüksasyon, soket küretajı ve sütür aletleri sırayla dizilir."},
+     {t:"3. Post-op Kanama & Bakım Eğitimi",q:"Çekim ve sütür tamamlandı, steril gazlı tampon yerleştirildi. Hastaya işlem sonrası hangi talimat verilir?",
+      o:["Tamponu 30 dk sıkıca ısırması, ilk 24 saat tükürmemesi/çalkalamaması, pipet ve sigara kullanmaması, dışarıdan aralıklı soğuk uygulaması","Eve gider gitmez sıcak tuzlu suyla kuvvetlice çalkalayıp pıhtıyı temizlemesi","Kanama durmazsa tamponu her 3 dakikada bir kuru pamukla değiştirmesi","Aynı akşam sıcak çorba içip o tarafla sert gıdalar çiğnemesi"],
+      e:"İlk 24 saat pıhtının bozulmaması (alveolit gelişmemesi) için tükürme, gargara, sıcak gıda ve negatif basınç (pipet/sigara) yasaklanır; dışarıdan soğuk kompres ödemi azaltır."}
+   ]},
+  {id:"cc_abut",ic:"🔩",name:"Kemal",age:52,mod:"abut",title:"İmplant Üstü Vida Gevşemesi Konsültasyonu",
+   complaint:"Bir yıl önce yapılan sağ üst implant üstü porselen dişim çiğnerken hafifçe oynuyor ama ağrım yok.",
+   steps:[
+     {t:"1. Klinik & Radyografik Kontrol",q:"Hekim mobilite kaynağının implantın kendisi mi yoksa üst yapı abutment vidası mı olduğunu ayırt etmek istiyor. Ne hazırlanır?",
+      o:["Periapikal kontrol radyografı ve oklüzal vida giriş kavitesi muayene seti","Sıcak-soğuk vitalite testi ve elektrikli pulpa testi","Aljinat ile tam damak ölçüsü","Periodontal cep boyama solüsyonu"],
+      e:"İmplantlar vital olmadığı için pulpa testi yapılmaz; periapikal radyografta kemik uyumu ve abutment-implant aralığı kontrol edilir."},
+     {t:"2. İmplant Parça & Tork Hazırlığı",q:"Sorunun gevşeyen abutment vidası olduğu görüldü. Vidayı üretici torkunda sıkmak ve giriş kanalını kapatmak için ne hazırlarsın?",
+      o:["Uygun implant tornavidası (hex/torx driver), kalibreli tork anahtarı (raşet), teflon bant ve kompozit dolgu","Kuron sökücü çekiç ve çinko oksit öjenol","Davye ve kök ucu elevatörü","Gutta-perka çözücü ve H-tipi eğe"],
+      e:"Vidalı implant kronlarında vida tork anahtarıyla uygun Ncm değerinde sıkılır, vida başı teflon bantla korunup girişi kompozitle kapatılır."},
+     {t:"3. Oklüzyon Kontrolü & Bakım",q:"Vida sıkıldı ve giriş dolgusu yapıldı. Tekrar gevşemeyi önlemek için son kontrol ve hasta önerisi ne olmalıdır?",
+      o:["Artikülasyon kağıdıyla erken/yüksek temasların kontrol edilmesi ve hastaya arayüz fırçası/süperfloss ile bakım öğretilmesi","Hastaya o tarafla bir daha hiç yemek yememesinin söylenmesi","İmplant çevresini kürdanla temizlemesinin önerilmesi","Kontrol randevularına gerek olmadığının söylenmesi"],
+      e:"Aşırı oklüzal yükler vida gevşemesinin başlıca nedenidir; artikülasyon kağıdıyla temaslar dengelenir ve peri-implant sağlık için arayüz hijyeni öğretilir."}
+   ]},
+  {id:"cc_pedo",ic:"🧒",name:"Efe",age:8,par:"annesi",mod:"pedo",title:"Çocuk Hastada Diş Travması (Avülsiyon)",
+   complaint:"Oğlum okul bahçesinde düştü; üst ön daimî dişi yerinden tamamen fırladı, süt kutusunun içinde getirdik!",
+   steps:[
+     {t:"1. İlk Karşılama & Saklama Kontrolü",q:"Yerinden tamamen çıkan (avülse) daimî kesici dişi hekime teslim ederken tekniker olarak hangi kurala kesinlikle uymalısın?",
+      o:["Dişi kök yüzeyine hiç dokunmadan kuron kısmından tutmak; kök yüzeyindeki periodontal lifleri asla fırçalamamak/kazımamak","Kök yüzeyini kuru gazlı bezle iyice ovalayıp alkolle silmek","Dişi kurutmak için hava spreyiyle 30 saniye kurutmak","Dişi otoklav poşetine koyup steril etmek"],
+      e:"Avülse daimî dişin prognozu kök yüzeyindeki canlı periodontal ligament hücrelerine bağlıdır; diş yalnızca kuronundan tutulur ve serum fizyolojikle nazikçe yıkanır."},
+     {t:"2. Replantasyon & Splint Tepsisi",q:"Hekim dişi soketine yerleştirdikten (replantasyon) sonra komşu dişlere sabitleyecek. Hangi malzemeleri hazırlarsın?",
+      o:["Esnek (semi-rijit) splint teli/fiber şerit, asit jeli, bonding, akışkan kompozit ve radyograf hazırlığı","Sert döküm metal bar ve çinko fosfat siman","Süt dişi çekim davyesi","Tam protez mum duvarlı kaide plağı"],
+      e:"Avülse diş replantasyonundan sonra fizyolojik diş hareketine izin veren esnek (semi-rijit) kompozit-tel splint ile yaklaşık 2 hafta sabitlenir."},
+     {t:"3. Veli Bilgilendirme",q:"İşlem tamamlandı. Çocuğun velisine işlem sonrası bakım için hangisi vurgulanmalıdır?",
+      o:["Tetanoz aşısı kontrolü, 2 hafta yumuşak diyet, yumuşak fırçayla nazik ağız hijyeni ve düzenli vitalite/kanal kontrol randevuları","Splint telini 2 gün sonra evde penseyle çıkarmaları","Çocuğun ön dişleriyle elma ısırarak dişi güçlendirmesi","Diş fırçalamayı 1 ay tamamen bırakması"],
+      e:"Travma açık yaralanma olduğundan tetanoz profilaksisi sorgulanır, yumuşak diyet ve titiz ağız hijyeniyle iyileşme ve pulpa durumu takip edilir."}
+   ]},
+  {id:"cc_prot",ic:"🧪",name:"Ayten",age:67,mod:"olcu",title:"Tam Protez Ölçü ve Kapanış Konsültasyonu",
+   complaint:"Eski tam protezim çok bollaştı, konuşurken düşüyor; yeni protez yaptırmak için geldim.",
+   steps:[
+     {t:"1. Anatomik (İlk) Ölçü Hazırlığı",q:"Dişsiz çenelerden ilk (anatomik) ölçü alınarak çalışma modeli elde edilecek. Hangi kaşık ve ölçü maddesini hazırlarsın?",
+      o:["Dişsiz çeneye uygun kenarları yuvarlak standart kaşık ve aljinat (irreversibl hidrokolloid)","Dişli çene için dik kenarlı delikli kaşık ve mum","Bölümlü kron kaşığı ve geçici siman","Süt dişi flor kaşığı"],
+      e:"Tam dişsiz hastalarda ilk (anatomik) ölçü, dişsiz kret formuna uygun sığ/yuvarlak kenarlı fabrikasyon kaşık ve aljinatla alınır."},
+     {t:"2. Fonksiyonel (İkinci) Ölçü & Kenar Şekillendirme",q:"Laboratuvardan özel (kişisel) akrilik kaşık geldi. Hekim kenar şekillendirme (border molding) ve son ölçü için ne ister?",
+      o:["Yeşil stenç (termoplastik kenar maddesi) / ağır kıvamlı elastomer ve çinko oksit öjenol veya akıcı silikon ölçü maddesi","Yalnızca pembe plak mumu","Kalsiyum hidroksit patı ve kağıt kon","Gümüş amalgam ve matris bandı"],
+      e:"Kişisel kaşıkla önce fonksiyonel kas hareketleriyle kenar şekillendirme (yeşil stenç/elastomer) yapılır, ardından akıcı ölçü maddesiyle net ölçü alınır."},
+     {t:"3. Laboratuvara Gönderim & Dezenfeksiyon",q:"Alınan son ölçü protez laboratuvarına gönderilmeden önce tekniker ne yapmalıdır?",
+      o:["Akan su altında tükürükten arındırıp ölçü maddesine uygun dezenfektanla dezenfekte etmeli ve dezenfekte edildiğini etiketlemelidir","Hiç yıkamadan kuru peçeteye sarıp ertesi gün göndermelidir","Kaynar suda 15 dakika kaynatmalıdır","Doğrudan güneş ışığı alan pencere önünde bekletmelidir"],
+      e:"Çapraz enfeksiyon kontrolü gereği tüm ölçüler klinikten çıkmadan önce yıkanıp uygun dezenfektanla işlemden geçirilir ve laboratuvar fişine not düşülür."}
+   ]}
+];
+function openConsultCase(cc, after){
+  let step=0, okN=0;
+  const body=h("div",{class:"mini-body"});
+  const m=miniBox(`🌟 Konsültasyon · ${cc.title}`, body, ()=>{ after&&after(); });
+  const renderStep=()=>{
+    const stBar=h("div",{class:"consult-steps"}, cc.steps.map((s,idx)=>h("div",{class:"consult-st"+(idx===step?" cur":idx<step?(s._ok?" ok":" no"):"")}, s.t)));
+    if(step>=cc.steps.length){
+      resetDaily(); S.daily.consultN=(S.daily.consultN||0)+1;
+      if(cc._qid && S.cases && Array.isArray(S.cases.q)) S.cases.q=S.cases.q.filter(x=>x.id!==cc._qid);
+      const coins=okN===3?85:okN===2?45:15, xp=okN===3?65:okN===2?35:12, rep=okN===3?5:okN===2?2:-2, lg=okN===3?75:okN===2?35:10;
+      S.coins+=coins; S.xp+=xp; S.daily.gameCoins=(S.daily.gameCoins||0)+coins;
+      noteClinicPayment("patient",coins); leagueAdd(lg);
+      S.clinic.rep=Math.max(0,Math.min(100,clinicRep()+rep));
+      if(okN>=2 && S.cases){ S.cases.solved=(S.cases.solved||0)+1; S.cases.streak=(S.cases.streak||0)+1; }
+      try{ if(okN===3){ confetti(65); clinicActivity(`${cc.title} vakasını 3/3 başarıyla yönetti.`,"🌟"); } fxText(`🌟 +${coins} 🪙`,"#d97706"); sfx(okN>=2?"up":"bad"); liveCoins(); }catch(e){}
+      save(); try{ pushBoard(); }catch(e){}
+      body.replaceChildren(stBar, h("div",{class:"mini-res"},
+        h("div",{class:"mini-score "+(okN===3?"good":okN===2?"ok":"bad")},`${okN} / 3`),
+        h("p",null, okN===3? `Kusursuz konsültasyon! ${cc.name} tedavisinin her aşaması eksiksiz tamamlandı.` : okN===2? "İyi iş! Bir aşamayı gözden geçirerek tam ustalığa ulaşabilirsin." : "Vaka adımlarını tekrar çalışıp yeniden deneyebilirsin."),
+        h("p",{class:"small"},`Kazanç: 🪙 +${coins} · ⭐ +${xp} XP · itibar ${rep>=0?"+"+rep:rep} · lig +${lg}`),
+        h("button",{class:"btn",onclick:()=>{ m.remove(); after&&after(); }},"Tamam")));
+      return;
+    }
+    const cur=cc.steps[step], opts=shuffle(cur.o.map((t,j)=>({t,ok:j===0}))), fb=h("div",{class:"id-fb"});
+    const btns=opts.map(o=>h("button",{class:"mini-item",onclick:()=>{
+      btns.forEach(b=>b.disabled=true); const right=opts.find(x=>x.ok);
+      btns.forEach((b,k)=>{ if(opts[k].ok) b.classList.add("id-right"); else if(opts[k]===o) b.classList.add("id-wrong"); });
+      cur._ok=o.ok; if(o.ok) okN++;
+      try{ const sample=P.mcq.find(q=>q.m===cc.mod); if(sample) rec(sample,o.ok); }catch(e){}
+      fb.replaceChildren(h("p",{class:"small "+(o.ok?"id-ok":"id-no")}, o.ok?"✓ Doğru klinik karar!":"✗ Doğrusu: "+right.t), h("p",{class:"small muted"},cur.e),
+        h("button",{class:"btn sm",onclick:()=>{ step++; renderStep(); }}, step+1<cc.steps.length?"Sonraki aşama →":"Konsültasyon sonucu"));
+    }},o.t));
+    body.replaceChildren(
+      stBar,
+      step===0? h("p",{class:"case-complaint",style:{margin:"4px 0 8px"}},"“"+cc.complaint+"”", cc.par? h("small",{class:"case-by"}," — "+cc.par) : null) : null,
+      h("p",{class:"mini-task"},cur.q), h("div",{class:"ev-opts"},btns), fb);
+  };
+  renderStep();
+}
 const MINI_TRAY={
   kanal:{t:"Kanal tedavisi",ic:"🌀",need:["Rubber-dam","Kanal eğesi","Kağıt kon","Güta perka","Kanal patı","Spreader"],
     wrong:["Davye","Elevatör","Aljinat","Kron makası","Mum spatülü","Artikülatör"]},
@@ -6014,11 +6668,191 @@ function miniHands(redraw){
   body.replaceChildren(ask,bar,grid);
   const m=miniBox("🤝 Dört elli çalışma",body,()=>clearInterval(timer)); next(); return m;
 }
+/* 5 · FDI Diş şeması (odontogram) */
+const FDI_NAMES_ADULT=["","santral (orta) kesici","lateral (yan) kesici","kanin (köpek dişi)","1. küçük azı (premolar)","2. küçük azı (premolar)","1. büyük azı (molar)","2. büyük azı (molar)","3. büyük azı (20 yaş)"];
+const FDI_NAMES_KID=["","süt orta kesici","süt yan kesici","süt kanin","süt 1. azı","süt 2. azı"];
+const FDI_QUAD={1:"Sağ üst daimî",2:"Sol üst daimî",3:"Sol alt daimî",4:"Sağ alt daimî",5:"Sağ üst",6:"Sol üst",7:"Sol alt",8:"Sağ alt"};
+function miniFdi(redraw){
+  const tasks=[];
+  const used=new Set();
+  while(tasks.length<5){
+    const kid=tasks.length>=3;
+    const q=kid? (5+Math.floor(Math.random()*4)) : (1+Math.floor(Math.random()*4));
+    const n=kid? (1+Math.floor(Math.random()*5)) : (1+Math.floor(Math.random()*8));
+    const code=q*10+n; if(used.has(code)) continue; used.add(code);
+    const label=`${FDI_QUAD[q]} ${(kid?FDI_NAMES_KID:FDI_NAMES_ADULT)[n]}`;
+    tasks.push({kid,q,n,code,label,askCode:tasks.length===2||tasks.length===4});
+  }
+  let idx=0, score=0, locked=false;
+  const body=h("div",{class:"mini-body"});
+  const m=miniBox("🦷 FDI Diş şeması (Odontogram)",body);
+  const show=()=>{
+    if(idx>=tasks.length){
+      miniResult(m,"fdi",score,tasks.length, score===tasks.length? "Odontogram kaydın kusursuz!" : "İpucu: Ekranın solu hastanın sağıdır (Üst: 1/5 sağ, 2/6 sol · Alt: 4/8 sağ, 3/7 sol).");
+      redraw&&redraw(); return;
+    }
+    locked=false; const T0=tasks[idx], maxN=T0.kid?5:8;
+    const fb=h("p",{class:"small muted",style:{minHeight:"1.4em",margin:"4px 0"}}, "Klinik şema hastaya karşıdan bakış yönündedir (sol taraf = hastanın sağı). Orta hattan arkaya doğru sayarak dişe dokun.");
+    const mkHalf=(q,rev,low)=>{
+      const nums=[]; for(let k=1;k<=maxN;k++) nums.push(k); if(rev) nums.reverse();
+      return h("div",{class:"fdi-half"}, nums.map(n=>{
+        const code=q*10+n, isMolar=T0.kid?(n>=4):(n>=6);
+        const btn=h("button",{class:"fdi-t"+(low?" low":"")+(isMolar?" molar":""),"data-c":String(code),"aria-label":`Diş ${code}`,onclick:()=>{
+          if(locked) return; locked=true;
+          const ok=code===T0.code;
+          btn.textContent=String(code);
+          if(ok){ score++; btn.classList.add("ok"); try{ sfx("ok"); }catch(e){} fb.className="small id-ok"; fb.textContent=`✓ Doğru! #${T0.code} — ${T0.label}`; }
+          else { btn.classList.add("no"); try{ sfx("bad"); }catch(e){}
+            const rBtn=body.querySelector(`.fdi-t[data-c="${T0.code}"]`); if(rBtn){ rBtn.classList.add("ok"); rBtn.textContent=String(T0.code); }
+            fb.className="small id-no"; fb.textContent=`✗ Seçtiğin #${code}. Doğrusu: #${T0.code} (${T0.label})`; }
+          setTimeout(()=>{ idx++; show(); },1150);
+        }}, T0.askCode? "•" : String(n));
+        return btn;
+      }));
+    };
+    const qUR=T0.kid?5:1, qUL=T0.kid?6:2, qLR=T0.kid?8:4, qLL=T0.kid?7:3;
+    const chart=h("div",{class:"fdi-wrap"},
+      h("div",{class:"fdi-lbl"}, h("span",null,`← Hastanın Sağı (Bölge ${qUR}/${qLR})`), h("span",null,T0.kid?"SÜT DİŞLERİ":"DAİMÎ DİŞLER"), h("span",null,`Hastanın Solu (Bölge ${qUL}/${qLL}) →`)),
+      h("div",{class:"fdi-jaw"}, mkHalf(qUR,true,false), h("div",{class:"fdi-mid"}), mkHalf(qUL,false,false)),
+      h("div",{class:"fdi-sep"}),
+      h("div",{class:"fdi-jaw"}, mkHalf(qLR,true,true), h("div",{class:"fdi-mid"}), mkHalf(qLL,false,true)));
+    const prompt = T0.askCode
+      ? `Hekim: “#${T0.code} numaralı dişe işlem kaydı aç.” (${idx+1}/${tasks.length})`
+      : `Hekim: “${T0.label} dişini şemada işaretle (FDI kodu kaçtır?).” (${idx+1}/${tasks.length})`;
+    body.replaceChildren(h("p",{class:"mini-task"},prompt), chart, fb);
+  };
+  show(); return m;
+}
+/* 6 · Ölçü & siman karıştırma */
+const MINI_MIX=[
+  {t:"Aljinat ölçü maddesi",ic:"🥣",
+   eq:["Lastik bol + geniş ağızlı kıvrık aljinat spatülü","Soğutulmuş cam plak + ince siman spatülü","Metal gode + presel","Porselen godesi + fırça"],
+   tech:["Ölçülü suya tozu ekleyip bol duvarına ezerek hızlı ve kabarcıksız karıştırma","Tozu 6 parçaya bölüp 2 dakika boyunca cam plakta yayma","Lateks eldivenle avuç içinde yuvarlayarak yoğurma"],
+   zone:[36,68], hint:"Kremsi, pürüzsüz ve kaşıktan akmayan homojen kıvam (45 sn)"},
+  {t:"Çinko fosfat yapıştırma simanı",ic:"🧪",
+   eq:["Soğutulmuş kalın cam siman plağı + metal siman spatülü","Lastik alçı bolü + geniş aljinat spatülü","Plastik bardak + ahşap abeslang","Kağıt peçete + ekskavatör"],
+   tech:["Ekzotermik ısıyı dağıtmak için tozu küçük porsiyonlar halinde geniş yüzeyde 60–90 sn karıştırma","Tozun tamamını tek seferde döküp 5 saniyede noktasal karıştırma","Sıcak su banyosu üzerinde ısıtarak karıştırma"],
+   zone:[44,74], hint:"Spatülden 1,5–2 cm uzayarak kopan akıcı yapıştırma kıvamı"},
+  {t:"Cam iyonomer yapıştırma simanı",ic:"💧",
+   eq:["Karıştırma kağıdı / cam plak + plastik veya metal siman spatülü","Lastik bol + alçı spatülü","Amalgam kapsülü + vibratör","Bunsen beki + mum spatülü"],
+   tech:["Tozu 2 eşit parçada likide katıp geniş yaymadan katlayarak 25–30 sn içinde parlak kıvamda bitirme","2 dakika boyunca geniş alana yayarak matlaşana dek ezme","Alkol ekleyerek seyreltme"],
+   zone:[30,60], hint:"Yüzeyi parlak (nemli) görünümünü kaybetmeden uygulama kıvamı"},
+  {t:"Kondansasyon silikonu (Putty yoğun kıvam)",ic:"🧤",
+   eq:["Çıplak temiz el veya pudrasız nitril eldiven (lateks eldivensiz!)","Pudralı lateks muayene eldiveni","İnce siman spatülü ve gode","Pamuk rulo ve presel"],
+   tech:["Baz ve katalizörü renk çizgileri tamamen kaybolup tek renk hamur olana dek 30–45 sn yoğurma","Üzerine su ekleyerek bol içinde çırpma","Bunsen alevinde eriterek karıştırma"],
+   zone:[38,70], hint:"Çizgisiz, tek renk elastik hamur kıvamı (lateks kükürdü sertleşmeyi bozar!)"},
+  {t:"Tip III sert model alçısı",ic:"🗿",
+   eq:["Lastik alçı bolü + sert metal alçı spatülü + vibratör","Cam siman plağı + plastik spatül","Petri kabı + microbrush","Sterilizasyon poşeti + presel"],
+   tech:["Önce suya tozu serperek ıslatma, kabarcıksız spatüle edip vibratörde ölçüye tek noktadan akıtma","Önce kuru tozun üstüne rastgele musluk suyu döküp çalkalama","Hava spreyiyle köpürterek dondurma"],
+   zone:[40,72], hint:"Hava kabarcıksız, akıcı ama yayılmayan pürüzsüz alçı kıvamı"}
+];
+function miniMix(redraw){
+  const items=shuffle(MINI_MIX).slice(0,2);
+  let idx=0, sub=0, score=0, raf=0, pos=0, dir=1;
+  const body=h("div",{class:"mini-body"});
+  const m=miniBox("🥣 Malzeme ve kıvam hazırlama",body,()=>cancelAnimationFrame(raf));
+  const show=()=>{
+    cancelAnimationFrame(raf);
+    if(idx>=items.length){
+      miniResult(m,"mix",score,items.length*3, score>=5? "Klinik ve laboratuvar malzemelerinde tam kıvam!" : "Her malzemenin karıştırma ekipmanı ve çalışma süresi farklıdır.");
+      redraw&&redraw(); return;
+    }
+    const M0=items[idx];
+    if(sub===0){
+      const opts=shuffle(M0.eq.map((t,j)=>({t,ok:j===0})));
+      body.replaceChildren(
+        h("p",{class:"small muted"},`Malzeme ${idx+1}/${items.length} · Adım 1/3: Doğru ekipman`),
+        h("p",{class:"mini-task"},`${M0.ic} ${M0.t} hazırlanacak. Hangi karıştırma ekipmanını seçersin?`),
+        h("div",{class:"ev-opts"}, opts.map(o=>h("button",{class:"mini-item",onclick:()=>{
+          if(o.ok){ score++; try{ sfx("ok"); }catch(e){} toast("✓ Doğru ekipman!"); } else { try{ sfx("bad"); }catch(e){} toast("✗ Doğrusu: "+M0.eq[0]); }
+          sub=1; show();
+        }},o.t))));
+      return;
+    }
+    if(sub===1){
+      const opts=shuffle(M0.tech.map((t,j)=>({t,ok:j===0})));
+      body.replaceChildren(
+        h("p",{class:"small muted"},`Malzeme ${idx+1}/${items.length} · Adım 2/3: Karıştırma tekniği`),
+        h("p",{class:"mini-task"},`${M0.ic} ${M0.t} için doğru karıştırma tekniği hangisidir?`),
+        h("div",{class:"ev-opts"}, opts.map(o=>h("button",{class:"mini-item",onclick:()=>{
+          if(o.ok){ score++; try{ sfx("ok"); }catch(e){} toast("✓ Doğru teknik!"); } else { try{ sfx("bad"); }catch(e){} toast("✗ Doğrusu: "+M0.tech[0]); }
+          sub=2; show();
+        }},o.t))));
+      return;
+    }
+    pos=8; dir=1; let last=performance.now(), stopped=false;
+    const needle=h("div",{class:"mix-needle",style:{left:"8%"}});
+    const gauge=h("div",{class:"mix-gauge"}, h("div",{class:"mix-zone",style:{left:M0.zone[0]+"%",width:(M0.zone[1]-M0.zone[0])+"%"}}), needle);
+    const step=(now)=>{ if(stopped) return; const dt=Math.min(.05,(now-last)/1000); last=now;
+      pos+=dir*dt*105; if(pos>=96){ pos=96; dir=-1; } if(pos<=2){ pos=2; dir=1; }
+      needle.style.left=pos.toFixed(1)+"%"; raf=requestAnimationFrame(step); };
+    raf=requestAnimationFrame(step);
+    body.replaceChildren(
+      h("p",{class:"small muted"},`Malzeme ${idx+1}/${items.length} · Adım 3/3: Kıvam ve çalışma süresi`),
+      h("p",{class:"mini-task"},`${M0.ic} ${M0.t} karıştırılıyor — ibre yeşil ideal kıvam aralığındayken durdur!`),
+      h("p",{class:"small muted"},M0.hint),
+      gauge,
+      h("button",{class:"btn mini-go",onclick:()=>{
+        if(stopped) return; stopped=true; cancelAnimationFrame(raf);
+        const ok=pos>=M0.zone[0] && pos<=M0.zone[1];
+        if(ok){ score++; try{ sfx("ok"); }catch(e){} toast("✨ Tam kıvamında!"); }
+        else { try{ sfx("bad"); }catch(e){} toast(pos<M0.zone[0]?"Çok akıcı / az karıştı!":"Sertleşmeye başladı (geç kaldın)!"); }
+        setTimeout(()=>{ idx++; sub=0; show(); },650);
+      }},"🥄 Kıvam tamam — teslim et!"));
+  };
+  show(); return m;
+}
+/* 7 · Tıbbi atık ayrıştırma */
+const MINI_WASTE=[
+  {t:"Kullanılmış anestezi iğnesi (karpül ucu)",ic:"💉",b:"sari",e:"İğne uçları kapağı kapatılmadan doğrudan sarı kesici-delici kutuya atılır."},
+  {t:"15 numara cerrahi bistüri ucu",ic:"🔪",b:"sari",e:"Bistüri uçları portegü/pens yardımıyla sarı kesici-delici kutuya bırakılır."},
+  {t:"Kırık kanal eğesi / tirnerf",ic:"🪛",b:"sari",e:"Delici endodontik eğeler poşeti yırtacağından sarı kesici-delici kutuya atılır."},
+  {t:"Atravmatik sütür iğnesi",ic:"🪡",b:"sari",e:"Dikiş iğneleri işlem bitiminde sarı kesici-delici atık kutusuna atılır."},
+  {t:"Çatlamış boş lokal anestezik cam karpülü",ic:"🧪",b:"sari",e:"Kırık/çatlak ilaç ampul ve karpülleri sarı kesici-delici atık kutusuna atılır."},
+  {t:"Kanlı gazlı bez (spanç) ve pamuk rulo",ic:"🩸",b:"kirmizi",e:"Kan ve tükürükle kontamine yumuşak sarflar kırmızı enfekte tıbbi atık torbasına atılır."},
+  {t:"Çekilmiş enfekte yirmi yaş dişi",ic:"🦷",b:"kirmizi",e:"Çekilmiş dişler (amalgamsız doku atığı) kırmızı tıbbi atık torbasına ayrılır."},
+  {t:"Kan/tükürük bulaşmış tek kullanımlık aspiratör ucu",ic:"🌀",b:"kirmizi",e:"Ağız içi sıvılarla temas etmiş tek kullanımlık plastik uçlar kırmızı tıbbi atığa gider."},
+  {t:"Hasta muayenesinde kullanılmış kontamine eldiven",ic:"🧤",b:"kirmizi",e:"Hasta ağzıyla temas eden kontamine eldivenler kırmızı tıbbi atık torbasına atılır."},
+  {t:"Hasta gelmeden önce açılmış temiz eldiven kutusu kartonu",ic:"📦",b:"mavi",e:"Kan veya vücut sıvısı bulaşmamış kağıt/karton ambalajlar mavi ambalaj/evsel atığa ayrılır."},
+  {t:"Steril setin işlem öncesi açılan temiz dış kağıt ambalajı",ic:"📄",b:"mavi",e:"Kontamine olmamış dış ambalaj atıkları tıbbi atığa karıştırılmaz; evsel/geri dönüşüme atılır."},
+  {t:"Sekreter bankosundaki temiz müsvedde kağıt",ic:"🗒️",b:"mavi",e:"Klinik dışı idari kağıt atıklar mavi geri dönüşüm / evsel atık kutusuna atılır."}
+];
+function miniWaste(redraw){
+  const list=shuffle(MINI_WASTE).slice(0,9);
+  let i=0, score=0;
+  const body=h("div",{class:"mini-body"});
+  const fb=h("p",{class:"small muted",style:{minHeight:"1.4em",margin:"6px 0 0"}},"İşlem bitti! Tepsideki her atığı doğru renkli kutuya ayrıştır.");
+  const m=miniBox("☣️ Tıbbi atık ayrıştırma",body);
+  const pick=bin=>{
+    const cur=list[i]; if(!cur) return;
+    const ok=cur.b===bin;
+    if(ok){ score++; try{ sfx("ok"); }catch(e){} fb.className="small id-ok"; fb.textContent="✓ Doğru! "+cur.e; }
+    else { try{ sfx("bad"); }catch(e){} fb.className="small id-no"; fb.textContent="✗ Yanlış kutu! "+cur.e; }
+    i++;
+    if(i>=list.length){ setTimeout(()=>{ miniResult(m,"waste",score,list.length, score===list.length? "Sıfır hata ile enfeksiyon kontrolü!" : "Sarı: kesici-delici · Kırmızı: kan/tükürük bulaşlı tıbbi atık · Mavi: temiz ambalaj."); redraw&&redraw(); },550); }
+    else draw();
+  };
+  const draw=()=>{
+    const cur=list[i];
+    body.replaceChildren(
+      h("p",{class:"small muted"},`Atık ${i+1} / ${list.length} · Doğru: ${score}`),
+      h("div",{class:"waste-card"}, h("span",{style:{fontSize:"2.1rem"}},cur.ic), h("b",null,cur.t)),
+      h("div",{class:"waste-bins"},
+        h("button",{class:"w-bin sari",onclick:()=>pick("sari")}, h("span",{class:"wb-ic"},"🟨"), "Sarı Kutu", h("small",null,"Kesici-delici")),
+        h("button",{class:"w-bin kirmizi",onclick:()=>pick("kirmizi")}, h("span",{class:"wb-ic"},"🟥"), "Kırmızı Torba", h("small",null,"Enfekte tıbbi")),
+        h("button",{class:"w-bin mavi",onclick:()=>pick("mavi")}, h("span",{class:"wb-ic"},"🟦"), "Mavi / Evsel", h("small",null,"Temiz ambalaj"))),
+      fb);
+  };
+  draw(); return m;
+}
 const MINI_GAMES=[
-  {k:"tray",ic:"🧰",t:"Alet tepsisi",d:"Tedaviye uygun aletleri tepsiye koy.",fn:miniTray},
+  {k:"tray",ic:"🧰",t:"Alet tepsisi hazırlama",d:"Tedaviye uygun aletleri tepsiye koy.",fn:miniTray},
   {k:"steril",ic:"♨️",t:"Sterilizasyon zinciri",d:"Basamakları doğru sıraya diz.",fn:miniSteril},
   {k:"xray",ic:"🩻",t:"Röntgen hizalama",d:"Doğru dikey açıyı bul, net görüntü al.",fn:miniXray},
-  {k:"hands",ic:"🤝",t:"Dört elli çalışma",d:"İstenen aleti zamanında uzat.",fn:miniHands}];
+  {k:"hands",ic:"🤝",t:"Dört elli çalışma",d:"İstenen aleti zamanında uzat.",fn:miniHands},
+  {k:"fdi",ic:"🦷",t:"Diş şeması (FDI)",d:"Yetişkin ve süt dişlerini şemada doğru işaretle.",fn:miniFdi},
+  {k:"mix",ic:"🥣",t:"Malzeme hazırlama",d:"Aljinat, siman ve alçıyı doğru ekipman ve kıvamla hazırla.",fn:miniMix},
+  {k:"waste",ic:"☣️",t:"Tıbbi atık ayrıştırma",d:"Kesici-delici, tıbbi ve ambalaj atıklarını doğru kutuya ayır.",fn:miniWaste}];
 function miniSection(redraw){
   const M=miniState(), day=localDayKey();
   return h("section",{class:"panel mini-sec"},
@@ -6231,7 +7065,7 @@ const CAREER=[
  {rank:"Öğrenci",t:"İlk gün",ic:"🎒",
   intro:"Hoş geldin! Ben Defne Hoca, bu dönem senin klinik danışmanınım. İlk gün her şey biraz karışık gelir; önce temel bilgileri tazeleyelim, sonra aletleri tanıyalım.",
   outro:"Harika bir başlangıç! Artık stajyerimizsin. Yarın seni sterilizasyon ünitesine alıyorum.",
-  obj:[{k:"mod",mods:null,n:10,t:"Herhangi bir konudan 10 doğru cevap"},{k:"mini",game:"tray",pct:50,t:"Alet tepsisi oyununda en az %50"}],
+  obj:[{k:"mod",mods:null,n:10,t:"Herhangi bir konudan 10 doğru cevap"},{k:"mini",game:"tray",pct:50,t:"Alet tepsisi hazırlama oyununda en az %50"}],
   exam:{mods:["steril","asistan"],n:5}},
  {rank:"Stajyer",t:"Sterilizasyon zinciri",ic:"♨️",
   intro:"Kliniğin kalbi sterilizasyondur. Bir aletin yanlış sırayla işlenmesi bütün hastaları riske atar. Zinciri ezbere bilmeni istiyorum.",
@@ -6373,17 +7207,18 @@ function prestigeAsk(redraw){
   fill(); miniBox("⭐ Kliniği devret",body);
 }
 function prestigeSection(redraw){
-  const P2=prestigeState(), ready=prestigeReady(), D=prestigeDistrict(), c=S.clinic;
+  const P2=prestigeState(), ready=prestigeReady(), isBranch=typeof brCur==="function" && brCur()!=="ana", BCity=(typeof brCity==="function")?brCity():null, D=prestigeDistrict(), c=S.clinic;
   const need=[];
   if(Number(c.buildTier)<CLINIC_BUILDS.length) need.push(`inşaat ${c.buildTier||0}/${CLINIC_BUILDS.length}`);
   if(Number(c.landTier)<1) need.push("en az 2. arsa");
   if((c.invested||0)<30000) need.push(`yatırım ${fmt(c.invested||0)}/30.000`);
   return h("section",{class:"panel pr-sec"},
     h("div",{class:"pr-top"}, h("span",{class:"pr-star"},"⭐".repeat(Math.min(5,P2.stars))||"☆"),
-      h("div",null, h("b",null,`${D.ic} ${D.t} kliniği`), h("p",{class:"small muted"},`${P2.stars} prestij yıldızı · gelir ×${prestigeIncomeMult().toFixed(2)} · hasta hızı ×${prestigeSpeed().toFixed(2)}`))),
-    h("p",{class:"small muted"},D.d),
-    ready? h("button",{class:"btn",onclick:()=>prestigeAsk(redraw)},`⭐ Kliniği devret (+${prestigeGain()} yıldız)`)
-         : h("p",{class:"small"},`Devretmek için: ${need.join(" · ")}`),
+      h("div",null, h("b",null, isBranch && BCity ? `${BCity.ic} ${BCity.t} şubesi` : `${D.ic} ${D.t} kliniği`), h("p",{class:"small muted"},`${P2.stars} prestij yıldızı · gelir ×${prestigeIncomeMult().toFixed(2)} · hasta hızı ×${prestigeSpeed().toFixed(2)}`))),
+    h("p",{class:"small muted"}, isBranch && BCity ? BCity.d : D.d),
+    isBranch? h("p",{class:"small muted"},"Prestij yıldızı bonusları bu şubede de geçerlidir. Klinik devretme işlemi Ana Şehir kliniğinden yapılır.")
+      : ready? h("button",{class:"btn",onclick:()=>prestigeAsk(redraw)},`⭐ Kliniği devret (+${prestigeGain()} yıldız)`)
+      : h("p",{class:"small"},`Devretmek için: ${need.join(" · ")}`),
     (P2.history||[]).length? h("details",{class:"ss-acc"}, h("summary",null,`🏢 Şube geçmişi (${P2.history.length})`),
       h("div",{class:"pr-hist"}, P2.history.map(x=>{ const DD=DISTRICTS[x.district]||DISTRICTS.mahalle; return h("div",{class:"pr-h"}, h("span",null,DD.ic), h("b",null,DD.t), h("span",{class:"small muted"},`yatırım 🪙 ${fmt(x.invested)} · +${x.stars} ⭐ · ${new Date(x.at).toLocaleDateString("tr-TR")}`)); }))) : null);
 }
@@ -6393,21 +7228,26 @@ const GIFT_COST=50, GIFT_GET=60, GIFT_SEND_DAY=3, GIFT_GET_DAY=300;
 function socialState(){ if(!S.social) S.social={sent:[],claimed:{},day:"",sentToday:0,gotToday:0,claps:0,log:[]}; const so=S.social; const dk=localDayKey(); if(so.day!==dk){ so.day=dk; so.sentToday=0; so.gotToday=0; } return so; }
 function socialOutbox(){ const so=socialState(), wk=Date.now()-7*86400000; so.sent=(so.sent||[]).filter(x=>x.at>wk).slice(-15); return so.sent; }
 function socialSend(e,kind){
-  const so=socialState(); if(DEMO){ toast("Demoda gönderim yapılmaz; gerçek hesapta çalışır."); return false; }
+  const so=socialState(); if(DEMO){ if(kind!=="consult") toast("Demoda gönderim yapılmaz; gerçek hesapta çalışır."); return false; }
   if(!e||e.bot||e.me){ return false; }
   const today=localDayKey();
   if(kind==="clap" && so.sent.some(x=>x.to===e.id&&x.k==="clap"&&x.d===today)){ toast("Bugün bu arkadaşını zaten tebrik ettin."); return false; }
+  if(kind==="consult" && so.sent.some(x=>x.to===e.id&&x.k==="consult"&&x.d===today)) return false;
   if(kind==="gift"){ if(so.sentToday>=GIFT_SEND_DAY){ toast(`Günde en fazla ${GIFT_SEND_DAY} hediye gönderebilirsin.`); return false; } if(S.coins<GIFT_COST){ toast("Yeterli jetonun yok."); return false; } S.coins-=GIFT_COST; so.sentToday++; }
-  so.sent.push({id:Date.now().toString(36)+Math.floor(Math.random()*999),to:e.id,k:kind,n:kind==="gift"?GIFT_GET:0,at:Date.now(),d:today,from:String(S.nick||"").slice(0,24)});
+  so.sent.push({id:Date.now().toString(36)+Math.floor(Math.random()*999),to:e.id,k:kind,n:kind==="gift"?GIFT_GET:kind==="consult"?25:0,at:Date.now(),d:today,from:String(S.nick||"").slice(0,24)});
   socialOutbox(); save(); pushBoard();
-  try{ fxText(kind==="gift"?"🎁 Gönderildi":"👏 Tebrik edildi","#1c7562"); sfx("ok"); }catch(e2){}
-  toast(kind==="gift"? `🎁 ${e.nick} için hediye gönderildi (${GIFT_GET} 🪙).` : `👏 ${e.nick} tebrik edildi!`); return true;
+  if(kind!=="consult"){
+    try{ fxText(kind==="gift"?"🎁 Gönderildi":"👏 Tebrik edildi","#1c7562"); sfx("ok"); }catch(e2){}
+    toast(kind==="gift"? `🎁 ${e.nick} için hediye gönderildi (${GIFT_GET} 🪙).` : `👏 ${e.nick} tebrik edildi!`);
+  }
+  return true;
 }
 function socialScan(){
   if(DEMO||!NET.rows||!NET.uid) return; const so=socialState(); const wk=Date.now()-7*86400000; const got=[];
   NET.rows.forEach(r=>{ const sent=(r.snap&&r.snap.sent)||[]; sent.forEach(x=>{ if(!x||x.to!==NET.uid||so.claimed[x.id]||x.at<wk) return;
     so.claimed[x.id]=Date.now();
-    if(x.k==="gift"){ const room=Math.max(0,GIFT_GET_DAY-so.gotToday); const n=Math.min(room,Number(x.n)||0); if(n>0){ S.coins+=n; so.gotToday+=n; } got.push(`🎁 ${x.from||r.nick} sana ${n} jeton gönderdi`); }
+    if(x.k==="gift"||x.k==="consult"){ const room=Math.max(0,GIFT_GET_DAY-so.gotToday); const n=Math.min(room,Number(x.n)||0); if(n>0){ S.coins+=n; so.gotToday+=n; }
+      got.push(x.k==="consult"? `🤝 ${x.from||r.nick} kliniğinde misafir konsültasyon çözdü (+${n} jeton)` : `🎁 ${x.from||r.nick} sana ${n} jeton gönderdi`); }
     else { so.claps++; got.push(`👏 ${x.from||r.nick} seni tebrik etti`); } }); });
   const cut=Date.now()-14*86400000; Object.keys(so.claimed).forEach(k=>{ if(so.claimed[k]<cut) delete so.claimed[k]; });
   if(got.length){ so.log=got.map(t=>({t,at:Date.now()})).concat(so.log||[]).slice(0,20); save(); got.slice(0,3).forEach((t,i)=>setTimeout(()=>toast(t),i*1600)); try{ liveCoins(); }catch(e){} }
@@ -6640,6 +7480,7 @@ function askGame(kind){
       if(ok){ g.streak++; g.maxStreak=Math.max(g.maxStreak,g.streak); g.correct++; if((it.d||2)===3) g.hardOK=(g.hardOK||0)+1; pts = DIFF_BASE[it.d||2] + Math.round(Math.min(left,LIM)*2) + Math.min(50,(g.streak-1)*10); g.score+=pts; g.bump(pts); }
       else { if(!shieldSave(g)) g.streak=0; g.bump(0); }
       g.results[g.i]=ok; rec(BYID[it.id]||it, ok); pr.replaceWith(pr = probe(g,g.qs.length));
+      if(it.hideMod){ try{ mDotEl.replaceWith(modDot(it.m)); mNameEl.textContent=MOD[it.m].name; }catch(e){} }
       card.classList.add("answered"); g.log.push({q:it.q, img:it.img||(it.oimg&&it.oimg[it.o[0]]), your: j>=0?opts[j].t:"Süre doldu", right: it.o[0], ok, e:it.e, m:it.m});
       fbBox.replaceChildren(h("div",{class:"fb"+(ok?"":" no")}, h("b",null, ok? `Doğru! +${pts}` + ((it.d||2)===3?" (zor soru)":"") + (g.streak>1?` (seri ×${g.streak})`:"") : (j<0?"Süre doldu.":"Yanlış.")+` Doğrusu: ${it.o[0]}`), it.e),
         h("div",{class:"next"}, h("button",{class:"btn",id:"nx",onclick:nextQ}, g.i+1<g.qs.length?"Sonraki":"Sonuçları gör")));
@@ -6647,8 +7488,10 @@ function askGame(kind){
     }
     function nextQ(){ g.i++; if(g.i<g.qs.length) q(); else finish(g); }
     let pr = probe(g,g.qs.length);
+    const mDotEl = it.hideMod ? h("span",{class:"dot",style:{background:"var(--steel-3)"}}) : modDot(it.m);
+    const mNameEl = h("span",null, it.hideMod ? "Klinik dal sorusu" : MOD[it.m].name);
     const card = h("div",{class:"qcard"},
-      h("div",{class:"qmeta"}, modDot(it.m), MOD[it.m].name, ` · ${g.i+1}/${g.qs.length}`, diffChip(it.d)),
+      h("div",{class:"qmeta"}, mDotEl, mNameEl, ` · ${g.i+1}/${g.qs.length}`, diffChip(it.d)),
       it.img ? h("div",{class:"qimg"}, h("img",{src:it.img, alt:"Tanınacak alet ya da malzeme fotoğrafı"})) : null,
       h("p",{class:"qtext"}, it.q),
       h("div",{class:"opts"+(it.oimg?" imgopts":"")}, btns),
@@ -7036,7 +7879,7 @@ function finish(g){
 .id-tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .id-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .id-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;text-align:center}
-.id-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#fff}
+.id-card img{display:block;width:100%;aspect-ratio:1;object-fit:contain;padding:3px;border-radius:8px;background:#fff}
 .id-card .id-q{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:8px;background:repeating-linear-gradient(45deg,var(--surface-2) 0 8px,var(--surface) 8px 16px);font-size:2rem;color:var(--ink-2)}
 .id-card .id-nm{font-size:.74rem;line-height:1.2;min-height:2.4em;overflow:hidden}
 .id-card.r2{border-color:#3498db}.id-card.r3{border-color:#9b59b6;box-shadow:0 0 0 2px color-mix(in srgb,#9b59b6 30%,transparent)}
@@ -7045,7 +7888,7 @@ function finish(g){
 .id-rar{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--surface-2)}
 .id-rar.r2{background:#d6eaf8;color:#1b4f72}.id-rar.r3{background:#e8daef;color:#5b2c6f}
 .id-new{display:flex;gap:8px;overflow-x:auto;margin-top:8px;justify-content:center;flex-wrap:wrap}
-.id-new img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid var(--accent);background:#fff}
+.id-new img{display:block;width:64px;height:64px;object-fit:contain;padding:3px;border-radius:10px;border:2px solid var(--accent);background:#fff}
 .id-newbox{margin-top:14px;padding:12px;border-radius:var(--r-m);background:var(--accent-soft)}
 `;
   const st=document.createElement("style"); st.textContent=css; document.head.append(st);
@@ -7361,7 +8204,7 @@ function idBranchQ(it){
   if(P.img.some(x=>x.a===it.a && idSecOf(x.m)!==sec)) return null;
   const others=shuffle(SECTIONS.filter(sc=>sc!==sec && !sc.mods.every(m=>ID_BR_SKIP.has(m)))).slice(0,3);
   if(others.length<3) return null;
-  return {id:it.id, m:it.m, kind:"name", q:"Bu alet ya da malzeme hangi klinik dalın tedavilerinde kullanılır?", img:it.src,
+  return {id:it.id, m:it.m, kind:"name", hideMod:true, q:"Bu alet ya da malzeme hangi klinik dalın tedavilerinde kullanılır?", img:it.src,
     o:[sec.name, ...others.map(sc=>sc.name)], h:`Adı: ${it.a}`, e:`${it.a} → ${sec.name}. ${it.d}`};
 }
 const _idIQ0=imgQuestion0;
@@ -7389,7 +8232,7 @@ imgQuestion0=function(it,forced){
   .quest-bar i,.xpbar i,.id-hub .quest-bar i{animation:idGrow .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:left center}
   @keyframes idGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   .id-card{animation:idFlip .55s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:calc(var(--i,0)*70ms)}
-  @keyframes idFlip{from{transform:perspective(600px) rotateY(90deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
+  @keyframes idFlip{from{transform:perspective(600px) rotateY(90deg) scale(.85);opacity:0}to{transform:perspective(600px) rotateY(0deg) scale(1);opacity:1}}
   .id-card.r3:not(.lock)::after,.id-card.r2:not(.lock)::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;
     background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:idShine 3.2s ease-in-out infinite}
   .id-card.r2:not(.lock)::after{animation-duration:5s;opacity:.6}
@@ -7721,7 +8564,7 @@ const ID_BOSSES=[
 const ID_BOSS_HP0=1500, ID_BOSS_HPN=1000, ID_BOSS_MIN=150;
 BADGES.push({id:"boss",t:"Zorlu hasta avcısı",d:"Sınıfça haftanın zorlu hastasını yen, ödül payını al"});
 function idBossDef(wk){ wk=wk||weekKey(); const n=parseInt(String(wk).split("H")[1]||"0",10)+parseInt(wk,10); return ID_BOSSES[n%ID_BOSSES.length]; }
-function idBoss(){ const I=idS(), wk=weekKey(); if(!I.boss2 || I.boss2.wk!==wk) I.boss2={wk,dmg:0,claimed:false,best:0}; return I.boss2; }
+function idBoss(){ const I=idS(), wk=weekKey(); if(!I.boss2 || I.boss2.wk!==wk) I.boss2={wk,dmg:0,claimed:false,best:0}; if(!Number.isFinite(I.boss2.dmg)) I.boss2.dmg=0; if(!Number.isFinite(I.boss2.best)) I.boss2.best=0; return I.boss2; }
 function idBossClass(){
   const wk=weekKey(); return (NET.rows||[]).filter(r=>r.id!==NET.uid && r.bossWk===wk && (Number(r.bossDmg)||0)>0)
     .map(r=>({nick:String(r.nick||"Adsız").slice(0,24),av:String(r.avatar||"🦷").slice(0,8),dmg:Number(r.bossDmg)||0}));
@@ -7732,7 +8575,7 @@ function idBossInfo(){
   const top=cl.concat([{nick:(S.nick||"Sen")+" (sen)",av:S.avatar||"🦷",dmg:B.dmg,me:true}]).filter(r=>r.dmg>0).sort((a,b)=>b.dmg-a.dmg);
   return {B,D:idBossDef(),hp,total,left,dead:left<=0,n,top};
 }
-function idBossDmgOf(item){ if(!item) return 0; const D=idBossDef(); const d=Math.max(1,Math.min(3,item.d||2)); return 10*d*(D.mods.includes(item.m)?2:1); }
+function idBossDmgOf(item){ if(!item) return 0; const D=idBossDef(); const raw=(Number.isFinite(item.d)&&item.d>0)?item.d:(item.src?imgDiff(item,"name"):2); const d=Math.max(1,Math.min(3,raw)); return 10*d*(D.mods.includes(item.m)?2:1); }
 let idBossGame=0;
 const _idRecBoss=rec;
 rec=function(item,ok){
@@ -8423,7 +9266,7 @@ function homeTabs(){
   const mv=(k,el)=>{ if(el && vis(el)) P[k].append(el); };
   const byH3=t=>qa("section.panel").find(e=>{ const x=e.querySelector("h3"); return x && x.textContent.includes(t); });
   /* Sınav */
-  mv("sinav",q(".study-card")); P.sinav.append(hero);
+  mv("sinav",q(".study-card")); mv("sinav",q(".rx-card")); P.sinav.append(hero);
   const games=q(".cols>section"); const study=games&&games.querySelector(".study-sec"); if(games) P.sinav.append(games);
   /* Eğitim */
   mv("egitim",q(".cr-card")); mv("egitim",q(".quest-card")); if(study) P.egitim.append(study);
