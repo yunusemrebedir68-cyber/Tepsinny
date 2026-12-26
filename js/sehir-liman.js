@@ -1,18 +1,137 @@
 /* Tepsi · Mavi Liman (sahil şehri) – yalnızca bu şehre girildiğinde yüklenir.
    clinicEnv(A): şube kliniğinin çevresi (deniz, rıhtım, iskele, yatlar, gemi, deniz feneri, palmiyeler)
-   cityMap(...): sınıfın Mavi Liman şubelerini gösteren sahil şehri haritası */
+   Mavi Liman haritası js/sehir.js içindedir: ana şehirle aynı motoru, kamerayı ve etiketleri kullanır. */
 (function(){
 "use strict";
 const R = window.TEPSI_SEHIR = window.TEPSI_SEHIR || {};
 
-/* ---------- ortak: dalga dokusu ---------- */
+/* K50 · Sahil çizimi. Ortak sığlık, renklendirme, yuvarlak geometri ve gruplama. */
 function waterTex(T){
-  const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d");
-  x.fillStyle="#2f8fb8"; x.fillRect(0,0,128,128);
-  for(let i=0;i<70;i++){ const px=Math.random()*128, py=Math.random()*128, w=6+Math.random()*16;
-    x.strokeStyle=`rgba(255,255,255,${.08+Math.random()*.14})`; x.lineWidth=1.2; x.beginPath(); x.moveTo(px,py); x.quadraticCurveTo(px+w/2,py-2,px+w,py); x.stroke(); }
-  const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.encoding=T.sRGBEncoding; return t; }
-
+  const c=document.createElement("canvas"); c.width=c.height=512; const x=c.getContext("2d");
+  x.fillStyle="#d0eef1"; x.fillRect(0,0,512,512);
+  let seed=37; const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let i=0;i<148;i++){
+    const a=rand()*512,b=rand()*512;
+    x.fillStyle=i<90?"#ffffff40":"#75cfed24";
+    x.beginPath(); x.ellipse(a,b,5+rand()*20,1+rand()*5,0,0,Math.PI*2); x.fill();
+    if(i<76){ x.fillStyle="#fff"; x.beginPath(); x.ellipse(a,b+1,5+rand()*12,.9+rand()*1.4,0,0,Math.PI*2); x.fill(); }
+  }
+  const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.encoding=T.sRGBEncoding; return t;
+}
+function bayWater(T,scene,night,x0,x1,z0,z1){
+  const W=Math.max(420,x1-x0+240),cx=(x0+x1)/2;
+  const tex=waterTex(T);tex.repeat.set(W/16,28);
+  // Kıyıdaki iki metrelik renk geçişlerini koru. Açık deniz sabit renkte.
+  const nx=Math.ceil((x1-x0+72)/2),nz=Math.ceil((z1-z0+72)/2);
+  const geo=new T.PlaneGeometry(W,420,nx+2,nz+2);
+  geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position, colors=new Float32Array(pos.count*3);
+  const palette=(night?["#62e3db","#218aa0","#16557d","#153a63"]:["#dcffef","#77f5dc","#2ac6d5","#158bbf"]).map(c=>new T.Color(c).convertSRGBToLinear());
+  const col=new T.Color();
+  for(let i=0;i<pos.count;i++){
+    const ix=i%(nx+3),iz=Math.floor(i/(nx+3));
+    const x=ix===0?cx-W/2:ix===nx+2?cx+W/2:x0-36+(ix-1)*(x1-x0+72)/nx;
+    const z=iz===0?-210:iz===nz+2?210:z0-36+(iz-1)*(z1-z0+72)/nz;
+    pos.setXYZ(i,x-cx,0,z);geo.attributes.uv.setXY(i,.5+(x-cx)/W,.5-z/420);
+    const d=Math.max(0,Math.hypot(Math.max(x0-x,0,x-x1),Math.max(z0-z,0,z-z1))+.55*Math.sin(x*.84+z*.57)+.32*Math.cos(z*1.4));
+    const a=d<3?0:d<11?1:2; col.copy(palette[a]).lerp(palette[a+1],Math.min(1,(d-[0,3,11][a])/[3,8,23][a]));
+    col.toArray(colors,i*3);
+  }
+  geo.setAttribute("color",new T.BufferAttribute(colors,3));
+  const sea=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,vertexColors:true,toneMapped:false}));
+  sea.position.set(cx,-.32,0);sea.userData.dyn=true;scene.add(sea);
+  return tex;
+}
+function kit(T,M){
+  const cache=new Map(), saved=(id,fn)=>{if(!cache.has(id))cache.set(id,fn()); return cache.get(id);};
+  function mesh(g,m,x,y,z,geometry){
+    const obj=new T.Mesh(geometry,typeof m==="string"?M(m):m);
+    obj.position.set(x,y,z);obj.receiveShadow=obj.castShadow=true;g.add(obj);return obj;
+  }
+  function block(g,m,x,y,z,w,h,d,r=0){
+    const geom=saved([w,h,d,r].join("/"),()=>{
+      if(!r)return new T.BoxGeometry(w,h,d);
+      const geo=new T.BoxGeometry(w,h,d,3,3,3),p=geo.attributes.position,n=geo.attributes.normal;
+      const radius=Math.min(r,w*.49,h*.49,d*.49),v=new T.Vector3(),core=v.clone();
+      for(let i=0;i<p.count;i++){
+        v.fromBufferAttribute(p,i);
+        for(let [k,a] of [["x",w],["y",h],["z",d]]){
+          core[k]=Math.sign(v[k])*(a/2-radius);
+          v[k]=Math.sign(v[k])*Math.round(Math.abs(v[k])/a*3-.5);
+        }
+        v.normalize();n.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(radius).add(core);p.setXYZ(i,v.x,v.y,v.z);
+      }
+      return geo;
+    });
+    return mesh(g,m,x,y,z,geom);
+  }
+  function ball(g,m,x,y,z,w,h=w,d=w){
+    const a=mesh(g,m,x,y,z,saved("s",()=>new T.SphereGeometry(1,10,6)));a.scale.set(w,h,d);return a;
+  }
+  function disc(g,m,x,y,z,r,h,b=r,n=12){
+    return mesh(g,m,x,y,z,saved("c"+[r,h,b,n],()=>new T.CylinderGeometry(r,b,h,n)));
+  }
+  function flowers(g,x,y,z,w){
+    block(g,"#d98350",x,y,z,w,.27,.42,.06);
+    for(let i=0;i<4;i++){
+      const xx=x+(i-1.5)*w/4;
+      ball(g,i%2?"#168669":"#50b962",xx,y+.19,z,.19,.17,.2);
+      ball(g,i%2?"#ff6280":"#fff0a8",xx,y+.32,z,.085);
+    }
+  }
+  function canopy(g,x,y,z,w,d,tone){
+    for(let i=0;i<9;i++){
+      const m=i%2?"#fff7d8":tone, xx=x+((i+.5)/9-.5)*w;
+      block(g,m,xx,y,z,w/9+.002,.08,d).rotation.x=-.2;
+      block(g,m,xx,y-d*.1-.08,z-d*.48,w/9,.22,.10,.048);
+    }
+  }
+  function umbrella(g,x,z,c,size=1){
+    disc(g,"#fceac2",x,.96,z,.04,1.9);
+    const pad=new T.Group(); pad.position.set(x,1.93,z);pad.scale.setScalar(size); g.add(pad);
+    for(let j=0;j<10;j++){
+      const geo=saved("parasol",()=>new T.CylinderGeometry(.025,1,.38,2,1,true,0,Math.PI/5));
+      mesh(pad,j%2?c:"#fffcd8",0,0,0,geo).rotation.y=j*Math.PI/5;
+    }
+    ball(pad,"#fff6db",0,.20,0,.085);
+  }
+  return {mesh,block,ball,disc,flowers,canopy,umbrella};
+}
+// Nesneleri kendi yerel uzayında birleştir. Her tekne tek grup olarak sallanır.
+// Yazılar, ışıklı camlar, tıklama alanları ve saydam malzemeler bağımsız kalır.
+function batch(T,root,linear=false){
+  const parts=[];let vc=0,ic=0;
+  root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert();
+  root.traverse(o=>{
+    const m=o.material;
+    if(!o.isMesh||!m.visible||m.map||m.transparent||m.vertexColors||m.isMeshBasicMaterial||m.emissive?.getHex())return;
+    const g=o.geometry;
+    vc+=g.attributes.position.count;ic+=g.index?g.index.count:g.attributes.position.count;parts.push(o);
+  });
+  if(!vc)return root;
+  const positions=new Float32Array(vc*3), normals=new Float32Array(vc*3),colors=new Float32Array(vc*3),indices=vc<65535?new Uint16Array(ic):new Uint32Array(ic);
+  const v=new T.Vector3(),mat=new T.Matrix4(),normal=new T.Matrix3();
+  let pi=0,j=0;
+  for(const o of parts){
+    const {position:p,normal:n}=o.geometry.attributes,idx=o.geometry.index;
+    const c=o.material.color.clone();if(!linear)c.convertSRGBToLinear();
+    mat.multiplyMatrices(inv,o.matrixWorld);normal.getNormalMatrix(mat);
+    for(let i=0;i<p.count;i++){
+      const u=3*(pi+i);
+      v.fromBufferAttribute(p,i).applyMatrix4(mat).toArray(positions,u);
+      v.fromBufferAttribute(n,i).applyMatrix3(normal).normalize().toArray(normals,u);
+      c.toArray(colors,u);
+    }
+    for(let k=0;k<(idx?idx.count:p.count);k++)indices[j++]=pi+(idx?idx.getX(k):k);
+    pi+=p.count;o.parent.remove(o);
+  }
+  const geo=new T.BufferGeometry();
+  for(const [k,a] of [["position",positions],["normal",normals],["color",colors]])geo.setAttribute(k,new T.BufferAttribute(a,3));
+  geo.setIndex(new T.BufferAttribute(indices,1));
+  const merged=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.015,side:T.DoubleSide}));
+  merged.castShadow=merged.receiveShadow=true;root.add(merged);
+  return root;
+}
 /* ---------- tekneler ---------- */
 function yacht(T,M,len,col){ const g=new T.Group(); len=len||4.2; const W=len*.34;
   const hull=new T.Shape(); hull.moveTo(-len/2,-W/2); hull.lineTo(len*.25,-W/2); hull.quadraticCurveTo(len/2+.3,0,len*.25,W/2); hull.lineTo(-len/2,W/2); hull.closePath();
@@ -25,14 +144,21 @@ function yacht(T,M,len,col){ const g=new T.Group(); len=len||4.2; const W=len*.3
   const fly=new T.Mesh(new T.BoxGeometry(len*.2,.05,W*.6),M("#f5f7f8")); fly.position.set(-len*.1,.95,0); g.add(fly);
   const ant=new T.Mesh(new T.CylinderGeometry(.02,.02,.5,5),M("#cfd8dc",{metalness:.6})); ant.position.set(-len*.12,1.2,0); g.add(ant);
   return g; }
-function sailboat(T,M,len,sc){ const g=new T.Group(); len=len||3; const hull=new T.Mesh(new T.BoxGeometry(len,.35,len*.32),M("#f5f5f0",{roughness:.35})); hull.position.y=.05; hull.castShadow=true; g.add(hull);
-  const bow=new T.Mesh(new T.ConeGeometry(len*.16,len*.3,4),M("#f5f5f0")); bow.rotation.z=-Math.PI/2; bow.rotation.x=Math.PI/4; bow.position.set(len*.6,.05,0); g.add(bow);
-  const mast=new T.Mesh(new T.CylinderGeometry(.03,.03,len*1.2,6),M("#8d6e63")); mast.position.set(0,len*.6+.2,0); g.add(mast);
-  const sh=new T.Shape(); sh.moveTo(0,0); sh.lineTo(len*.55,0); sh.lineTo(0,len*1.05); sh.closePath();
-  const sail=new T.Mesh(new T.ShapeGeometry(sh),M(sc||"#ffffff",{side:T.DoubleSide,roughness:.6})); sail.position.set(.04,.35,0); g.add(sail);
-  const s2=new T.Shape(); s2.moveTo(0,0); s2.lineTo(-len*.4,0); s2.lineTo(0,len*.8); s2.closePath();
-  const jib=new T.Mesh(new T.ShapeGeometry(s2),M("#e3f2fd",{side:T.DoubleSide,roughness:.6})); jib.position.set(-.04,.35,0); g.add(jib);
-  return g; }
+function sailboat(T,M,len,sc){
+  const g=new T.Group(),{disc,block,mesh}=kit(T,M);len=len||3;
+  g.add(hull(T,M,len,.33*len,.40,"#fff8df",.27));
+  block(g,"#d58443",-.08*len,.31,0,len*.78,.08,len*.3,.04);
+  block(g,"#18697d",-.08*len,.08,0,len*.83,.1,len*.37,.04);
+  disc(g,"#a76b47",0,len*.6+.31,0,.025,len*1.2,.04,7);
+  const flag=new T.Shape();flag.moveTo(0,.13);flag.lineTo(-.55,.03);flag.lineTo(0,-.095);
+  mesh(g,M("#ff6847",{side:T.DoubleSide}),0,len*1.2+.18,0,new T.ShapeGeometry(flag));
+  for(const s of [-1,1]){
+    const w=s*len*(s<0?.4:.52),h=len*(s<0?.87:1.05);
+    const sh=new T.Shape(); sh.moveTo(0,0);sh.quadraticCurveTo(w*.57,-.13,w,0);sh.quadraticCurveTo(w*.61,h*.60,0,h);sh.lineTo(0,0);
+    mesh(g,M(s>0?sc||"#fff9dc":"#fffdf1",{side:T.DoubleSide}),s*.05,.5,0,new T.ExtrudeGeometry(sh,{depth:.035,bevelEnabled:false,curveSegments:6}));
+  }
+  return g;
+}
 function hullShape(T,len,W,bow){ const sh=new T.Shape(); sh.moveTo(-len/2,-W/2); sh.lineTo(len*(.5-bow),-W/2); sh.quadraticCurveTo(len/2+.15,0,len*(.5-bow),W/2); sh.lineTo(-len/2,W/2); sh.closePath(); return sh; }
 function hull(T,M,len,W,h,col,bow){ const g=new T.ExtrudeGeometry(hullShape(T,len,W,bow||.25),{depth:h,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2}); g.rotateX(-Math.PI/2); const m=new T.Mesh(g,M(col,{roughness:.35})); m.position.y=-.15; m.castShadow=true; return m; }
 /* ahşap gulet: iki direk, kıç kamarası, yelken bağlı */
@@ -75,30 +201,69 @@ function cruiseShip(T,M,glow){ const g=new T.Group(); const L=26, Wd=4.6;
   const pool=new T.Mesh(new T.BoxGeometry(3,.05,1.6),M("#4fc3f7",{roughness:.1})); pool.position.set(4,4.7,0); g.add(pool);
   for(let k=0;k<12;k++){ const lb=new T.Mesh(new T.BoxGeometry(.25,.35,.1),M(k%2?"#ff7043":"#ffffff")); lb.position.set(-L/2+2+k*1.9,1.2,Wd/2+.06); g.add(lb); }
   return g; }
-function lighthouse(T,M,glow,night){ const g=new T.Group();
-  const rock=new T.Mesh(new T.IcosahedronGeometry(2.6,1),M("#8d8f8a",{roughness:1,flatShading:true})); rock.scale.set(1.3,.55,1.1); rock.position.y=-.2; rock.receiveShadow=true; g.add(rock);
-  for(let k=0;k<5;k++){ const s=new T.Mesh(new T.CylinderGeometry(.62-k*.06,.68-k*.06,1.2,16),M(k%2?"#ffffff":"#d32f2f",{roughness:.5})); s.position.y=1.2+k*1.2; s.castShadow=true; g.add(s); }
-  const gal=new T.Mesh(new T.CylinderGeometry(.75,.75,.12,16),M("#263238")); gal.position.y=7.2; g.add(gal);
-  const lan=new T.Mesh(new T.CylinderGeometry(.42,.42,.8,12),night? glow("#fff59d",3) : M("#fffde7",{transparent:true,opacity:.75,roughness:.05})); lan.position.y=7.7; g.add(lan);
-  const cap=new T.Mesh(new T.ConeGeometry(.55,.6,12),M("#d32f2f")); cap.position.y=8.4; g.add(cap);
-  return g; }
+function lighthouse(T,M,glow,night){
+  const g=new T.Group(),{disc,mesh,ball,block}=kit(T,M);
+  const navy="#205371",white="#fff6db",coral="#ff644d";
+  disc(g,"#e3cb9f",0,.06,0,2.52,.95,3.16,18);
+  disc(g,"#8ec95b",0,.51,0,2.4,.28,2.59,18);
+  for(let k=0;k<16;k++){
+    const a=k*Math.PI/8,r=2.8+Math.sin(a*7)*.34,p=Math.sin(a*3);
+    ball(g,["#8f9d9f","#a3b9b9","#b9c9c0"][k%3],Math.cos(a)*r,.02+p*.23,Math.sin(a)*r,.66,.51,.78);
+    if(k%2===0)ball(g,k%4?"#56a950":"#279579",Math.cos(a)*1.95,.87,Math.sin(a)*1.95,.52,.49+p*.22,.55);
+  }
+  for(let i=0;i<6;i++){
+    const r=1.33-.12*i;
+    disc(g,i%2?coral:white,0,1.12+i,0,r-.12,1,r,20);
+    if(!(i%2))block(g,navy,0,1.21+i,-r+.04,.37,i?.5:1,.15,.06);
+  }
+  disc(g,navy,0,6.69,0,1.11,.28,.81,24);disc(g,white,0,6.88,0,1.16,.10,1.16,24);
+  const rim=mesh(g,navy,0,7.41,0,new T.TorusGeometry(1.04,.047,5,24));rim.rotation.x=Math.PI/2;
+  for(let i=0;i<12;i++){ const a=i*Math.PI/6;disc(g,navy,Math.cos(a)*1.04,7.16,Math.sin(a)*1.04,.029,.54,.029,5); }
+  disc(g,navy,0,7.11,0,.66,.42,.66);
+  disc(g,glow("#ffdc74",night?1.8:.5),0,7.82,0,.57,1,.57);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;disc(g,navy,Math.cos(a)*.59,7.82,Math.sin(a)*.59,.042,1.06,.042,6);}
+  disc(g,navy,0,8.36,0,.82,.13,.82,18);disc(g,coral,0,8.74,0,.11,.68,.8,18);
+  ball(g,"#ffbf51",0,9.07,0,.16);disc(g,navy,0,9.5,0,.026,.93);
+  block(g,coral,.43,9.73,0,.86,.42,.055);
+  return g;
+}
 function gull(T,M){ const g=new T.Group(); const wm=M("#ffffff",{side:T.DoubleSide,roughness:.6});
   const body=new T.Mesh(new T.SphereGeometry(.12,8,6),wm); body.scale.set(1.8,.8,.8); g.add(body);
   const wl=new T.Mesh(new T.PlaneGeometry(.5,.18),wm), wr=wl.clone(); wl.position.set(0,0,.25); wr.position.set(0,0,-.25); wl.rotation.x=-Math.PI/2; wr.rotation.x=-Math.PI/2; g.add(wl,wr);
   g.userData.w=[wl,wr]; return g; }
 /* sahil evi: beyaz duvar, mavi panjur, kiremit çatı, balkon */
-function coastHouse(T,M,w,d,h,opt){ opt=opt||{}; const g=new T.Group();
-  const wall=new T.Mesh(new T.BoxGeometry(w,h,d),M(opt.wall||"#fbfaf6",{roughness:.85})); wall.position.set(w/2,h/2,d/2); wall.castShadow=true; wall.receiveShadow=true; g.add(wall);
-  const base=new T.Mesh(new T.BoxGeometry(w+.06,.6,d+.06),M("#cfd8dc",{roughness:.9})); base.position.set(w/2,.3,d/2); g.add(base);
-  const roof=new T.Mesh(new T.ConeGeometry(Math.hypot(w,d)/2*1.02,1.4,4),M(opt.roof||"#c8643b",{roughness:.8,flatShading:true})); roof.rotation.y=Math.PI/4; roof.position.set(w/2,h+.7,d/2); roof.scale.set(w/Math.hypot(w,d)*1.42,1,d/Math.hypot(w,d)*1.42); roof.castShadow=true; g.add(roof);
-  const sh=M(opt.shutter||"#1565c0",{roughness:.6}), gl=M("#9fd3ea",{roughness:.15,metalness:.3});
-  for(let y=1.2;y<h-.6;y+=1.8) for(let x=.8;x<w-.5;x+=1.6){ const wnd=new T.Mesh(new T.BoxGeometry(.6,.8,.04),gl); wnd.position.set(x,y,d+.02); g.add(wnd);
-    [-.42,.42].forEach(o=>{ const s=new T.Mesh(new T.BoxGeometry(.22,.84,.05),sh); s.position.set(x+o,y,d+.04); g.add(s); }); }
-  if(h>4){ const bal=new T.Mesh(new T.BoxGeometry(w*.6,.08,.7),M("#eceff1")); bal.position.set(w/2,2.6,d+.35); g.add(bal); const rl=new T.Mesh(new T.BoxGeometry(w*.6,.4,.04),M("#ffffff")); rl.position.set(w/2,2.85,d+.7); g.add(rl);
-    const pot=new T.Mesh(new T.SphereGeometry(.18,8,6),M("#e91e63")); pot.position.set(w/2-.6,2.8,d+.5); g.add(pot); }
-  const door=new T.Mesh(new T.BoxGeometry(.8,1.4,.05),M(opt.shutter||"#1565c0")); door.position.set(w*.3,.7,d+.03); g.add(door);
-  return g; }
-
+function coastHouse(T,M,w,d,h,opt={}){
+  const g=new T.Group(),{block,flowers,canopy,disc}=kit(T,M);
+  const sh=opt.shutter||"#13878f",cream=opt.wall||"#fff3d6",roof=opt.roof||"#ee8361";
+  block(g,cream,w/2,h/2,d/2,w,h,d,.17);
+  block(g,"#eee0bc",w/2,.20,d/2,w+.08,.4,d+.08,.11);
+  block(g,"#fcb16e",w/2,h-.07,d/2,w+.24,.19,d+.24,.085);
+  for(const side of [-1,1]){
+    const tilt=Math.atan2(1.26,d/2+.3),half=Math.hypot(1.26,d/2+.3);
+    block(g,roof,w/2,h+.63,d/2+side*(d/4+.15),w+.57,.24,half+.08,.09).rotation.x=side*tilt;
+    for(let k=0;k<8;k++)block(g,"#f7905f",(w+.46)*k/7-.23,h+.735,d/2+side*(d/4+.15),.081,.06,half).rotation.x=side*tilt;
+  }
+  block(g,"#e1794d",w/2,h+1.31,d/2,w+.57,.21,.28,.09);
+  block(g,"#ffe5bd",w*.79,h+1.01,d*.28,.56,1.38,.6);
+  block(g,roof,w*.79,h+1.75,d*.28,.73,.14,.77);
+  for(const side of [0,1]){
+    const f=new T.Group();g.add(f);f.position.set(side?w:0,0,d);f.rotation.y=side?Math.PI/2:0;
+    const n=side?d:w;
+    for(let k=0;k<Math.floor(h/1.85);k++){
+      const y=1.18+k*2;
+      for(const x of [n*.26,n*.74]){
+        block(f,sh,x,y,.035,1.16,1.37,.11,.045);
+        block(f,opt.night?M("#ffbd58",{emissive:"#ffbc4b",emissiveIntensity:.65}):"#81cbe1",x,y,.11,.81,1.15,.071);
+        block(f,cream,x,y,.17,.055,1.16,.048);
+        block(f,cream,x,y+.24,.17,.86,.055,.048);
+        if(k===1&&!side)flowers(f,x,y-.56,.29,1.38);
+      }
+    }
+  }
+  block(g,sh,w/2,.85,d+.08,.97,1.7,.15,.06);
+  if(h>4) canopy(g,w/2,2,d+.35,w*.8,.83,sh);
+  return g;
+}
 /* ==================== 1) şube kliniğinin çevresi ==================== */
 R.liman = R.liman || {};
 R.liman.title = "Mavi Liman";
@@ -235,9 +400,7 @@ R.liman.clinicEnv = function(A){
   const inPlot=x=>MAR>0 && x>-1.6 && x<W+1.6;
   const FZ=A.facZone||null, inZ=(x,pad)=>!!FZ && x>FZ.x0-(pad||1.5) && x<FZ.x1+(pad||1.5);   /* kıyı dolgu (tesis) alanı */
   /* deniz */
-  const wt=waterTex(T); wt.repeat.set(60,60);
-  const sea=new T.Mesh(new T.PlaneGeometry(420,420),new T.MeshStandardMaterial({map:wt,color:new T.Color(night?"#5b7f99":"#ffffff"),roughness:.22,metalness:.15}));
-  sea.rotation.x=-Math.PI/2; sea.position.set(W/2,-.32,D/2); sea.receiveShadow=true; dyn(sea); scene.add(sea);
+  const wt=bayWater(T,scene,night,X0,X1,Z0,Z1);
   A.onTick((dt)=>{ wt.offset.x+=dt*.012; wt.offset.y+=dt*.006; });
   /* kara: açık renk taş ve kum */
   const sand=A.TM(A.texPave(),(X1-X0)/1.6,(Z1-Z0)/1.6,{roughness:.95,color:new T.Color(night?"#b9ad97":"#f3e7cd")});
@@ -288,7 +451,7 @@ R.liman.clinicEnv = function(A){
   /* x,z = merkez; along: "z" ise tekne z ekseni boyunca yatar */
   const moor=(x,z,L,along,kind)=>{ const lx= along==="z"? L*.45 : L, lz= along==="z"? L : L*.45; if(!fits(x,z,lx,lz)) return null;
     const o=(kind!=null? KINDS[kind] : KINDS[bi%KINDS.length])(L,bi); bi++; o.position.set(x,-.05,z); o.rotation.y= along==="z"? (bi%2?Math.PI/2:-Math.PI/2) : (bi%2?0:Math.PI);
-    dyn(o); scene.add(o); boats.push({o,y0:-.05,p:Math.random()*6,a:.04+Math.random()*.04}); return o; };
+    batch(T,o); dyn(o); scene.add(o); boats.push({o,y0:-.05,p:Math.random()*6,a:.04+Math.random()*.04}); return o; };
   fits(PX,PZ-PL/2,3,PL+1);                                     /* iskelenin kendisi */
   fits(PX,PZ-PL-2.6,1.8,6);                                     /* su taksisinin yanaşma yeri */
   [[PX-3.2,PZ-3.4],[PX+3.2,PZ-3.4],[PX-3.2,PZ-8.6],[PX+3.2,PZ-8.6]].forEach(([x,z],i)=>moor(x,z,4.4,"z",[0,1,4,5][i]));
@@ -297,7 +460,7 @@ R.liman.clinicEnv = function(A){
   if(MAR===0){ moor(4,Z0-3,5,"x",0); moor(11,Z0-2.6,2.8,"x",5); }
   /* kruvaziyer gemisi: sol açıkta, su taksisinin yolundan uzakta */
   const cruise=(Math.floor(Date.now()/864e5)%3)===0;
-  const ship=cruiseShip(T,M,(night||cruise)?glow:null); ship.position.set(X0-22,0,cruise?-11.5:-20); ship.rotation.y=.25; dyn(ship); scene.add(ship); boats.push({o:ship,y0:0,p:0,a:.05});
+  const ship=cruiseShip(T,M,(night||cruise)?glow:null); ship.position.set(X0-22,0,cruise?-11.5:-20); ship.rotation.y=.25; batch(T,ship); dyn(ship); scene.add(ship); boats.push({o:ship,y0:0,p:0,a:.05});
   if(cruise){
     /* Kruvaziyer gününde iskelede karşılama flamaları ve gemi etiketi */
     const fc=["#fdd835","#ef5350","#29b6f6","#ffffff","#66bb6a"];
@@ -305,15 +468,15 @@ R.liman.clinicEnv = function(A){
     if(A.label){ try{ const cb=A.label("🛳️ KRUVAZİYER GÜNÜ · TURİST AKINI","#0277bd","#ffffff"); if(cb){ cb.position.set(X0-22,8.6,-11.5); cb.scale.multiplyScalar(1.35); scene.add(cb); } }catch(e){} }
   }
   /* deniz feneri: sol-arka köşede kayalıkta */
-  const lh=lighthouse(T,M,glow,night); lh.position.set(X0+2,0,-25); lh.scale.setScalar(.85); scene.add(lh);
+  const lh=lighthouse(T,M,glow,night); lh.position.set(X0+2,0,-25); lh.scale.setScalar(.85); batch(T,lh); scene.add(lh);
   if(night && A.Q3>=2 && A.addLight){ A.addLight(0xfff3c0,1.2,18,X0+2,6.7,-25); }
   /* gezen yelkenliler */
-  const sails=[]; [[-26,1.0,3.2],[-36,-.7,2.6],[-46,.6,3.6]].forEach(([z,v,len],i)=>{ const s=sailboat(T,M,len,["#ffffff","#ffcc80","#80deea"][i]); s.position.set(-110+i*25,0,z); if(v<0) s.rotation.y=Math.PI; dyn(s); scene.add(s); sails.push({o:s,v,y0:0,p:i}); });
+  const sails=[]; [[-26,1.0,3.2],[-36,-.7,2.6],[-46,.6,3.6]].forEach(([z,v,len],i)=>{ const s=sailboat(T,M,len,["#ffffff","#ffcc80","#80deea"][i]); s.position.set(-110+i*25,0,z); if(v<0) s.rotation.y=Math.PI; batch(T,s); dyn(s); scene.add(s); sails.push({o:s,v,y0:0,p:i}); });
   /* martılar */
   const gulls=[]; for(let i=0;i<(mob?3:5);i++){ const gq=gull(T,M); dyn(gq); scene.add(gq); gulls.push({o:gq,r:5+i*1.5,h:6+i*.7,s:.35+i*.06,p:i*1.3,cx:PX-4+i*2,cz:-6+i}); }
   /* sağdaki komşular: sahil evleri */
   (FZ?[]:[[W+7,Z0+4,5,5,4.5,"#c8643b","#1565c0"],[W+14,Z0+4,5,5,6,"#b85a35","#00838f"],[W+21,Z0+5,5,5,5,"#a1887f","#1e88e5"]]).forEach(([x,z,w,d,h,rf,sh])=>{
-    const g=coastHouse(T,M,w,d,h,{roof:rf,shutter:sh}); g.position.set(x,0,z); g.rotation.y=-Math.PI/2; g.position.x+=d; scene.add(g); if(A.NB) A.NB.push({g,cx:x+d/2,cz:z+w/2}); });
+    const g=coastHouse(T,M,w,d,h,{roof:rf,shutter:sh,night}); g.position.set(x,0,z); g.rotation.y=-Math.PI/2; g.position.x+=d; batch(T,g); scene.add(g); if(A.NB) A.NB.push({g,cx:x+d/2,cz:z+w/2}); });
   /* havuzlu yazlık villalar: caddenin karşısında ve sağ tarafta, kliniğe yakın değil */
   const VW=7, rows= mob? [D+12] : [D+12,D+22];
   const villa=(x,z,i)=>{ const g=new T.Group(); g.position.set(x,0,z); scene.add(g);
@@ -342,7 +505,7 @@ R.liman.clinicEnv = function(A){
     sails.forEach(s=>{ s.o.position.x+=s.v*dt*.9; const XL=X0-30; if(s.o.position.x>XL) s.o.position.x=-130; if(s.o.position.x<-130) s.o.position.x=XL; s.o.position.y=Math.sin(t+s.p)*.06; });
     gulls.forEach(gq=>{ const a=t*gq.s+gq.p; gq.o.position.set(gq.cx+Math.cos(a)*gq.r,gq.h+Math.sin(t*1.7+gq.p)*.4,gq.cz+Math.sin(a)*gq.r); gq.o.rotation.y=-a; const f=Math.sin(t*9+gq.p)*.5; gq.o.userData.w[0].rotation.x=-Math.PI/2+f; gq.o.userData.w[1].rotation.x=-Math.PI/2-f; }); });
   /* su taksisi: yabancı hasta gelince iskeleye yanaşır, bekler, açılır */
-  const taxi=speedboat(T,M,3.6,"#ff7043"); const TX={from:[PX,-60], at:[PX,PZ-PL-2.4]}; taxi.position.set(TX.from[0],-.05,TX.from[1]); taxi.rotation.y=-Math.PI/2; dyn(taxi); scene.add(taxi);
+  const taxi=speedboat(T,M,3.6,"#ff7043"); const TX={from:[PX,-60], at:[PX,PZ-PL-2.4]}; taxi.position.set(TX.from[0],-.05,TX.from[1]); taxi.rotation.y=-Math.PI/2; batch(T,taxi); dyn(taxi); scene.add(taxi);
   let tState=null;
   A.onTick((dt,now)=>{ if(!tState) return; tState.t+=dt; const t=tState.t, k=x=>x*x*(3-2*x);
     let f= t<6? k(t/6) : t<13? 1 : t<19? 1-k((t-13)/6) : 0; if(t>=19){ tState=null; f=0; } taxi.rotation.y= t<13? -Math.PI/2 : Math.PI/2;
@@ -352,92 +515,6 @@ R.liman.clinicEnv = function(A){
   return {sky: night? null : "#bfe4f7", cruise, facGround:!!FX, facModel:FX? FX.model : null,
     arrive(){ if(!tState) tState={t:0}; else if(tState.t>9) tState.t=5; return {path:route.map(p=>p.slice())}; },
     leave(){ return route.slice().reverse().map(p=>p.slice()); } };
-};
-
-/* ==================== 2) Mavi Liman şehir haritası ==================== */
-R.liman.cityMap = function(T, stage, entries, opts){
-  opts=opts||{}; const night=!!opts.night, mob=!!opts.mob;
-  const MC=new Map(); const M=(c,o)=>{ const k=c+JSON.stringify(o||{}); if(!MC.has(k)) MC.set(k,new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.7},o||{}))); return MC.get(k); };
-  const glow=(c,i)=>new T.MeshStandardMaterial({color:new T.Color(c),emissive:new T.Color(c),emissiveIntensity:i||1});
-  const renderer=new T.WebGLRenderer({antialias:!mob}); renderer.setPixelRatio(Math.min(mob?1.25:1.75,window.devicePixelRatio||1)); renderer.outputEncoding=T.sRGBEncoding;
-  renderer.shadowMap.enabled=!mob; renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=night?1.0:1.05; renderer.domElement.className="lm-canvas"; stage.prepend(renderer.domElement);
-  const scene=new T.Scene(); const sky=night?"#0e1a2f":"#bfe4f7"; scene.background=new T.Color(sky); scene.fog=new T.Fog(sky,60,150);
-  scene.add(new T.HemisphereLight(night?0x6f86b8:0xffffff, night?0x1a2233:0xb9c7a8, night?.5:.62));
-  const sun=new T.DirectionalLight(night?0x9fb4ff:0xfff1d6, night?.35:.85); sun.position.set(30,45,25); sun.castShadow=!mob; sun.shadow.mapSize.set(1024,1024);
-  Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,far:150}); scene.add(sun);
-  /* yerleşim: sahil bulvarı boyunca iki sıra parsel */
-  const list=entries.slice(); const PER=Math.max(4,Math.ceil(list.length/2)); const CW=7, L=PER*CW+8;
-  const plots=list.map((e,i)=>({e,x:4+(i%PER)*CW, row:Math.floor(i/PER)}));
-  /* deniz */
-  const wt=waterTex(T); wt.repeat.set(40,40);
-  const sea=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({map:wt,roughness:.2,metalness:.15,color:new T.Color(night?"#6b8aa3":"#ffffff")})); sea.rotation.x=-Math.PI/2; sea.position.set(L/2,-.35,0); scene.add(sea);
-  const P0={coastHouse:(T,M,w,d,h,o)=>window.TEPSI_SEHIR.liman.parts.coastHouse(T,M,w,d,h,o)};
-  const box=(w,h,d,m,x,y,z,par)=>{ const o=new T.Mesh(new T.BoxGeometry(w,h,d),m); o.position.set(x,y+h/2,z); o.castShadow=true; o.receiveShadow=true; (par||scene).add(o); return o; };
-  /* kara, sahil yolu, bulvar */
-  box(L+10,.5,40,M(night?"#a99f8b":"#e3d3ad",{roughness:.95}),L/2,-.5,20);
-  box(L+10,.04,11,M(night?"#41664a":"#93c47d",{roughness:1}),L/2,0,34);
-  for(let x=2,i=0;x<L;x+=7.5,i++){ const hs=P0.coastHouse(T,M,5,4,i%3?4.5:6.5,{roof:["#c8643b","#b85a35","#a1887f"][i%3],shutter:["#1565c0","#00838f","#1e88e5"][i%3]}); hs.position.set(x,0,30+(i%2)*2.5); hs.rotation.y=Math.PI; hs.position.x+=5; scene.add(hs); }
-  for(let k=0;k<5;k++){ const hill=new T.Mesh(new T.SphereGeometry(14,16,8,0,Math.PI*2,0,Math.PI/2),M(night?"#2f4f3a":["#7cb342","#8bc34a","#689f38"][k%3],{roughness:1,flatShading:true})); hill.scale.set(1.4,.45+k%2*.15,1); hill.position.set(-10+k*(L+20)/4,-.2,52); scene.add(hill); } box(L+10,.06,3,M("#b98a5a"),L/2,0,1.6); box(L+10,.05,3.2,M("#6f7b80",{roughness:.9}),L/2,0,8.4); box(L+10,.05,3.2,M("#6f7b80",{roughness:.9}),L/2,0,26.6);
-  for(let x=-4;x<L+5;x+=2.4){ box(1.1,.02,.12,M("#f2f2e6"),x,.05,8.4); box(1.1,.02,.12,M("#f2f2e6"),x,.05,26.6); }
-  box(L+10,.7,.3,M("#c9bfae"),L/2,-.55,0);
-  for(let x=-4;x<L+5;x+=1.6) box(.08,.8,.08,M("#ffffff"),x,0,.25); const rail=box(L+10,.06,.06,M("#ffffff"),L/2,.8,.25);
-  const palm=(x,z,s)=>{ s=s||1; const g=new T.Group(); g.position.set(x,0,z); scene.add(g); let px=0,py=0; for(let k=0;k<6;k++){ const sg=new T.Mesh(new T.CylinderGeometry(.06*s,.08*s,.3*s,6),M(k%2?"#8d6630":"#a07a40")); px+=.03*s; py+=.29*s; sg.position.set(px,py,0); sg.castShadow=true; g.add(sg); }
-    for(let k=0;k<7;k++){ const a=k/7*Math.PI*2; const lf=new T.Mesh(new T.SphereGeometry(1,7,3),M(k%2?"#2e7d32":"#43a047",{flatShading:true})); lf.scale.set(.85*s,.07*s,.22*s); lf.position.set(px+Math.cos(a)*.55*s,py-.12*s,Math.sin(a)*.55*s); lf.rotation.y=-a; lf.rotation.z=-.35; g.add(lf); } };
-  for(let x=0;x<L;x+=5) palm(x+1.5,3.4,1.1);
-  /* sahil kliniği cephesi: inşaat aşamasına göre */
-  function signTex(text){ const c=document.createElement("canvas"); c.width=512; c.height=96; const x=c.getContext("2d"); x.fillStyle="#1e3a5f"; x.fillRect(0,0,512,96); x.fillStyle="#fff"; x.font="700 46px system-ui,sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(text.slice(0,18),256,50); const t=new T.CanvasTexture(c); t.encoding=T.sRGBEncoding; return t; }
-  const picks=[];
-  function clinicB(p){ const e=p.e, b=Number(e.b)||0, g=new T.Group(); const front=p.row===0; const z0=front? 11.5 : 19.5; g.position.set(p.x+(front?0:3.5),0,z0);
-    scene.add(g); const W=5.6, D=5.2, fl=b>=8?3:b>=4?2:1, H=fl*2.4; const white=M("#fbfaf6",{roughness:.8}), navy=M("#1e3a5f"), glass=M("#8fd0ea",{roughness:.08,metalness:.4}), wood=M("#b98a5a");
-    box(W+1,.12,D+1,M("#e8dcc4"),W/2,0,D/2-.5,g);
-    box(W,H,D,white,W/2,0,D/2,g);
-    for(let f=0;f<fl;f++){ const y=f*2.4; box(W*.86,1.5,.06,glass,W/2,y+.55,-.03,g); if(f>0){ box(W,.1,1,white,W/2,y-.05,-.5,g); box(W,.45,.05,M("#ffffff"),W/2,y,-1,g); } }
-    box(W+.3,.18,D+.3,navy,W/2,H,D/2,g);
-    const aw=new T.Mesh(new T.BoxGeometry(W*.9,.08,1.1),M(e.me?"#ff7043":"#29b6f6")); aw.position.set(W/2,2.25,-.55); aw.rotation.x=.25; g.add(aw);
-    for(let k=0;k<6;k++) box(W*.9/6-.04,.05,1.12,M(k%2?"#ffffff":(e.me?"#ff7043":"#29b6f6")),W*.05+W*.9/6*(k+.5),2.2,-.55,g);
-    box(W*.7,.08,1.4,wood,W/2,0,-1.3,g);
-    for(let k=0;k<2;k++){ box(.5,.05,.5,M("#ffffff"),1.2+k*3,.75,-1.3,g); box(.06,.75,.06,M("#cfd8dc"),1.2+k*3,0,-1.3,g); const um=new T.Mesh(new T.ConeGeometry(.8,.35,8),M(k?"#ef5350":"#fdd835")); um.position.set(1.2+k*3,1.9,-1.3); g.add(um); box(.04,1.9,.04,M("#ffffff"),1.2+k*3,0,-1.3,g); }
-    const sg=new T.Mesh(new T.PlaneGeometry(W*.75,.4),new T.MeshBasicMaterial({map:signTex((e.me?"⭐ ":"")+e.nick)})); sg.position.set(W/2,H-.45,-.04); sg.rotation.y=Math.PI; g.add(sg);
-    if(fl>=2){ const t=box(1.2,H+.6,1.2,glass,.3,0,.3,g); }
-    if(fl>=3){ box(W*.5,.1,D*.5,wood,W*.6,H+.18,D*.5,g); const pool=box(1.6,.06,1,M("#4fc3f7",{roughness:.1}),W*.6,H+.26,D*.5,g); }
-    if(e.me){ const fg=new T.Mesh(new T.ConeGeometry(.3,.6,4),glow("#ffca28",1.4)); fg.position.set(W/2,H+1.1,D/2); g.add(fg); }
-    if(night){ for(let f=0;f<fl;f++) box(W*.6,.5,.02,glow("#ffe08a",1.1),W/2,f*2.4+.9,-.07,g); }
-    const hit=new T.Mesh(new T.BoxGeometry(W+1.2,H+1,D+2.4),new T.MeshBasicMaterial({visible:false})); hit.position.set(W/2,(H+1)/2,D/2-.6); hit.userData.e=e; g.add(hit); picks.push(hit);
-    palm(p.x-.6+(front?0:3.5), z0-.6, .9); }
-  plots.forEach(clinicB);
-  if(!plots.length){ const c=document.createElement("div"); c.className="lm-empty"; c.textContent="Henüz kimse Mavi Liman'da şube açmadı. İlk şubeyi sen aç!"; stage.append(c); }
-  /* liman: iskele, yatlar, gemi, fener */
-  const P=window.TEPSI_SEHIR.liman.parts; const MM=(c,o)=>M(c,o);
-  const piers=[L*.25, L*.7]; piers.forEach((px,i)=>{ box(2.4,.14,10,M("#a77b4f"),px,0,-5); for(let k=0;k<5;k++){ [-1.1,1.1].forEach(dx=>{ const pl=new T.Mesh(new T.CylinderGeometry(.13,.13,1.4,6),M("#6d4c41")); pl.position.set(px+dx,-.6,-1-k*2); scene.add(pl); }); } });
-  const boats=[]; const moor=(o,x,z,r)=>{ o.position.set(x,-.05,z); o.rotation.y=r; scene.add(o); boats.push({o,p:Math.random()*6}); };
-  piers.forEach((px,i)=>{ moor(P.yacht(T,MM,4.6,["#1e3a5f","#0d47a1"][i]),px-3.4,-3.5,Math.PI/2); moor(P.yacht(T,MM,5.4,["#00695c","#263238"][i]),px+3.6,-5.5,Math.PI/2); moor(P.sailboat(T,MM,3),px-3.2,-8.5,Math.PI/2); });
-  const cruiseM=(Math.floor(Date.now()/864e5)%3)===0;
-  const ship=P.cruiseShip(T,MM,(night||cruiseM)?glow:null); ship.position.set(L*.5,0,cruiseM?-13:-19); scene.add(ship); boats.push({o:ship,p:0,big:true});
-  const lh=P.lighthouse(T,MM,glow,night); lh.position.set(-8,0,-8); scene.add(lh);
-  const sails=[0,1,2].map(i=>{ const s2=P.sailboat(T,MM,3+i*.4); s2.position.set(-40+i*30,0,-28-i*5); scene.add(s2); return s2; });
-  /* kamera */
-  const cam=new T.PerspectiveCamera(40,1,.5,400); const HOME={tx:Math.min(L/2,18),tz:6,dist:mob?58:46,yaw:Math.PI-.4,pitch:.62}; const st=Object.assign({},HOME);
-  const upd=()=>{ cam.position.set(st.tx+Math.sin(st.yaw)*Math.cos(st.pitch)*st.dist, Math.sin(st.pitch)*st.dist, st.tz+Math.cos(st.yaw)*Math.cos(st.pitch)*st.dist); cam.lookAt(st.tx,0,st.tz); };
-  const fit=()=>{ const w=stage.clientWidth||300, hh=stage.clientHeight||300; renderer.setSize(w,hh,false); cam.aspect=w/hh; cam.updateProjectionMatrix(); };
-  fit(); upd(); const ro=new ResizeObserver(fit); ro.observe(stage);
-  /* gezinme ve seçme */
-  const el=renderer.domElement; let drag=null; const ray=new T.Raycaster(), v2=new T.Vector2();
-  el.addEventListener("pointerdown",ev=>{ drag={x:ev.clientX,y:ev.clientY,tx:st.tx,tz:st.tz,moved:false}; el.setPointerCapture(ev.pointerId); });
-  el.addEventListener("pointermove",ev=>{ if(!drag) return; const dx=ev.clientX-drag.x, dy=ev.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>6) drag.moved=true; const k=st.dist/(stage.clientHeight||400)*1.1;
-    st.tx=Math.max(-6,Math.min(L+6,drag.tx-(dx*Math.cos(st.yaw)+dy*Math.sin(st.yaw))*k)); st.tz=Math.max(-14,Math.min(30,drag.tz-(-dx*Math.sin(st.yaw)+dy*Math.cos(st.yaw))*k)); upd(); });
-  el.addEventListener("pointerup",ev=>{ const d=drag; drag=null; if(!d||d.moved) return; const r=el.getBoundingClientRect(); v2.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1); ray.setFromCamera(v2,cam);
-    const hit=ray.intersectObjects(picks,false)[0]; if(hit&&opts.onPick) opts.onPick(hit.object.userData.e); });
-  el.addEventListener("wheel",ev=>{ ev.preventDefault(); st.dist=Math.max(14,Math.min(90,st.dist*(ev.deltaY>0?1.1:.9))); upd(); },{passive:false});
-  /* döngü */
-  let raf=0, last=performance.now(), alive=true;
-  const frame=now=>{ if(!alive) return; if(!stage.isConnected){ dispose(); return; } const dt=Math.min(.1,(now-last)/1000); last=now; const t=now/1000;
-    wt.offset.x+=dt*.012; boats.forEach(b=>{ b.o.position.y=-.05+Math.sin(t*1.1+b.p)*(b.big?.04:.07); b.o.rotation.z=Math.sin(t*.9+b.p)*(b.big?.01:.04); });
-    sails.forEach((s2,i)=>{ s2.position.x+=dt*(.8+i*.2); if(s2.position.x>L+60) s2.position.x=-60; });
-    renderer.render(scene,cam); raf=requestAnimationFrame(frame); };
-  raf=requestAnimationFrame(frame);
-  function dispose(){ alive=false; cancelAnimationFrame(raf); try{ ro.disconnect(); }catch(e){} scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); MC.forEach(m=>m.dispose()); renderer.dispose(); try{ renderer.forceContextLoss(); }catch(e){} }
-  return {dispose, zoom:f=>{ st.dist=Math.max(14,Math.min(90,st.dist/f)); upd(); }, rot:d=>{ st.yaw+=d*Math.PI/4; upd(); }, home:()=>{ Object.assign(st,HOME); upd(); },
-    focusMe:()=>{ const me=plots.find(p=>p.e.me); if(me){ st.tx=me.x+2.8+(me.row?3.5:0); st.tz=me.row?19:11; st.dist=24; upd(); } } };
 };
 
 R.liman.parts = {waterTex, yacht, sailboat, cruiseShip, lighthouse, gull, coastHouse};

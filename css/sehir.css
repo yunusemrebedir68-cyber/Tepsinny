@@ -1,0 +1,118 @@
+/* =====================================================================
+   TEPSİ · ŞEHİR (js/sehir.js)
+   Tuval ekranın tamamını kaplar; üst çubuk ve alt menü üstünde durur.
+   sh-ust: seçici ve haberler · sh-benim: "Kliniğim" · sh-kart: alt kart ·
+   sh-et: etiketler · sh-lim: Mavi Liman pencereleri · sh-ziyaret: ziyaret
+   ===================================================================== */
+html.ui2 .sh-kok{padding:0; margin:0; max-width:none; min-height:100vh; min-height:100dvh; color:var(--t-murekkep); font-family:var(--t-yazi)}
+.sh-sahne{position:fixed; top:0; right:0; bottom:0; left:0; overflow:hidden; touch-action:none; background:#bfe6f5; z-index:0; outline:0; -webkit-user-select:none; user-select:none}
+.sh-tuval{position:absolute; top:0; right:0; bottom:0; left:0; width:100%; height:100%; display:block; touch-action:none; outline:0; cursor:grab}
+.sh-tuval:active{cursor:grabbing}
+.sh-foto{position:absolute; top:0; right:0; bottom:0; left:0; width:100%; height:100%; pointer-events:none; transition:opacity .28s} .sh-foto.git{opacity:0}
+.sh-bekle{position:absolute; left:0; right:0; top:44%; margin:0; text-align:center; font:600 1.1rem/1.3 var(--t-yazi); color:var(--t-murekkep)}
+html.ui2.tam-ekran.sh-acik body .g-hud{background:none}
+
+/* ---------- üst: seçici ve haber ---------- */
+.sh-ust{position:fixed; left:12px; right:12px; top:calc(var(--ust) + var(--demo) + var(--hudh) + 2px); z-index:2; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none}
+.sh-secici{display:grid; grid-template-columns:1fr 1fr; gap:4px; width:100%; max-width:336px; padding:4px; border-radius:22px; background:rgba(255,255,255,.94); box-shadow:0 8px 18px -10px rgba(16,56,74,.6); pointer-events:auto}
+html.ui2 .sh-sc{display:flex; align-items:center; justify-content:center; gap:7px; min-height:46px; padding:0 8px; border:0; border-radius:18px; background:none; color:var(--t-murekkep2); font:600 .98rem/1 var(--t-yazi); white-space:nowrap; box-shadow:none; cursor:pointer; transition:transform .07s}
+html.ui2 .sh-sc:active{transform:scale(.97)}
+html.ui2 .sh-sc.on{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 55%),var(--t-tea); color:#fff; box-shadow:inset 0 -3px 0 var(--t-tea-k)}
+.sh-sc .kl{display:grid; place-items:center; width:20px; height:20px; border-radius:10px; background:var(--t-kart2); color:var(--t-murekkep2)}
+.sh-sc.on .kl{background:rgba(255,255,255,.24); color:#fff}
+.sh-haber{position:relative; width:100%; max-width:400px; display:flex; justify-content:center; min-height:0}
+html.ui2 .sh-hb{position:absolute; top:0; display:flex; align-items:center; gap:8px; max-width:100%; min-height:44px; padding:7px 16px 7px 9px; border:0; border-radius:22px; background:rgba(255,255,255,.95); color:var(--t-murekkep); font:500 .92rem/1.2 var(--t-yazi); text-align:left; box-shadow:0 8px 18px -10px rgba(16,56,74,.6); pointer-events:auto; animation:sh-in .32s var(--t-yay) both; cursor:pointer}
+.sh-hb .im{display:grid; place-items:center; width:30px; height:30px; flex:none; border-radius:15px; background:var(--t-tea-y); color:var(--t-tea-k)}
+.sh-hb.git,.sh-ipucu.git{opacity:0; transform:translateY(-8px); transition:opacity .2s,transform .2s}
+@keyframes sh-in{from{opacity:0; transform:translateY(-14px) scale(.96)}}
+.sh-kok.kartli .sh-haber{visibility:hidden}
+
+/* ---------- sağda tek düğme ---------- */
+html.ui2 .sh-benim{position:fixed; right:12px; bottom:calc(var(--altg) + var(--tabh) + 18px); z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:0; width:76px; min-height:78px; padding:6px 4px 10px; border:0; border-radius:24px; background:#fff; color:var(--t-murekkep); font:600 .88rem/1.1 var(--t-yazi); box-shadow:inset 0 -5px 0 #D8E5E3,0 12px 22px -10px rgba(16,56,74,.65); cursor:pointer; transition:transform .22s var(--t-cik),opacity .2s}
+html.ui2 .sh-benim:active{transform:translateY(3px)}
+.sh-benim .im{display:grid; place-items:center; width:48px; height:46px}
+.sh-benim .sh-im{background:none}
+html.ui2 .sh-benim.ac{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%),var(--t-tea); color:#fff; box-shadow:inset 0 -5px 0 var(--t-tea-k),0 12px 22px -10px rgba(11,133,119,.8)}
+html.ui2 .sh-kok.kartli .sh-benim{opacity:0; transform:translateX(26px); pointer-events:none}
+
+/* ---------- etiketler ---------- */
+.sh-etk{position:absolute; top:0; right:0; bottom:0; left:0; overflow:hidden; pointer-events:none; z-index:1}
+.sh-et{position:absolute; left:0; top:0; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px 0 8px; border-radius:15px; background:rgba(255,255,255,.96); color:var(--t-murekkep); font:600 .875rem/1 var(--t-yazi); white-space:nowrap; opacity:0; will-change:transform; transition:opacity .16s; filter:drop-shadow(0 3px 4px rgba(16,40,60,.26))}
+.sh-et::after{content:""; position:absolute; left:calc(50% + var(--ok,0px)); bottom:-6px; width:12px; height:7px; margin-left:-6px; background:inherit; clip-path:polygon(0 0,100% 0,50% 100%)}
+.sh-et.gor{opacity:1}
+.sh-et .nk{width:11px; height:11px; border-radius:6px; background:var(--r); box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.sh-et .no,.sh-lg .no{display:grid; place-items:center; width:21px; height:21px; flex:none; border-radius:11px; background:#FFC531; color:#6B4300; font:600 .82rem/1 var(--t-yazi); font-style:normal; box-shadow:inset 0 -2px 0 rgba(120,70,0,.28)}
+.sh-et.s2 .no,.sh-lg .no.s2{background:#CBD8E2; color:#33495A} .sh-et.s3 .no,.sh-lg .no.s3{background:#EBA56A; color:#5F2F08}
+.sh-et.ben{height:34px; padding:0 14px 0 7px; border-radius:17px; background:#FFC531; color:#5E3A00; font-size:.98rem} .sh-et.ben .no{background:#fff; color:#DB9500}
+.sh-et.sec{height:34px; border-radius:17px; background:var(--t-tea); color:#fff; font-size:.98rem} .sh-et.sec .nk{background:#fff}
+.sh-et.ben.sec{background:#FFC531; color:#5E3A00}
+.sh-et.yer{height:46px; min-width:46px; padding:0; border-radius:23px; justify-content:center; color:var(--r)} .sh-et.yer .im{display:grid; place-items:center; width:46px; height:46px; flex:none; font-style:normal} .sh-et.yer .halka .halka-ic{color:var(--r)}
+.sh-et.yer>span{display:none; padding:0 15px 0 0; margin-left:-3px; color:var(--t-murekkep); font-size:.92rem} .sh-et.yer.acik>span{display:block}
+.sh-et.yer.hazir{background:var(--t-mercan); color:#fff} .sh-et.yer.hazir>span{color:#fff} .sh-et.yer.hazir .im{animation:sh-zip 1.5s ease-in-out infinite}
+@keyframes sh-zip{0%,60%,100%{transform:none}72%{transform:translateY(-5px) rotate(-6deg)}84%{transform:translateY(0) rotate(4deg)}}
+
+/* ---------- alt kart ---------- */
+.sh-kart{position:fixed; left:0; right:0; bottom:calc(var(--altg) + var(--tabh) + 15px); z-index:3; width:calc(100% - 20px); max-width:468px; margin:0 auto; padding:18px 16px 16px; border-radius:28px; background:#fff; box-shadow:0 18px 44px -16px rgba(9,38,52,.6),0 2px 0 rgba(16,56,74,.06); touch-action:none; -webkit-user-select:none; user-select:none; transform:translateY(calc(100% + 90px)); transition:transform .3s var(--t-cik)}
+.sh-kart.acik{transform:none; transition:transform .36s cubic-bezier(.2,1.12,.35,1)}
+.sh-tut{position:absolute; left:50%; top:7px; width:42px; height:5px; margin-left:-21px; border-radius:3px; background:#D5E2E0}
+html.ui2 .sh-kart .sh-x{position:absolute; right:9px; top:8px; width:36px; height:36px; border-radius:18px; background:var(--t-kart2); box-shadow:none; color:var(--t-murekkep2)}
+.sh-kart .sh-x::before{content:""; position:absolute; top:-6px; right:-6px; bottom:-6px; left:-6px}
+.sh-k-ic.yeni{animation:sh-yeni .24s var(--t-cik)} @keyframes sh-yeni{from{opacity:.2; transform:translateY(8px)}}
+.sh-k-bas{display:flex; align-items:center; gap:14px} .sh-k-bas .orta{flex:1; min-width:0}
+.sh-k-bas h2{margin:0; padding-right:40px; font:600 1.32rem/1.15 var(--t-yazi); color:var(--t-murekkep); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sh-k-bas p{margin:3px 0 0; font:500 .96rem/1.3 var(--t-yazi); color:var(--t-murekkep2)}
+.sh-im{position:relative; display:grid; place-items:center; flex:none; border-radius:24px; background:color-mix(in srgb,var(--r,#12B5A0) 16%,#fff); color:var(--r); overflow:hidden}
+@supports not (background:color-mix(in srgb,red 10%,#fff)){ .sh-im{background:var(--t-tea-y)} }
+.sh-im img{width:100%; height:100%; display:block}
+.sh-kdm{display:flex; gap:3px; margin:8px 0 0; max-width:190px} .sh-kdm i{flex:1; height:8px; border-radius:4px; background:#E1ECEA} .sh-kdm i.on{background:var(--r)}
+.sh-cp{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px} .sh-cp:empty{display:none} .sh-cp .cip{height:27px; padding:0 9px; font-size:.875rem}
+.sh-k-dg{display:flex; align-items:stretch; gap:8px; margin-top:14px} .sh-k-dg .tb{min-height:58px}
+.sh-k-dg .tb.gen{flex:1; width:auto; min-width:0; font-size:1.14rem}
+html.ui2 .sh-k-dg .tb.sh-ik{flex:none; flex-direction:column; gap:1px; min-width:80px; padding:5px 8px 9px; font-size:.875rem; line-height:1.1} .sh-ik .ik{color:var(--t-mercan)}
+.sh-not{margin:14px 0 2px; font:500 .94rem/1.35 var(--t-yazi); color:var(--t-murekkep2)}
+.sh-lig{display:grid; gap:6px; margin-top:12px}
+html.ui2 .sh-lg{display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 14px 0 12px; border:0; border-radius:16px; background:var(--t-kart2); color:var(--t-murekkep); font:600 1rem/1.1 var(--t-yazi); text-align:left; cursor:pointer; box-shadow:none}
+.sh-lg .no{width:28px; height:28px; border-radius:14px; font-size:.95rem} .sh-lg b{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600} .sh-lg span{font-variant-numeric:tabular-nums; color:var(--t-murekkep2)} .sh-lg.ben{background:var(--t-sari-y)}
+.sh-gelen{display:grid; gap:12px; padding:2px 0 8px} .sh-gelen b{display:block; font:500 1rem/1.3 var(--t-yazi)} .sh-gelen small{display:block; margin-top:2px; font:400 .875rem/1.2 var(--t-metin); color:var(--t-murekkep2)}
+
+/* ---------- ilk geliş ipucu ---------- */
+.sh-ipucu{position:fixed; left:50%; bottom:calc(var(--altg) + var(--tabh) + 112px); z-index:2; display:flex; align-items:center; gap:10px; width:min(330px,calc(100% - 28px)); transform:translateX(-50%); padding:11px 16px 11px 12px; border-radius:22px; background:rgba(9,38,52,.82); color:#fff; font:500 .95rem/1.3 var(--t-yazi); pointer-events:none; animation:sh-ip .4s var(--t-yay) both} .sh-ipucu.git{transform:translate(-50%,8px)}
+.sh-ipucu .im{animation:sh-el 1.7s ease-in-out infinite} @keyframes sh-ip{from{opacity:0; transform:translate(-50%,16px)}} @keyframes sh-el{0%,100%{transform:translateX(-4px)}50%{transform:translateX(5px)}}
+
+/* ---------- ölçüler ---------- */
+@media (max-width:374px){ .sh-k-bas{gap:11px} .sh-k-bas .sh-im{width:84px!important; height:84px!important} html.ui2 .sh-k-dg .tb.sh-ik{min-width:70px; padding:5px 5px 9px} .sh-k-dg .tb.gen{padding:0 10px 5px; font-size:1.06rem} .sh-kart{padding:18px 12px 14px} }
+@media (max-height:700px) and (orientation:portrait){ .sh-lig{gap:4px; margin-top:8px} .sh-kart{padding-top:16px} html.ui2 .sh-kart .sh-x{top:6px} .sh-k-bas .sh-kupa{width:56px!important; height:56px!important} .sh-k-dg{margin-top:11px} }
+@media (orientation:landscape) and (max-height:539px){ .sh-ust{align-items:flex-start; top:calc(var(--ust) + var(--demo) + var(--hudh)); left:12px} .sh-secici{max-width:310px}
+  .sh-kart{left:12px; right:auto; margin:0; width:min(400px,46vw); bottom:calc(var(--altg) + 10px); z-index:41; max-height:calc(100vh - var(--demo) - var(--hudh) - 18px); max-height:calc(100dvh - var(--demo) - var(--hudh) - 18px); overflow:auto} .sh-kok.kartli .sh-ust{visibility:hidden} }
+@media (prefers-reduced-motion:reduce){ .sh-kart,.sh-kart.acik,html.ui2 .sh-benim{transition:none} .sh-hb,.sh-k-ic.yeni,.sh-ipucu,.sh-ipucu .im,.sh-et.yer.hazir .im{animation:none} }
+
+/* ---------- Mavi Liman ---------- */
+.sh-buyuk{width:96px; height:96px}
+.sh-ks{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px}
+.sh-k1{display:flex; align-items:center; gap:8px; min-height:36px; padding:4px 10px 4px 7px; border-radius:14px; background:var(--t-kart2); color:var(--t-murekkep2); font:500 .9rem/1.15 var(--t-yazi)}
+.sh-k1 i{display:grid; place-items:center; width:24px; height:24px; flex:none; border-radius:12px; background:#CFDDDB; color:#fff} .sh-k1.ok{color:var(--t-murekkep)} .sh-k1.ok i{background:var(--t-dogru)}
+.sh-subeler{display:grid; gap:12px; padding:2px 0 4px} .sh-sube{padding:14px} .sh-sube.burada{background:var(--t-tea-y)} .sh-sube h2{padding-right:0}
+.sh-burada{display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; margin-top:12px; color:var(--t-tea-k); font:600 1rem/1 var(--t-yazi)}
+/* 3B çizemeyen cihaz: sade liste */
+html.ui2.m-mode.m-full .wrap.sh-lk{max-width:620px; padding:calc(var(--ust) + var(--demo) + var(--hudh) + 6px) 14px calc(var(--tabh) + var(--altg) + 28px)}
+html.ui2.tam-ekran.sh-liste body .g-hud{background:linear-gradient(180deg,var(--t-zemin) 72%,rgba(234,246,244,0))}
+.sh-lr .sh-im{border-radius:17px}
+.sh-lk .sh-secici{max-width:none; margin-bottom:14px; box-shadow:var(--t-golge)} .sh-lr{display:grid; gap:10px; margin-bottom:14px} .sh-lk>.tb{margin-bottom:10px} .sh-lkart{padding-bottom:6px} .sh-lkart .sh-k-bas h2{display:none}
+/* klavye ve ekran okuyucu için bina listesi: yalnız odaklanınca görünür */
+.sh-okur{position:fixed; left:0; right:0; top:42%; z-index:3; height:0; display:flex; justify-content:center; pointer-events:none}
+html.ui2 .sh-okur button{position:absolute; width:1px; height:1px; min-height:0; margin:-1px; padding:0; border:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+html.ui2 .sh-okur button:focus-visible{width:auto; height:48px; padding:0 20px; clip:auto; border-radius:24px; background:#fff; color:var(--t-murekkep); font:600 1rem/1 var(--t-yazi); box-shadow:0 10px 24px -10px rgba(9,38,52,.6); pointer-events:auto}
+
+/* ---------- ziyaret ---------- */
+html.ui2 .wrap.sh-ziyaret{padding:0; margin:0; max-width:none; min-height:100vh; min-height:100dvh}
+.sh-z-sahne{position:fixed; top:0; right:0; bottom:0; left:0; overflow:hidden; background:#cfe9f3}
+html.ui2 .sh-ziyaret .iso-wrap,html.ui2 .sh-ziyaret .iso-stage{position:absolute!important; top:0!important; right:0!important; bottom:0!important; left:0!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; min-height:0!important; margin:0!important; padding:0!important; border:0!important; border-radius:0!important; box-shadow:none!important}
+html.ui2 .sh-ziyaret .iso-hint,html.ui2 .sh-ziyaret .iso-tools,html.ui2 .sh-ziyaret .c3d-build{display:none!important}
+.sh-z-ust{position:fixed; left:10px; right:10px; top:calc(var(--ust) + var(--demo) + 10px); z-index:46; display:flex; align-items:center; gap:10px; pointer-events:none; animation:sh-in .32s var(--t-yay) both}
+html.ui2 .sh-z-geri{display:flex; align-items:center; gap:4px; flex:none; min-height:50px; padding:0 17px 4px 10px; border:0; border-radius:25px; background:#fff; color:var(--t-murekkep); font:600 1rem/1 var(--t-yazi); white-space:nowrap; box-shadow:inset 0 -4px 0 #D8E5E3,0 10px 20px -10px rgba(16,56,74,.6); pointer-events:auto; cursor:pointer} html.ui2 .sh-z-geri:active{transform:translateY(2px)}
+.sh-z-ad{min-width:0; margin-left:auto; padding:7px 16px 8px; border-radius:22px; background:rgba(9,38,52,.62); color:#fff; text-align:right; font-family:var(--t-yazi)} .sh-z-ad b{display:block; font-weight:600; font-size:1.05rem; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .sh-z-ad small{display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:1px; font:500 .875rem/1.25 var(--t-yazi); opacity:.95; white-space:nowrap} .sh-z-ad .yl{display:inline-flex; align-items:center; gap:3px}
+.sh-z-alt{position:fixed; left:0; right:0; bottom:calc(var(--altg) + 14px); z-index:46; display:flex; align-items:stretch; justify-content:center; gap:10px; max-width:480px; margin:0 auto; padding:0 12px; pointer-events:none} .sh-z-alt>*{pointer-events:auto} .sh-z-soru{flex:1; min-width:0} .sh-z-alt .tb{min-height:60px}
+html.ui2 .sh-z-alt .sh-z-alk{flex:none; padding:0 18px 5px; font-size:1.05rem} .sh-z-alk .ik{color:var(--t-mercan)}
+.sh-z-tamam{display:flex; align-items:center; justify-content:center; gap:8px; min-height:60px; padding:0 14px; border-radius:24px; background:rgba(255,255,255,.94); color:var(--t-tea-k); font:600 1rem/1.2 var(--t-yazi)}
+.sh-z-alt .tb span{white-space:nowrap}
+@media (max-width:374px){ html.ui2 .sh-z-alt .sh-z-alk{padding:0 12px 5px; font-size:1rem} .sh-z-soru .tb{padding:0 10px 5px; gap:6px; font-size:1rem} .sh-ks{gap:5px} .sh-k1{font-size:.875rem; padding-right:6px; gap:6px} html.ui2 .sh-z-geri{padding:0 13px 4px 7px; font-size:.95rem} }
