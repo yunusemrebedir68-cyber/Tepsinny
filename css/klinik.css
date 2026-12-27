@@ -17,6 +17,10 @@ html.ui2 .kl .iso-tools,html.ui2 .kl .c3d-hint{display:none!important}
 html.ui2.m-mode .kl .kl-harita.donuk .c3d-loading{display:none} .kl .c3d-loading{color:#fff; font:600 1.15rem/1.2 var(--t-yazi); text-shadow:0 2px 8px rgba(9,60,70,.4)}
 html.ui2.m-mode .kl .c3d-tag.sm,html.ui2.m-mode .kl .cutaway .c3d-tag.sm:not(.on){padding:6px 11px 7px; border:0; border-radius:14px; background:rgba(255,255,255,.95); color:var(--t-murekkep); font:600 .86rem/1.1 var(--t-yazi); box-shadow:inset 0 -2px 0 #D5E3E1,0 6px 12px -7px rgba(9,38,52,.7)}
 html.ui2.m-mode .kl .c3d-tag.sm.on{background:var(--t-sari); color:var(--t-sari-m); box-shadow:inset 0 -2px 0 var(--t-sari-k)}
+/* hazır tesis balonu: küçük, renkli, dokununca işi yapar */
+html.ui2 .kl .c3d-bub.kl-tb{display:flex; align-items:center; gap:5px; height:38px; min-width:48px; padding:0 12px 3px 5px; border:0; border-radius:19px; background:#fff; color:var(--t-murekkep); font:600 .92rem/1 var(--t-yazi); box-shadow:inset 0 -3px 0 #D5E3E1,0 9px 16px -8px rgba(9,38,52,.7); animation:kl-zipla 2.4s ease-in-out infinite}
+html.ui2 .kl .c3d-bub.kl-tb>i{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--r-y,#E6F5F2); color:var(--r,#0B8577)}
+html.ui2 .kl .c3d-bub.kl-tb::after{content:""; position:absolute; left:50%; bottom:-6px; width:12px; height:12px; margin-left:-6px; background:#fff; border-radius:0 0 4px 0; transform:rotate(45deg); z-index:-1}
 html.ui2 .kl .c3d-bub.kl-bal{display:flex; align-items:center; gap:8px; height:46px; padding:0 15px 3px 6px; border:0; border-radius:23px; background:#fff; color:var(--t-murekkep); font:600 .98rem/1 var(--t-yazi); box-shadow:inset 0 -3px 0 #D5E3E1,0 12px 20px -9px rgba(9,38,52,.75); animation:kl-zipla 1.5s ease-in-out infinite}
 .kl-bal i{display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--t-tea); color:#fff} .kl-bal.audit i{background:var(--t-mor)} .kl-bal b{font-weight:600}
 .kl-bal::after{content:""; position:absolute; left:50%; bottom:-6px; width:14px; height:14px; margin-left:-7px; border-radius:3px; background:#D5E3E1; transform:rotate(45deg); z-index:-1}

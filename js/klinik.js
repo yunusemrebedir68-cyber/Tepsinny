@@ -96,6 +96,8 @@ const sahne=()=>{ const K=A.sahne3D; return K&&!K.stage._bitti&&K.stage.isConnec
 const SEC={ yeniKabuk:true,
   onOda:(id,esya,p)=>dene(()=>sahneDokun(id,esya,p)), onFacility:id=>dene(()=>tesisSayfa(id)), onExpand:()=>dene(()=>gelistir("tesis")),
   balonYaz:(b,tur)=>{ b.className="c3d-bub kl-bal "+tur; b.replaceChildren(h("i",null,ik(tur==="assist"?"kl-el":"kl-denetim",22)),h("b",null,tur==="assist"?"Hekim çağırıyor":"Denetim")); },
+  onFacilityAction:id=>dene(()=>{ titres("sec"); tesisIs(id); }),
+  tesisBalon:(b,id,st)=>{ const R={coin:["sari","jeton",1,fmt(st.amount||0)],maint:["mercan","aletler",0,"Bakım"],scan:["mor","hedef",0,`${st.n} çekim`],vip:["mavi","yildiz",0,"Özel hasta"]}[st.ready]; if(!R) return; b.className="c3d-bub kl-tb r-"+R[0]; b.replaceChildren(h("i",null,R[2]?ikR(R[1],22):ik(R[1],20)),h("b",null,R[3])); b.setAttribute("aria-label",(A.FAC_BY[id]||{t:"Tesis"}).t+": "+R[3]); },
   hazir:K=>dene(()=>sahneHazir(K)), redraw:()=>dene(()=>ciz()), rozet:hastaRozeti, kameraTut:()=>kameraTut(),
   asama:k=>[KADEME[k]||"Yeni kademe",`${k}. inşaat kademesi tamam`,KURFARK>0?`Klinik geliri +${fmt(KURFARK)}/saat`:KADEME_AC[k]||""] };
 let KURFARK=0;                                      // son inşaatın gelire katkısı
@@ -135,7 +137,7 @@ function cerceve(K,L,o){
 /* kliniğin genel görünümü: açık odalar; hepsi sığmıyorsa uzaktaki eğitim ve dinlenme binaları dışarıda kalır.
    Arsa var ama bina yoksa vinç ve ilk kurulacak iki oda. */
 function evGorus(K){
-  const H0=K.HOME, dk=q=>[q.x,q.y,q.w,q.d]; if(arsaNo()<0) return {tx:H0.tx,tz:H0.tz,dist:kis(H0.dist*.8,16,104),yaw:H0.yaw,pitch:H0.pitch};
+  const H0=K.HOME, dk=q=>[q.x,q.y,q.w,q.d]; if(K.kiyi) return {tx:H0.tx,tz:H0.tz,dist:H0.dist,yaw:H0.yaw,pitch:H0.pitch};   /* Liman: iskele ve rıhtım da kadrajda (R.liman.kampus · home) */ if(arsaNo()<0) return {tx:H0.tx,tz:H0.tz,dist:kis(H0.dist*.8,16,104),yaw:H0.yaw,pitch:H0.pitch};
   if(!binaVar()) return cerceve(K,odalar().filter(q=>q.id==="op1"||q.id==="reception").map(q=>[q.x-1,q.y-1,q.w+2,q.d+2]),{enAz:40});
   const hepsi=K.rooms.filter(r=>r.ok), ana=hepsi.filter(r=>r.id!=="academy"&&r.id!=="rest"), o={yuk:K.cati?3.4:1.3}, c=cerceve(K,hepsi.map(dk),o); return c.dist>=107&&ana.length<hepsi.length? cerceve(K,ana.map(dk),o) : c; }
 function bosluk(){ if(!E) return; const hd=document.querySelector(".g-hud:not([hidden])"), k=E.kasa.getBoundingClientRect(), sg=E.sag.getBoundingClientRect(); E.ustPx=Math.max(48,hd?hd.getBoundingClientRect().bottom:64); const K=A.sahne3D; if(!K) return;
@@ -143,6 +145,7 @@ function bosluk(){ if(!E) return; const hd=document.querySelector(".g-hud:not([h
 /* etiketler: uzaktan bakınca yalnız gerekli olan; aynı anda en çok bir çağrı balonu */
 function etiketGizle(t){
   if(SINE) return true; if(MOD) return !t.el.classList.contains("kl-dz"); const K=A.sahne3D; if(!K) return false; const st=K.stage._api.cam3d;
+  if(t.tur==="tesis") return !!SAYFA_ODA||st.dist>96;
   if(t.tur) return t.tur!==(simdiTur&&simdiTur.balon)||!!SAYFA_ODA;
   if(t.oda) return SAYFA_ODA? true : st.dist>62&&!E.etiket;
   return !!SAYFA_ODA;
@@ -157,7 +160,7 @@ const SICAK={v:null};
 function jestKur(K){
   const stage=K.stage; if(stage._jest) return; stage._jest=true; const cv=K.renderer.domElement, st=K.cam3d, P=new Map();
   let tut=null, iki=null, oynadi=false, basT=0, iz=[], sonTap=null, tapZ=0; const v={x:0,z:0}; stage._hiz=v;
-  const S0=()=>{ const m=K.CAMPUS?4:6; return {x0:-m,x1:K.W+m,z0:-m,z1:K.D+m+1}; };
+  const S0=()=>{ if(K.kiyi&&K.plan) return {x0:-14,x1:Math.max(K.W+6,K.plan.X1),z0:-24,z1:K.D+5}; const m=K.CAMPUS?4:6; return {x0:-m,x1:K.W+m,z0:K.CAMPUS?-14:-m,z1:K.D+m+1}; };   /* Liman'da iskele, gemi ve tesis bölgesi de ortaya getirilebilir */
   const yer=(x,y)=>{ const p=K.zeminde(x,y); if(!p) return null; const d=Math.hypot(p.x-st.tx,p.z-st.tz); return d<st.dist*2.2? p : null; };
   const yumusak=()=>{ const s=S0(), g=x=>x*.35; if(st.tx<s.x0) st.tx=s.x0-g(s.x0-st.tx); if(st.tx>s.x1) st.tx=s.x1+g(st.tx-s.x1); if(st.tz<s.z0) st.tz=s.z0-g(s.z0-st.tz); if(st.tz>s.z1) st.tz=s.z1+g(st.tz-s.z1); };
   const cek=(x,y,p0)=>{ K.upd(); const p=yer(x,y); if(p&&p0){ st.tx+=p0.x-p.x; st.tz+=p0.z-p.z; } K.upd(); };
@@ -281,7 +284,7 @@ function kasaAl(){
   const p=merkez(E.kHalka), K=sahne(); if(K&&!SAYFA_ODA){ K.kutla("kasa",K.recP[0],K.recP[1]-.6,K.recP[2],1.5); const q=K.proj(K.recP[0],K.recP[1],K.recP[2]); if(q[2]<1&&U.jetonUc&&q[0]>0&&q[0]<innerWidth) U.jetonUc(q[0],kis(q[1],120,innerHeight-180),7); H.L.forEach(([F])=>{ const f=tesisYeri(K,F.id); if(f) K.kutla("para",f.x,1.6,f.z,1.1); }); }
   if(U.jetonUc) U.jetonUc(p[0],p[1],8); setTimeout(()=>{ if(ekranda()){ hudJeton(); tazele(); } },az()?0:640); E.kSon=null; kasaCiz(); return n;
 }
-function tesisYeri(K,id){ const f=dene(()=>A.facRectsOf().find(q=>q.fid===id),null); return f? {x:f.x+f.w/2,z:f.y+f.d/2} : null; }
+function tesisYeri(K,id){ const y=K&&K.tesisYer? dene(()=>K.tesisYer(id),null) : null; if(y) return {x:y[0],z:y[1]}; const f=dene(()=>A.facRectsOf().find(q=>q.fid===id),null); return f? {x:f.x+f.w/2,z:f.y+f.d/2} : null; }
 /* kasa ayrıntısı: bugün ne girdi, kasa nasıl büyür */
 function kasaSayfa(){
   const H=kasaHesap(), t=A.S.daily.cashbook||{}, net=A.clinicNetPerHour(), m=A.studyMult(), kal=Math.max(0,20-A.studyToday());
@@ -305,11 +308,12 @@ function simdiBul(){
   if(L.audit) return {k:"audit",balon:"audit",renk:"mor",ik:"kl-denetim",t:"Oda denetimi bekliyor",yer:[L.audit.pos[0],1.45,L.audit.pos[1]],git:()=>{ if(K.stage._denetim) K.stage._denetim(); }};
   const ev=dene(()=>A.evCur(),null); if(ev&&!ev.bannerDismissed&&!(ev.solved)){ const O=OLAY[ev.cur]||{ik:"bilgi",renk:"mavi",t:temiz((A.EVENTS[ev.cur]||{}).t)}; return {k:"olay"+ev.cur,renk:O.renk,ik:O.ik,t:O.t,git:()=>olayAc()}; }
   const kir=A.clinicDirt(); if(kir>=60) return {k:"kir",renk:"sari",ik:"kl-supurge",t:"Klinik kirlendi",git:()=>temizlik()};
+  if(A.S.facExp){ const f=A.FAC.map(F=>[F,dene(()=>A.facState(F.id),{})||{}]), o=f.find(q=>q[1].ready==="vip")||f.find(q=>q[1].ready==="scan")||f.find(q=>q[1].ready==="maint"); if(o){ const [F,st]=o, y=tesisYeri(K||{},F.id); return {k:"tes"+F.id+st.ready,balon:y?"tesis":null,renk:st.ready==="vip"?"mavi":st.ready==="scan"?"mor":"mercan",ik:st.ready==="vip"?"yildiz":st.ready==="scan"?"hedef":"aletler",t:st.ready==="vip"?"Özel hasta kapıda":st.ready==="scan"?`${st.n} kişi çekim bekliyor`:"Tesis bakım istiyor",yer:y?[y.x,2.7,y.z]:null,git:()=>tesisIs(F.id)}; } }
   return null;
 }
 function simdiCiz(){ const s=simdiTur=simdiBul(), b=E.simdi; const K=sahne(); if(K) K.stage._gizle=etiketGizle;
   /* sahnedeki balon görünüyorsa şerit çıkmaz: aynı iş iki yerde durmaz */
-  let gorunur=false; if(s&&s.balon&&K&&!SAYFA_ODA){ const p=K.proj(s.yer[0],s.yer[1],s.yer[2]), B=K.stage._bosluk; gorunur=p[2]<1&&p[0]>30&&p[0]<innerWidth-30&&p[1]>B.ust&&p[1]<K.stage.clientHeight-B.alt; }
+  let gorunur=false; if(s&&s.balon&&K&&!SAYFA_ODA){ const p=K.proj(s.yer[0],s.yer[1],s.yer[2]), B=K.stage._bosluk; gorunur=(s.balon!=="tesis"||K.cam3d.dist<=96)&&p[2]<1&&p[0]>30&&p[0]<innerWidth-30&&p[1]>B.ust&&p[1]<K.stage.clientHeight-B.alt; }
   const g=s&&!gorunur&&!SINE&&!SAYFA_ODA; if(!g){ if(!b.hidden){ b.hidden=true; E.simdiK=null; } return; }
   if(E.simdiK!==s.k){ E.simdiK=s.k; b.className="kl-simdi r-"+s.renk; b.replaceChildren(h("span",{class:"kl-simdi-ik"},ik(s.ik,22)),h("b",null,s.t),ik("ileri",18)); b.setAttribute("aria-label",s.t); } b.hidden=false; }
 function olayAc(){ const ev=A.evCur(); if(!ev) return; const D=A.EVENTS[ev.cur], O=OLAY[ev.cur]||{ik:"bilgi",renk:"mavi",t:temiz(D.t)}, dk=Math.max(1,Math.round((ev.until-Date.now())/60000));
@@ -390,7 +394,7 @@ function adimBul(){
   const kl=adaylar().filter(a=>a.uzman||a.rp||a.xp).sort((x,y)=>(x.uzman||x.rp||999)-(y.uzman||y.rp||999))[0]; if(kl) return kl;
   return dene(()=>A.brCur()==="ana"&&A.idPrReqs().every(r=>r.v>=r.need),false)? {k:"devir",tur:"devir",t:"Kliniğini devret",alt:"Yıldız kazan, daha güçlü başla",im:"yildiz",bedel:0,acik:true,devir:true} : null; }
 function adimCiz(){ const el=E.adim; if(MOD){ el.hidden=true; return; } const a=dene(()=>adimBul(),null); if(!a){ el.hidden=true; E.adimK=null; return; }
-  const pr=para(), yeter=pr>=a.bedel, eksik=Math.max(0,a.bedel-pr), K=[a.k,a.acik,yeter,yeter?0:Math.round(eksik/5),a.kazanc].join("|"); el.hidden=false; if(E.adimK===K) return; const ilk=!E.adimK||E.adimK.split("|")[0]!==a.k; E.adimK=K;
+  const pr=para(), yeter=pr>=a.bedel, eksik=Math.max(0,a.bedel-pr), K=[a.k,a.t,a.bedel,a.im,a.acik,yeter,yeter?0:Math.round(eksik/5),a.kazanc].join("|"); el.hidden=false; if(E.adimK===K) return; const ilk=!E.adimK||E.adimK.split("|")[0]!==a.k; E.adimK=K;
   let alt, dg; const fiyat=()=>h("span",{class:"kl-fiyat"},res("jeton",20,"jeton"),fmt(a.bedel));
   if(a.duzen){ alt=h("small",null,a.alt); dg=tb({t:"Yerleştir",renk:"sari",tikla:()=>duzenAc()}); }
   else if(a.devir){ alt=h("small",null,a.alt); dg=tb({t:"Devret",renk:"sari",tikla:()=>devir()}); }
@@ -579,7 +583,7 @@ function gelAna(s){
   const k=kat(), top=A.CLINIC_BUILDS.length, X=[], ins=adaylar().find(a=>a.tur==="insaat"), ar=adaylar().find(a=>a.tur==="arsa"), arL=adaylar().filter(a=>a.tur==="arastirma"), tsL=A.S.facExp?A.FAC.filter(F=>A.facLv(F.id)).length:0;
   const kapi=(yer,im,renk,ad,alt,oran,hazir)=>h("button",{type:"button",class:"kl-kapi r-"+renk,onclick:()=>{ titres("sec"); s.git(yer); }}, h("span",{class:"kl-kapi-r"},im), h("b",null,ad), h("small",null,alt), oran!=null?cubuk(oran):null, hazir?h("i",{class:"nokta bos"}):null);
   X.push(h("div",{class:"kl-kapilar"}, kapi("insaat",kartResmi("klinik:"+Math.max(1,Math.min(top,k+1)),72),"sari","İnşaat",ins?`${k}/${top} kademe`:"Tamamlandı",k/top,ins&&ins.acik&&ins.bedel<=para()), kapi("arsa",res("kl:arazi",72,"kl-arsa"),"yesil","Arsa",arsaNo()<0?"Henüz yok":`${arsaNo()+1}. büyüklük`,(arsaNo()+1)/A.CLINIC_LANDS.length,ar&&ar.acik&&ar.bedel<=para()),
-    kapi("tesis",res("kl:tesis",72,"kl-tesis"),"mercan","Tesisler",k<3?"3. kademede":A.S.facExp?`${tsL}/${A.FAC.length} tesis`:"Alan aç",A.S.facExp?tsL/A.FAC.length:0,false), kapi("arastirma",res("kl:arastirma",72,"kl-ar"),"mor","Araştırma",`${A.RES_BRANCHES.reduce((n,B)=>n+A.resLv(B.id),0)}/${A.RES_BRANCHES.length*4} buluş`,A.RES_BRANCHES.reduce((n,B)=>n+A.resLv(B.id),0)/(A.RES_BRANCHES.length*4),arL.some(a=>a.acik&&a.bedel<=para()))));
+    kapi("tesis",res("kl:tesis",72,"kl-tesis"),"mercan","Tesisler",k<3?"3. kademede":A.S.facExp?`${tsL}/${A.FAC.length} tesis`:"Alan aç",A.S.facExp?tsL/A.FAC.length:0,A.S.facExp&&A.FAC.some(F=>{ const r=(dene(()=>A.facState(F.id),null)||{}).ready; return r&&r!=="coin"; })), kapi("arastirma",res("kl:arastirma",72,"kl-ar"),"mor","Araştırma",`${A.RES_BRANCHES.reduce((n,B)=>n+A.resLv(B.id),0)}/${A.RES_BRANCHES.length*4} buluş`,A.RES_BRANCHES.reduce((n,B)=>n+A.resLv(B.id),0)/(A.RES_BRANCHES.length*4),arL.some(a=>a.acik&&a.bedel<=para()))));
   if(!binaVar()){ const a=adimBul(); if(a) X.push(oneri(a,"Buradan başla")); return X; }
   const L=adaylar().filter(a=>["insaat","arsa","hiz"].indexOf(a.tur)<0), pr=para(), al=tekle(degerSira(L.filter(a=>a.acik&&a.bedel<=pr),pr)), yak=tekle(L.filter(a=>!(a.acik&&a.bedel<=pr)&&!a.odaYok).sort((x,y)=>(x.acik?0:1)-(y.acik?0:1)||x.bedel-y.bedel));
   if(SUZ==="al"&&!al.length) SUZ="yak"; const hap=(id,t,n)=>h("button",{type:"button",class:"kl-hap"+(SUZ===id?" on":""),"aria-pressed":SUZ===id?"true":"false",onclick:()=>{ if(SUZ===id) return; titres("sec"); SUZ=id; s.yenile(); }},t,n?h("i",null,n>9?"9+":n):null);
@@ -738,11 +742,11 @@ function dekorAc(){
 /* ------------------------------------------------------------------ */
 function duzenAc(){
   if(MOD||!ekranda()) return; if(!binaVar()){ bildir("Önce ilk muayene odanı aç",{im:"kilit"}); return; } const K=sahne(); if(!K) return; const T=window.THREE, AL=dene(()=>A.buildArea(),null); if(!AL) return;
-  const L=A.getLayout().map(q=>Object.assign({},q)), F0=JSON.parse(JSON.stringify(C_().facPos||{})), F=JSON.parse(JSON.stringify(F0)), KUT=new Map(), grup=new T.Group(); K.scene.add(grup); let SEC1=null, tut=null, degisti=false; const eskiCati=K.cati, KAM={tx:K.cam3d.tx,tz:K.cam3d.tz,dist:K.cam3d.dist,yaw:K.cam3d.yaw,pitch:K.cam3d.pitch};   // çıkınca aynı bakışa dönülür
+  const L=A.getLayout().map(q=>Object.assign({},q)), F0=K.kiyi?{}:JSON.parse(JSON.stringify(C_().facPos||{})), F=JSON.parse(JSON.stringify(F0)), KUT=new Map(), grup=new T.Group(); K.scene.add(grup); let SEC1=null, tut=null, degisti=false; const eskiCati=K.cati, KAM={tx:K.cam3d.tx,tz:K.cam3d.tz,dist:K.cam3d.dist,yaw:K.cam3d.yaw,pitch:K.cam3d.pitch};   // çıkınca aynı bakışa dönülür
   const RK={tea:0x12b5a0,mavi:0x3d8bfd,sari:0xffc531,mor:0x7a5cff,mercan:0xff6b57,yesil:0x43c465}, hepsi=()=>L.map(q=>({id:q.id,ref:q,x:q.x,y:q.y,w:q.w,d:q.d,ad:odaKisa(q.id),renk:ODA_RENK[q.id]||"tea"})).concat(Object.keys(F).map(id=>({id:"fac:"+id,fid:id,ref:F[id],x:F[id].x,y:F[id].y,w:A.FAC_W,d:A.FAC_D,ad:(A.FAC_BY[id]||{t:id}).t,renk:"mercan"})));
   const bul=id=>hepsi().find(q=>q.id===id);
   /* düzen kuralları oyunun kendisinden: çakışma, en az boyut, yol bağlantısı */
-  const hata=()=>{ const s=C_().facPos; let r=null; C_().facPos=F; try{ r=A.layoutError(L.map(q=>({id:q.id,x:q.x,y:q.y,w:q.w,d:q.d})),AL,SEC1); if(!r&&!A.layoutConnected(L,AL)) r="Bir odaya yol kalmadı."; } catch(e){ r=null; } finally{ C_().facPos=s; } return r; };
+  const hata=()=>{ const s=C_().facPos; let r=null; C_().facPos=F; try{ r=A.layoutError(L.map(q=>({id:q.id,x:q.x,y:q.y,w:q.w,d:q.d})),AL,SEC1); if(!r&&K.kiyi&&L.some(q=>q.y<2&&q.x<16&&q.x+q.w>14)) r="Deniz kapısının önü boş kalmalı."; if(!r&&!A.layoutConnected(L,AL)) r="Bir odaya yol kalmadı."; } catch(e){ r=null; } finally{ C_().facPos=s; } return r; };
   const kutuKur=()=>{ hepsi().forEach(q=>{ let k=KUT.get(q.id); if(!k){ const g=new T.Group(), m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:RK[q.renk]||RK.tea,transparent:true,opacity:.5,depthWrite:false})), e=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1,1,1)),new T.LineBasicMaterial({color:0xffffff})); g.add(m,e); grup.add(g); const el=h("button",{type:"button",class:"c3d-tag sm kl-dz"},q.ad); el.onclick=()=>secil(q.id); const tg=K.addTag(el,[0,0,0]); k={g,m,e,tg,el}; KUT.set(q.id,k); } k.g.scale.set(q.w-.06,q.fid?1.2:3.6,q.d-.06); k.g.position.set(q.x+q.w/2,(q.fid?.6:1.8)+.12,q.y+q.d/2); k.tg.pos=[q.x+q.w/2,q.fid?1.5:3.9,q.y+q.d/2]; const on=q.id===SEC1; k.m.material.opacity=on?.78:.5; k.el.classList.toggle("on",on); }); [...KUT.keys()].forEach(id=>{ if(!bul(id)){ const k=KUT.get(id); grup.remove(k.g); k.el.remove(); const i=K.tags.indexOf(k.tg); if(i>=0) K.tags.splice(i,1); KUT.delete(id); } }); };
   const boya=()=>{ const H=hata(); KUT.forEach((k,id)=>{ const q=bul(id); k.m.material.color.set(id===SEC1&&H?0xe53935:(RK[q.renk]||RK.tea)); }); return H; };
   const secil=id=>{ SEC1=id; titres("sec"); kutuKur(); cizMod(); };
@@ -752,7 +756,7 @@ function duzenAc(){
     oyna(x,y){ if(!tut) return; const p=K.zeminde(x,y), q=bul(SEC1); if(!p||!q) return; const X=Math.round(p.x+tut.dx), Y=Math.round(p.z+tut.dz), nx=kis(X,0,AL.W-q.w), ny=kis(Y,0,AL.D-q.d); if(nx===q.x&&ny===q.y) return; q.ref.x=nx; q.ref.y=ny; titres("sec"); kutuKur(); boya(); },
     birak(){ if(!tut) return; const t=tut, q=bul(SEC1); tut=null; if(q){ const H=hata(); if(H){ q.ref.x=t.x0; q.ref.y=t.y0; titres("yanlis"); bildir(H,{im:"uyari"}); } else if(q.x!==t.x0||q.y!==t.y0){ degisti=true; titres("orta"); } } kutuKur(); boya(); cizMod(); },
     dokun(x,y){ const p=K.zeminde(x,y); if(!p) return; const q=hepsi().find(r=>p.x>=r.x&&p.x<r.x+r.w&&p.z>=r.y&&p.z<r.y+r.d); SEC1=q?q.id:null; if(q) titres("sec"); kutuKur(); boya(); cizMod(); },
-    bit(sessiz){ const kaydetMi=degisti&&!sessiz&&!hata(); K.scene.remove(grup); KUT.forEach(k=>{ k.el.remove(); const i=K.tags.indexOf(k.tg); if(i>=0) K.tags.splice(i,1); k.m.geometry.dispose(); k.m.material.dispose(); k.e.geometry.dispose(); k.e.material.dispose(); }); K.cati=eskiCati; modKapat(m); if(kaydetMi){ C_().layout=L.map(q=>Object.assign({},q)); C_().facPos=F; kaydet(); yenidenKur("Klinik düzenleniyor",()=>{ A.ISO_STATE.klKam=null; },()=>{ tazele(); bildir("Yeni düzen hazır",{im:"tik"}); }); } else if(!sessiz) K.flyTo(KAM,700); } };
+    bit(sessiz){ const kaydetMi=degisti&&!sessiz&&!hata(); K.scene.remove(grup); KUT.forEach(k=>{ k.el.remove(); const i=K.tags.indexOf(k.tg); if(i>=0) K.tags.splice(i,1); k.m.geometry.dispose(); k.m.material.dispose(); k.e.geometry.dispose(); k.e.material.dispose(); }); K.cati=eskiCati; modKapat(m); if(kaydetMi){ C_().layout=L.map(q=>Object.assign({},q)); if(F.otopark&&F0.otopark&&(F.otopark.x!==F0.otopark.x||F.otopark.y!==F0.otopark.y)) C_().facYol=9; if(!K.kiyi) C_().facPos=F; kaydet(); yenidenKur("Klinik düzenleniyor",()=>{ A.ISO_STATE.klKam=null; },()=>{ tazele(); bildir("Yeni düzen hazır",{im:"tik"}); }); } else if(!sessiz) K.flyTo(KAM,700); } };
   const cizMod=()=>{ const q=SEC1&&bul(SEC1), oda=q&&!q.fid, ek=A.ISO_ROOMS.filter(r=>!L.some(z=>z.id===r.id)&&kat()>=r.tier); const kucuk=(ikon,ad,fn)=>yd(ikon,ad,fn,{b:22,sinif:"kl-dz-b"});
     E.modCubuk.replaceChildren(h("div",{class:"kl-mod-u"}, h("b",{class:"kl-dz-ad"},q?q.ad:"Oda düzeni"), tb({t:"Bitti",ik:"tik",ib:20,boy:"k",renk:degisti?"sari":"",tikla:()=>m.bit()})),
       q? h("div",{class:"kl-dz-a"}, oda?h("span",{class:"kl-dz-g"},h("small",null,"Genişlik"),kucuk("eksi","Daralt",()=>oynat(o=>{ o.w--; })),h("b",null,q.w),kucuk("arti","Genişlet",()=>oynat(o=>{ o.w++; }))):null, oda?h("span",{class:"kl-dz-g"},h("small",null,"Derinlik"),kucuk("eksi","Kısalt",()=>oynat(o=>{ o.d--; })),h("b",null,q.d),kucuk("arti","Uzat",()=>oynat(o=>{ o.d++; }))):null, oda?h("span",{class:"kl-dz-g"},h("small",null,"Çevir"),kucuk("dondur","Çevir",()=>oynat(o=>{ const w=o.w; o.w=o.d; o.d=w; }))):h("p",{class:"soluk"},"Tesisi sürükleyerek taşı.")) : h("p",{class:"soluk kl-dz-n"},"Bir odaya dokun, sonra sürükleyerek taşı. Odalar arasında yol kalmalı."),

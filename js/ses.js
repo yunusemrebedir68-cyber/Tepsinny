@@ -217,6 +217,7 @@ const SES={
 function parla(s,t){ [72,76,79,83,86,91].forEach((m,i)=>s.c("cam",m+(i>2?0:12),t+i*.052,.2+.01*i,.6)); [72,79,84].forEach((m,i)=>s.c("marimba",m,t+.01+i*.07,.4,.3)); s.h("isilti",t+.05,.34,.6); s.h("zil",Math.max(0,t-.28),.15,.6); }
 /* klinikten gelen küçük olaylar: daha kısık, "ortam" kolundan */
 const OLAY_SES={
+  duduk:{ara:8,v:.26,f:s=>{ [50,57].forEach(m=>s.c("yastik",m,0,.55,.6,{sure:.8,a:.09,s:.22})); }},
   door:{ara:2.5,v:.31,f:s=>{ s.c("cam",88,0,.4,.6); s.c("cam",84,.2,.4,.6); }},
   cash:{ara:.5,v:.48,f:s=>{ s.h("salla",0,.35,.1,.8); s.c("jeton",91,.03,.4,.3); s.c("jeton",96,.09,.42,.3); }},
   drill:{ara:7,v:.081,f:s=>s.h("turbin",0,1,.3,[1,1.06,.95][s.say%3])},

@@ -19,13 +19,13 @@ const PAL={
 const onbellek=()=>{ const m=new Map(); return (k,f)=>{ let g=m.get(k); if(!g){ g=f(); m.set(k,g); } return g; }; };
 
 /* ---------------------------- modeller ---------------------------- */
-function fenerYaz(K,T,geo,x,z,s,a,gece){ // K: Kalem
+function fenerYaz(K,T,geo,x,z,s,a,gece,renk){ // K: Kalem; renk: kuşak rengi
   K.yer(x,suY,z,a,s);
   K.ciz(geo("kumtaban",()=>new T.CylinderGeometry(2.3,3.0,.8,26)),"#f0cd92",[0,.2,0],[1,1,1],null,{kar:false});
   K.ciz(geo("cimtaban",()=>new T.CylinderGeometry(1.95,2.28,.22,24)),"#7fc66a",[0,.68,0],[1,1,1]);
   const kaya=geo("kaya",()=>new T.IcosahedronGeometry(1,1));
   for(let j=0;j<13;j++){ const q=j*2.4,r=2.35+(j%3)*.28,b=.3+.13*(j%4); K.ciz(kaya,j%3===0?"#d2b29a":j%3===1?"#9aa3a6":"#b9b3a8",[Math.cos(q)*r,.22+.05*(j%2),Math.sin(q)*r],[b*1.15,b*.85,b],[j,q,0],{duz:true}); }
-  for(let i=0;i<5;i++){ const r1=1.08-i*.1,r2=r1-.1; K.ciz(geo("kule"+i,()=>new T.CylinderGeometry(r2,r1,.94,20)),i%2?"#f2604f":"#fffaf0",[0,1.24+i*.94,0],[1,1,1]);
+  for(let i=0;i<5;i++){ const r1=1.08-i*.1,r2=r1-.1; K.ciz(geo("kule"+i,()=>new T.CylinderGeometry(r2,r1,.94,20)),i%2?(renk||"#f2604f"):"#fffaf0",[0,1.24+i*.94,0],[1,1,1]);
     if(i%2===0) K.yumusak(gece?"#ffcf72":"#2c6f93",.28,.44,.12,0,1.06+i*.94,r1-.07,null,{yari:.05,isi:gece?["#ffb84d",1.4]:null}); }
   K.yumusak("#8b5a3c",.46,.82,.14,0,.74,1.02,null,{yari:.06}); K.minik("#ffd558",.04,.13,1.12,1.11);
   K.sil("#27506a",1.0,.12,0,5.88,0); K.halka("#fff6dd",.98,.03,0,6.3,0,[Math.PI/2,0,0]); for(let i=0;i<10;i++){ const q=i*.628; K.sil("#fff6dd",.022,.36,Math.cos(q)*.97,5.97,Math.sin(q)*.97); }
