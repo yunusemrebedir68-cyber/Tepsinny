@@ -83,12 +83,12 @@ const haftalikler=()=>A.WEEKLY.filter(q=>!q.req||A.brOpened(q.req));
 const haftaAlinacak=()=>{ const P=A.prog(); return haftalikler().filter(q=>!P.week.claimed[q.k]&&(P.week.c[q.k]||0)>=q.goal); };
 const kariyerHazir=()=>{ const C=A.careerState(); return !C.done&&A.CAREER[C.ch].obj.every(A.objDone); };
 const zayifN=()=>{ const w=S_().weak||{}; return Object.keys(w).filter(id=>A.BYID[id]&&(A.BYID[id].o||A.BYID[id].src)).length; };
-/* Bugün durakları: 5 soru günün hediyesi (25), 10 çark, 20 günlük görevler (75), 40 üstün başarı (30) */
+/* Bugün durakları: 5 soru günün hediyesi, 10 çark, 20 günlük görevler, 40 üstün başarı. Tutarlar oyun.js EKO tablosundan gelir */
 const DURAK=[5,10,20,40];
 function durakDurum(k){ const S=S_(), n=A.studyToday(), D=S.daily; D.claimed=D.claimed||{};
   const alindi= k===5? !!(A.idPet().dq&&A.idPet().dq.done) : k===10? S.spinDay===gun() : k===20? !!(D.claimed.games&&D.claimed.answers) : !!D.claimed.accuracy;
   return alindi?"alindi":n>=k?"hazir":"bekle"; }
-function durakJeton(k){ const T=id=>(A.DAILY_TASKS.find(t=>t.id===id)||{}).reward||0, C=(S_().daily.claimed||{}); return k===5?25 : k===20? (C.games?0:T("games"))+(C.answers?0:T("answers")) : k===40? T("accuracy") : 0; }
+function durakJeton(k){ const T=id=>(A.DAILY_TASKS.find(t=>t.id===id)||{}).reward||0, C=(S_().daily.claimed||{}); return k===5?25*A.EKO.durak : k===20? (C.games?0:T("games"))+(C.answers?0:T("answers")) : k===40? T("accuracy") : 0; }
 function durakAl(k){ if(k===10||durakDurum(k)!=="hazir") return 0; const S=S_(), D=S.daily, j=durakJeton(k);
   if(k===5) A.idPet().dq={done:true,ok:true}; else if(k===20) D.claimed.games=D.claimed.answers=true; else D.claimed.accuracy=true; S.coins+=j; kaydet(); return j; }
 const bugunAlinacak=()=>(gunlukVar()?1:0)+DURAK.filter(k=>durakDurum(k)==="hazir").length;
@@ -243,7 +243,7 @@ function lobi(){
   K.kok=h("div",{class:"lobi"}, K.kap, h("div",{class:"lb-golge","aria-hidden":"true"}), h("div",{class:"lb-yan sol"},K.bugun,K.yol), h("div",{class:"lb-yan sag"},K.boss,K.sezon), K.kasa, K.alt, h("button",{type:"button",class:"gizli-yazi",onclick:()=>sev()},"Dişçik'i sev, yeni bilgi öğren"));
   A.screen(K.kok); L=K; K.gun=gun(); A.temizle(()=>{ if(D&&D.canli) D.gizle(); if(L===K) L=null; clearTimeout(ipT); });
   tazele(); sahneAc(); A.every(1000,tik);
-  yenilik(); A.idPetEvoCheck(); A.idWelcome(); ligSonuc(); sesSor();
+  yenilik(); insFark(); A.idPetEvoCheck(); A.idWelcome(); ligSonuc(); sesSor();
 }
 /* bütün lobi parçalarını yerinde günceller */
 function tazele(){
@@ -322,7 +322,7 @@ function sandikAc(c){
 const CARK=[["40","jeton","#FFC531","#6B4300"],["İpucu","ampul","#2F9BFF","#fff"],["80","jeton","#FF9A3D","#5A2A00"],["Dekor","hediye","#FF7EB6","#6A0F3B"],["150","jeton","#12B5A0","#fff"],["+10 sn","saat","#7A5CFF","#fff"],["2×","yildiz","#FF6B57","#fff"],["300","kupa","#FFD95A","#6B4300"]];
 const svgResim=ad=>new Promise(coz=>{ const s=ikR(ad,160), i=new Image(); s.setAttribute("xmlns","http://www.w3.org/2000/svg"); i.onload=()=>coz(i); i.onerror=()=>coz(null); i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s.outerHTML); });
 const uzerineResim=ad=>new Promise(coz=>{ const u=M&&dene(()=>M.resim(ad,160),null); if(!u){ svgResim(ad).then(coz); return; } const i=new Image(); i.onload=()=>coz(i); i.onerror=()=>coz(null); i.src=u; });
-function carkCiz(x,b,D2,IM){ const n=D2.length,R=b/2,dil=TAU/n; x.translate(R,R); D2.forEach((d,k)=>{ const Q=CARK[k]||CARK[0], a=k*dil-Math.PI/2; x.beginPath(); x.moveTo(0,0); x.arc(0,0,R,a,a+dil); x.closePath(); const g=x.createRadialGradient(0,0,R*.1,0,0,R); g.addColorStop(0,"#ffffff"); g.addColorStop(.35,Q[2]); g.addColorStop(1,Q[2]); x.fillStyle=g; x.fill(); x.strokeStyle="rgba(255,255,255,.95)"; x.lineWidth=b*.009; x.stroke(); x.save(); x.rotate(a+dil/2+Math.PI/2); const im=IM[k]; if(im) x.drawImage(im,-b*.068,-R*.66,b*.136,b*.136); x.fillStyle=Q[3]; x.textAlign="center"; x.font=`700 ${Math.round(b*(Q[0].length>4?.048:.066))}px Fredoka, "Baloo 2", sans-serif`; x.fillText(Q[0],0,-R*.76); x.restore(); }); }
+function carkCiz(x,b,D2,IM){ const n=D2.length,R=b/2,dil=TAU/n; x.translate(R,R); D2.forEach((d,k)=>{ const Q=CARK[k]||CARK[0], a=k*dil-Math.PI/2, yazi=/^\d+ jeton$/.test(d.t)?d.t.split(" ")[0]:Q[0]; x.beginPath(); x.moveTo(0,0); x.arc(0,0,R,a,a+dil); x.closePath(); const g=x.createRadialGradient(0,0,R*.1,0,0,R); g.addColorStop(0,"#ffffff"); g.addColorStop(.35,Q[2]); g.addColorStop(1,Q[2]); x.fillStyle=g; x.fill(); x.strokeStyle="rgba(255,255,255,.95)"; x.lineWidth=b*.009; x.stroke(); x.save(); x.rotate(a+dil/2+Math.PI/2); const im=IM[k]; if(im) x.drawImage(im,-b*.068,-R*.66,b*.136,b*.136); x.fillStyle=Q[3]; x.textAlign="center"; x.font=`700 ${Math.round(b*(yazi.length>4?.048:.066))}px Fredoka, "Baloo 2", sans-serif`; x.fillText(yazi,0,-R*.76); x.restore(); }); }
 async function carkAc(sonra){
   const say2=()=>Math.max(0,10-A.studyToday()); if(durakDurum(10)!=="hazir"){ bildir(durakDurum(10)==="alindi"?"Çarkı bugün çevirdin, yarın yine gel":`Çark için ${say2()} soru daha çöz`,{im:"cark"}); return; }
   const IM=await Promise.all(CARK.map(q=>uzerineResim(q[1]))); let donuyor=false, bitti=false;
@@ -356,6 +356,11 @@ function ligSonuc(){
 /* eski sürümden gelen oyuncuya bir kez: neyin nerede olduğu */
 function yenilik(){ if(!ui2().yeni) return; sirayaKoy("yenilik",bitti=>{ const U=ui2(); if(!U.yeni) return false; delete U.yeni; A.save(); const st=(im,r,t,d)=>h("div",null,h("span",{class:"ikon-kare r-"+r},ik(im,26)),h("span",null,h("b",null,t),h("small",null,d)));
   kutu({baslik:"Tepsi yenilendi!",metin:"İlerlemen, jetonların ve kliniğin aynen duruyor.",sinif:"lb-yn-k",ic:h("div",{class:"lb-yn"},st("oyna","sari","Oyna ortada","Konu ve oyun türünü yanındaki düğmelerden seç"),st("bina","tea","Bölümler altta","Öğren, Klinik, Sınıf ve Şehir"),st("ayar","mor","Ayarlar profilinde","Sol üstte adına dokun: ses, titreşim, görüntü")),dugmeler:[{t:"Hadi başlayalım!",renk:"sari"}],kapaninca:()=>bitti()}); },{onc:0,yer:"lobi"}); }
+/* inşaat ucuzladı: eskiden ödenen fark bir kez geri verilir. Hesabı olan oyuncuda önce buluttaki kayıt beklenir */
+function insFark(tur){ const v=S_().insFark; if(!v||!v.bekle) return; const b=dene(()=>A.bulutDurum(),{}); if(b.istek&&b.ad&&!b.esit&&!b.hata&&(tur||0)<12){ setTimeout(()=>insFark((tur||0)+1),1000); return; }
+  sirayaKoy("insFark",bitti=>{ const f=S_().insFark; if(!f||!f.bekle) return false; const n=f.n;
+    kutu({im:resim("klinik:"+Math.max(1,katNo()),130,"hediye"),baslik:"Kliniğini büyütmek kolaylaştı",ic:h("div",{class:"lb-hg"}, h("p",null,"2-7. inşaat aşamaları artık yarı fiyatına. Eskiden ödediğin farkı geri veriyoruz."), h("div",{class:"lb-hg-j"},resim("jeton",40,"jeton"),h("b",null,"+"+sayi(n))), h("p",{class:"minik"},"Oyunlar, görevler ve hastalar da artık iki kat jeton kazandırıyor.")),
+      dugmeler:[{t:"Jetonları al",renk:"sari"}],kapaninca:()=>{ A.insFarkAl(); tazele(); bitti(); }}); },{onc:1,yer:"lobi"}); }
 function sesSor(){ if(oku("tepsi.sound",null)!=null||oku("tepsi.sesSoruldu",null)!=null||(!(S_().games>0)&&S_().firstShift!=="paid")) return; sirayaKoy("ses",bitti=>{ yaz("tepsi.sesSoruldu","1"); kutu({im:"ses",renk:"mavi",baslik:"Sesler açılsın mı?",metin:"İstediğin zaman profilindeki ayarlardan değiştirebilirsin.",dugmeler:[{t:"Sesi aç",renk:"sari",tikla:()=>A.setSound(true)},{t:"Sessiz oyna",renk:"beyaz",tikla:()=>yaz("tepsi.sound","0")}],kapaninca:()=>bitti()}); },{onc:9,yer:"lobi"}); }
 /* tekrar hoş geldin */
 let hgT=false;
@@ -380,8 +385,8 @@ function bugun(){
   function ciz(){
     const S=S_(), n=A.studyToday(), v=Math.round(A.studyMult()*100), seri=A.streakNow(), G=A.idLoginInfo(), Y=[];
     Y.push(h("div",{class:"kart satir"}, halka({boy:84,kalin:10,oran:oran(n,20),renk:"var(--t-mercan)",zemin:"#FFE3DE",ic:h("span",{class:"lb-bh"},h("b",null,String(n)),h("small",null,"/ 20"))}), h("div",{class:"orta"}, h("h3",{class:"bas2"},n>=40?"Bugün durdurulamıyorsun!":n>=20?"Günlük hedef tamam":n?`Hedefe ${20-n} soru kaldı`:"Bugün 20 soru çözelim"), h("p",{class:"soluk minik"},`Kliniğin %${v} verimle çalışıyor.`), h("div",{class:"lb-seri"+(seri?" on":"")},ikR("alev",20),seri?`${seri} günlük seri`:"Seri bugün başlayabilir"))));
-    Y.push(h("div",{class:"kart"}, h("h3",{class:"bas2"},"Günlük hediye"), h("div",{class:"lb-takvim"}, A.ID_LOGIN.map((R,k)=>{ const st=G.claimed?(k<=G.idx?"alindi":""):(k<G.idx?"alindi":k===G.idx?"hazir":""); return h("div",{class:"lb-gun "+st+(k===6?" buyuk":"")}, h("small",null,(k+1)+". gün"), odulResmi(R.ic,k===6?40:30), h("b",null,k===6?"300 jeton + 3 kart":R.t), st==="alindi"?h("i",null,ik("tik",14)):null); })), G.claimed? h("p",{class:"soluk minik lb-orta"},"Yarın yeni hediyen var. Bir gün atlarsan takvim başa döner.") : tb({t:"Hediyeyi al",ik:"hediye",renk:"sari",gen:true,tikla:(e,b)=>{ const p=merkez(b); A.idLoginClaim(); jetonUc(p[0],p[1],6); yenile(); }})));
-    const D=[[5,"25 jeton","jeton"],[10,"Şans çarkı","cark"],[20,`${durakJeton(20)||75} jeton, seri ve tam verimli klinik`,"hediye"],[40,"30 jeton ve %110 verimli klinik","kupa"]];
+    Y.push(h("div",{class:"kart"}, h("h3",{class:"bas2"},"Günlük hediye"), h("div",{class:"lb-takvim"}, A.ID_LOGIN.map((R,k)=>{ const st=G.claimed?(k<=G.idx?"alindi":""):(k<G.idx?"alindi":k===G.idx?"hazir":""); return h("div",{class:"lb-gun "+st+(k===6?" buyuk":"")}, h("small",null,(k+1)+". gün"), odulResmi(R.ic,k===6?40:30), h("b",null,k===6?`${300*A.EKO.giris} jeton + 3 kart`:R.t), st==="alindi"?h("i",null,ik("tik",14)):null); })), G.claimed? h("p",{class:"soluk minik lb-orta"},"Yarın yeni hediyen var. Bir gün atlarsan takvim başa döner.") : tb({t:"Hediyeyi al",ik:"hediye",renk:"sari",gen:true,tikla:(e,b)=>{ const p=merkez(b); A.idLoginClaim(); jetonUc(p[0],p[1],6); yenile(); }})));
+    const D=[[5,`${durakJeton(5)} jeton`,"jeton"],[10,"Şans çarkı","cark"],[20,`${durakJeton(20)||75*A.EKO.gorev} jeton, seri ve tam verimli klinik`,"hediye"],[40,`${durakJeton(40)} jeton ve %110 verimli klinik`,"kupa"]];
     Y.push(h("div",{class:"kart"}, h("h3",{class:"bas2"},"Soru yolu"), h("p",{class:"soluk minik"},"Nerede çözersen çöz, her soru sayılır."), h("div",{class:"lb-yol"}, D.map(([k,t,im])=>{ const st=durakDurum(k); return h("div",{class:"lb-durak "+st}, h("span",{class:"lb-dn"},st==="alindi"?ik("tik",20):String(k)), h("div",{class:"orta"},h("b",null,k+" soru"),h("small",null,t)), st==="hazir"? tb({t:k===10?"Çevir":"Al",renk:"sari",boy:"k",tikla:(e,b)=>{ if(k===10) carkAc(yenile); else al(k,b); }}) : st==="alindi"? h("small",{class:"lb-ok"},"Alındı") : UI.RENKLI[im]?ikR(im,30):null); }))));
     const W=dene(()=>A.coachWeakMods(),[]), rx=!!S.daily.rxDone; Y.push(h("div",{class:"kart renkli r-mor"}, kartBas("recete","mor","Zayıf konuların",rx?"Bugünkü reçete tamam. İstersen bir tur daha çöz.":"Sana özel 5 soruluk tekrar"), W.length?h("div",{class:"lb-etiket"},W.map(w=>cip((A.SHORT[w.id]||w.name)+(w.acc!=null?" · %"+w.acc:"")))):null, tb({t:rx?"Ek tekrar":"Reçeteyi çöz",renk:rx?"beyaz":"mor",gen:true,tikla:()=>{ s.kapat(); recete(); }})));
     const tk=dene(()=>takviye(()=>s.kapat()),null); if(tk) Y.push(tk);

@@ -197,6 +197,14 @@ const CLINIC_SKILLS = [
 ];
 /* denetim: fiyat dengesi — aktif öğrenci her şeyi ~1 dönemde tamamlar */
 const PRICE_ROUND=v=>v>=1000? Math.round(v/50)*50 : Math.max(10,Math.round(v/10)*10);
+/* EKONOMİ: bütün çarpanlar yalnız burada. Kodda yazan temel jeton sayısı bu katsayıyla bir kez çarpılır; XP, lig puanı, hediyeleşme ve satış iadesi çarpılmaz. */
+const EKO={ oyun:2, vaka:2, konsul:2, mini:2, cagri:2, hasta:2,          /* oyun sonu, hasta vakası, konsültasyon, mini oyun, hekim çağrısı, sahnedeki hasta ödemesi */
+  gorev:2, durak:2, giris:2, cark:2, yol:2, hedef:2,                     /* günlük görev, günün sorusu, giriş takvimi, çark, başlangıç yolu, 20 soru hedefi */
+  hafta:2, sezon:2, sandik:2, kariyer:2, ustalik:2,
+  insaat:.5, insaatSon:7,                                                /* 2. kademeden insaatSon. kademeye kadar inşaat fiyatı; arsa fiyatı değişmez */
+  esik:.7,                                                               /* XP, uzmanlık puanı ve klinik seviyesi eşikleri */
+  kasaSaat:8, sinir:{taban:5000,oyun:3,saat:10},                         /* kasa ve günlük tahsilat sınırı: taban + oyun jetonu x3 + 10 saatlik gelir */
+  olay:{gun:2,jeton:250,sayac:4} };                                      /* olay jetonu günde ilk 2 olayda; "event" sayacı günde en çok 4 */
 const CLINIC_SKILL_BY_MODULE = {pato:"surgery",cer:"surgery",endo:"endo",perio:"perio",abut:"implant",olcu:"prostho",gecici:"prostho",tam:"prostho"};
 const CLINIC_ITEMS = [
   {id:"starter",ic:"🦷",t:"Başlangıç odası",group:"Genel donanım",d:"Küçük öğrenci muayenehanesi. İlk günden açık.",price:0,xp:0,gross:5,upkeep:3,max:1},
@@ -204,7 +212,7 @@ const CLINIC_ITEMS = [
   {id:"waiting",ic:"🛋️",t:"Bekleme alanı",group:"Genel donanım",d:"Daha düzenli hasta akışı sağlar.",price:550,xp:0,gross:10,upkeep:3,max:2},
   {id:"steri",ic:"♨️",t:"Sterilizasyon cihazı",group:"Genel donanım",d:"Alet döngüsünü hızlandırır; bakım gideri vardır.",price:1450,xp:800,gross:25,upkeep:7,max:2},
   {id:"assistant",ic:"🧑‍⚕️",t:"Danışma görevlisi",group:"Genel donanım",d:"Günlük işleyişi destekler; düzenli personel gideri oluşturur.",price:6200,xp:4000,gross:60,upkeep:19,max:3},
-  {id:"unit2",ic:"🪥",t:"İkinci tedavi odası",group:"Genel donanım",d:"Birden fazla hastaya hizmet verebilme kapasitesi.",price:18500,xp:11000,gross:190,upkeep:52,max:2},
+  {id:"unit2",ic:"🪥",t:"Ek tedavi koltukları",group:"Genel donanım",d:"Muayene odasına eklenen koltuklar: aynı anda daha çok hasta.",price:18500,xp:11000,gross:190,upkeep:52,max:2},
   {id:"digital",ic:"💻",t:"Dijital hasta sistemi",group:"Genel donanım",d:"Randevu ve hasta kayıt süreçlerini iyileştirir.",price:24000,xp:16000,gross:220,upkeep:55,max:1},
   {id:"xray",ic:"🩻",t:"Dijital röntgen",group:"Görüntüleme",d:"Görüntüleme hizmetini kliniğe ekler.",price:4800,xp:4000,gross:56,upkeep:13,max:1},
   {id:"cbct",ic:"🖥️",t:"3B görüntüleme (CBCT)",group:"Görüntüleme",d:"İleri görüntüleme birimi; yüksek işletme gideri vardır.",price:44000,xp:23000,gross:380,upkeep:105,max:1},
@@ -257,11 +265,12 @@ const CLINIC_ITEMS = [
   {id:"cadcam",ic:"⚙️",t:"CAD/CAM laboratuvarı",group:"Protetik ve restoratif",d:"Dijital tasarım ve üretim kapasitesini açar.",skill:"prostho",need:195,price:65000,xp:0,gross:500,upkeep:140,max:1},
   {id:"milling",ic:"💎",t:"Klinik içi freze ünitesi",group:"Protetik ve restoratif",d:"Klinik içi dijital restorasyon üretimi için üst düzey sistem.",skill:"prostho",need:240,price:82000,xp:0,gross:570,upkeep:170,max:1},
 
-  {id:"academy",ic:"🎓",t:"Eğitim ve araştırma birimi",group:"Klinik yatırımları",d:"İleri teknoloji, eğitim ve araştırma için çok odalı merkez altyapısı.",price:85000,xp:32000,gross:620,upkeep:160,max:1}
+  {id:"academy",ic:"🎓",t:"Eğitim köşesi",group:"Klinik yatırımları",d:"Ekip odasında mankenli çalışma ve seminer köşesi: ekip burada eğitim alır.",price:85000,xp:32000,gross:620,upkeep:160,max:1}
 ];
 CLINIC_ITEMS.forEach(t=>{ t.price=PRICE_ROUND(t.price*0.1); });
 CLINIC_LANDS.forEach(t=>{ t.price=PRICE_ROUND(t.price*0.4); });
-CLINIC_BUILDS.forEach(t=>{ t.price=PRICE_ROUND(t.price*0.4); });
+CLINIC_BUILDS.forEach((t,i)=>{ t.price=PRICE_ROUND(t.price*0.4); t.eski=t.price; if(i>=1&&i<EKO.insaatSon) t.price=PRICE_ROUND(t.price*EKO.insaat); });   /* eski: ucuzlamadan önceki fiyat, insFarkHesap okur */
+[CLINIC_ITEMS,CLINIC_LANDS,CLINIC_BUILDS].forEach(Q=>Q.forEach(t=>{ if(t.xp) t.xp=Math.round(t.xp*EKO.esik/10)*10; if(t.need) t.need=Math.max(3,3*Math.ceil(t.need*EKO.esik/3)); }));   /* uzmanlık puanı 3'er 3'er artar */
 
 const CLINIC_RANKS = [
   {t:"Öğrenci Muayenehanesi",xp:0,spent:0},
@@ -270,11 +279,13 @@ const CLINIC_RANKS = [
   {t:"Ağız ve Diş Sağlığı Merkezi",xp:16000,spent:18000},
   {t:"Eğitim ve Araştırma Merkezi",xp:32000,spent:51000}
 ];
+CLINIC_RANKS.forEach(r=>{ r.xp=Math.round(r.xp*EKO.esik/10)*10; r.spent=Math.round(r.spent*EKO.esik/10)*10; });
 const DAILY_TASKS = [
   {id:"games",t:"2 oyun tamamla",d:"Herhangi iki oyun modunu bitir.",need:2,reward:35},
   {id:"answers",t:"20 soruyu yanıtla",d:"Oyunlarda toplam 20 cevap ver.",need:20,reward:40},
   {id:"accuracy",t:"Bir oyunda %80 doğruluk",d:"En az %80 doğruyla bir oyun tamamla.",need:1,reward:30}
 ];
+DAILY_TASKS.forEach(t=>{ t.reward*=EKO.gorev; });
 function freshClinic(){ return {res:{},rp:{},mgr:{},up:{},staff:[],owned:{},invested:0,lastCollect:Date.now(),totalClaimed:0,landTier:-1,buildTier:0,landInvested:0,skill:{surgery:0,endo:0,perio:0,implant:0,prostho:0},skillSeen:{}}; }
 function localDayKey(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function freshDaily(){ return {day:localDayKey(),games:0,answers:0,accurate:0,claimed:{},contestScore:0,contestGames:0,contestCoins:0}; }
@@ -401,9 +412,11 @@ function h(tag, attrs, ...kids){
 }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
 function fmt(n){ return Math.round(n).toLocaleString("tr-TR"); }
-const CLINIC_CAP_H_0 = 4;
+const CLINIC_CAP_H_0 = EKO.kasaSaat;
 function clinicNetPerHour(){ const raw=clinicRawPerHour(); const e = raw<=30? raw : 30 + 5*Math.sqrt(raw-30); return Math.max(0, Math.floor(e*clinicRepMult()*(1+clinicAmbiance()/1000)*(1+facIncomeBonus()/100)*(1+clinicStars()/100)*(1+staffIncomeBonus()/100)*clinicCleanMult()*autoIncomeMult()*resIncomeMult()*prestigeIncomeMult()*studyMult()) - staffPayPerHour()); }
-function clinicDailyCap(){ resetDaily(); return 400 + 2*(S.daily.gameCoins||0); }
+function clinicDailyCap(){ resetDaily(); return EKO.sinir.taban + EKO.sinir.oyun*(S.daily.gameCoins||0); }
+/* sınır dolunca günde bir kez kısa açıklama: ödülsüz kalan dokunuşun nedeni bilinsin */
+function sinirBildir(){ resetDaily(); if(S.daily.sinirN) return; S.daily.sinirN=1; toast("Klinik bugünkü kazanç sınırına ulaştı. Oyunlardan jeton kazandıkça sınır büyür, yarın sıfırlanır."); }
 function clinicDailyLeft(){ return Math.max(0, clinicDailyCap() - (S.daily.clinicClaimed||0)); }
 const ITEM_LV_NAMES=["","Standart","Kaliteli","Profesyonel","Premium","Efsane"], ITEM_LV_COST=[0,0,.6,1.0,1.6,2.4], ITEM_LV_RANK=[0,0,0,1,2,3], ITEM_LV_MULT=[0,1,1.25,1.5,1.8,2.2];
 function itemLv(id){ const v=(S.clinic && S.clinic.lv && S.clinic.lv[id])||1; return Math.max(1,Math.min(5,v)); }
@@ -471,7 +484,7 @@ function updateCashPanel(panel){
   const pending=clinicPending(), mins=Math.floor(clinicElapsed()*60), t=S.daily.cashbook||{};
   const duration=mins>=60?Math.floor(mins/60)+" sa"+(mins%60?" "+mins%60+" dk":""):mins+" dk";
   const fields={pending:fmt(pending)+" jeton birikti",elapsed:duration+" · en fazla "+idCapH()+" saat",
-    limit:clinicDailyLeft()>0?"Günlük tahsilat hakkı: "+fmt(clinicDailyLeft())+" jeton kaldı.":"Bugünkü tahsilat sınırına ulaştın. Ders oyunlarıyla sınırı artırabilirsin."};
+    limit:clinicDailyLeft()>0?"Günlük tahsilat hakkı: "+fmt(clinicDailyLeft())+" jeton kaldı.":"Bugünkü tahsilat sınırına ulaştın. Oyunlardan jeton kazandıkça sınır büyür, yarın sıfırlanır."};
   for(const key of ["patient","manual","auto"])fields[key]=fmt(t[key]||0)+" jeton";
   panel.querySelectorAll("[data-cash]").forEach(el=>{const val=fields[el.dataset.cash];if(el.textContent!==val)el.textContent=val;});
   panel.querySelector("[data-collect]").disabled=pending===0;
@@ -775,7 +788,7 @@ function home(){
     h("p",{class:"note"}, `${clinicAssetCount()} ekipman/alan · ${fmt(S.clinic.invested)} jeton yatırım.`),
     h("button",{class:"btn",style:{marginTop:"10px"},onclick:clinic},"Kliniğimi geliştir"));
   const shopBox = h("section",{class:"panel shopteaser"}, h("h3",null,"Mağaza"),
-    h("p",{class:"note"}, `Oyunlarda her 20 puan için yaklaşık 1 jeton kazanırsın. ${fmt(S.coins)} jetonun var.`),
+    h("p",{class:"note"}, `Oyunlarda her ${20/EKO.oyun} puan için yaklaşık 1 jeton kazanırsın. ${fmt(S.coins)} jetonun var.`),
     h("p",{class:"note"},"Güçlendirici, avatar, unvan ve renk teması alabilirsin."),
     h("button",{class:"btn",style:{marginTop:"10px"},onclick:shop},"Mağazaya git"));
 
@@ -798,7 +811,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 26.12-K55";
+const BUILD_ID="sürüm 27.12-K55b";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -930,9 +943,9 @@ const ISO_SHAPES = {
   crate:(x,y)=>sv("g",null, isoBox(x+.15,y+.15,0,.7,.7,.45,"#c49a6c"), isoBox(x+.3,y+.25,.45,.45,.45,.3,"#d4ab7c"))
 };
 const ISO_ROOMS = [
-  {id:"op1",t:"Muayene odası 1",x:0,y:0,w:4,d:5,tier:1,door:"s",floor:"#d9eef0",ic:"🪑"},
-  {id:"steri",t:"Sterilizasyon",x:4,y:0,w:3,d:5,tier:4,door:"s",floor:"#e3ecf5",ic:"♨️"},
-  {id:"xray",t:"Röntgen",x:7,y:0,w:3,d:5,tier:5,door:"s",floor:"#e8e4f2",ic:"🩻"},
+  {id:"op1",t:"Muayene",x:0,y:0,w:7,d:5,tier:1,door:"s",floor:"#d9eef0",ic:"🪑"},
+  {id:"steri",t:"Sterilizasyon",x:7,y:0,w:3,d:5,tier:4,door:"s",floor:"#e3ecf5",ic:"♨️"},
+  {id:"xray",t:"Röntgen",x:10,y:0,w:3,d:5,tier:5,door:"s",floor:"#e8e4f2",ic:"🩻"},
   {id:"op2",t:"Muayene odası 2",x:10,y:0,w:3,d:5,tier:6,door:"s",floor:"#dcecf7",ic:"🪥"},
   {id:"lab",t:"Protez laboratuvarı",x:13,y:0,w:3,d:5,tier:8,door:"s",floor:"#f3ead8",ic:"🧪"},
   {id:"reception",t:"Kabul ve bekleme",x:0,y:7,w:5,d:5,tier:1,door:"n",floor:"#f4ead9",ic:"🛋️"},
@@ -941,10 +954,12 @@ const ISO_ROOMS = [
   {id:"surgery",t:"Cerrahi",x:11,y:7,w:3,d:5,tier:7,door:"n",floor:"#f6e0dd",ic:"🦴"},
   {id:"implant",t:"İmplantoloji",x:14,y:7,w:2,d:5,tier:7,door:"n",floor:"#ece3f7",ic:"🔩"},
   {id:"academy",t:"Eğitim ve araştırma birimi",x:17,y:0,w:4,d:12,tier:10,door:"w",floor:"#e9f1e4",ic:"🎓"},
-  {id:"rest",t:"Personel dinlenme odası",x:16,y:0,w:3,d:3,tier:3,door:"w",floor:"#efe3d3",ic:"☕"}
+  {id:"rest",t:"Ekip odası",x:16,y:0,w:4,d:4,tier:3,door:"w",floor:"#efe3d3",ic:"☕"}
 ];
+/* 10 oda: op2 ve academy satırları yalnız eski kayıtları okumak için durur. Yeni oda listeleri ODA_LISTE'den gelir, düzende kalan eskiler odaBirles ile katılır */
+const ODA_BIRLES={op2:"op1",academy:"rest"}, ODA_LISTE=ISO_ROOMS.filter(r=>!ODA_BIRLES[r.id]);
 const ISO_ITEM = {
-  starter:["op1","chair","#2aa58f"], unit:["op1","chair","#2aa58f"], unit2:["op2","chair","#3b82c4"],
+  starter:["op1","chair","#2aa58f"], unit:["op1","chair","#2aa58f"], unit2:["op1","chair","#3b82c4"],
   waiting:["reception","sofa","#7b6cc2"], assistant:["reception","staff"], digital:["reception","device","#cfe0ea"],
   steri:["steri","autoclave"], xray:["xray","xray"], cbct:["xray","cbct"],
   forceps:["surgery","set","#c0392b"], elevators:["surgery","set","#a93226"], luxators:["surgery","set","#cd6155"], rootpicks:["surgery","set","#922b21"],
@@ -957,7 +972,7 @@ const ISO_ITEM = {
   implantplan:["implant","set","#a569bd"], torque:["implant","set","#7d3c98"], implantmotor:["implant","device","#ebdef0"], guideprinter:["implant","printer"], guidedkit:["implant","set","#bb8fce"],
   tray:["lab","set","#2e6fd8"], articulator:["lab","bench","#c9b37e"], facebow:["lab","set","#5499c7"], vacuumformer:["lab","device","#d6eaf8"],
   waxbench:["lab","bench","#e59866"], furnace:["lab","furnace"], lab:["lab","bench","#aab7b8"], scanner:["lab","device","#d5f5e3"],
-  cadcam:["lab","milling"], milling:["lab","milling"], academy:["academy","academy"]
+  cadcam:["lab","milling"], milling:["lab","milling"], academy:["rest","academy"]
 };
 const SPEC_ROOMS = new Set(["endo","perio","surgery","implant"]);
 const ISO_CLINICAL = new Set(["endo","perio","surgery","implant"]);
@@ -977,7 +992,7 @@ function renderDemoTools(redraw){
     h("p",{class:"small muted"},"Sadece demo modunda görünür. Kuşbakışı kliniğin her aşamasını hızlıca denemek için; gerçek ilerlemeni etkilemez."),
     h("div",{class:"demo-row"}, h("b",null,`Arsa: ${c.landTier<0?"yok":(c.landTier+1)+"/"+CLINIC_LANDS.length}`), b("◀ Arsa",()=>{c.landTier=Math.max(-1,c.landTier-1); if(c.landTier<0) c.buildTier=0;}), b("Arsa ▶",()=>{c.landTier=Math.min(CLINIC_LANDS.length-1,c.landTier+1);})),
     h("div",{class:"demo-row"}, h("b",null,`İnşaat: ${c.buildTier}/${CLINIC_BUILDS.length}`), b("◀ Aşama",()=>{c.buildTier=Math.max(0,c.buildTier-1);}), b("Aşama ▶",()=>{ if(c.landTier<0) c.landTier=0; c.buildTier=Math.min(CLINIC_BUILDS.length,c.buildTier+1); if(c.buildTier>=1) c.owned.starter=1; }), b("Hepsini bitir",()=>{ if(c.landTier<0) c.landTier=0; c.buildTier=CLINIC_BUILDS.length; c.owned.starter=1; })),
-    h("div",{class:"demo-row"}, b("Tüm ekipmanı kur",()=>{ CLINIC_ITEMS.forEach(it=>{c.owned[it.id]=it.max;}); }), b("Ekipmanı boşalt",()=>{ c.owned={}; if(c.buildTier>=1) c.owned.starter=1; }), b("+50.000 jeton",()=>{S.coins+=50000;}), b("🏭 Tesisleri kur (Sv3)",()=>{ S.facExp=true; S.fac={}; FAC.forEach(F=>{ S.fac[F.id]={lv:3,last:Date.now()-5*3600000,maint:F.kind==="maint"?0:Date.now()}; }); S.fac.turizm.last=0; }), b("Tesisleri kaldır",()=>{ S.facExp=false; S.fac={}; }), b("✨ Ekipmanı Efsane yap",()=>{ c.lv={}; CLINIC_ITEMS.forEach(it=>{ c.lv[it.id]=5; }); }), b("Seviyeleri sıfırla",()=>{ c.lv={}; }), b("🎁 Her dekordan 2",()=>{ c.decorInv=c.decorInv||{}; Object.keys(DECOR).forEach(k=>{ c.decorInv[k]=(c.decorInv[k]||0)+2; }); }), b("🎲 Rastgele olay",()=>{ const E=evState(); E.cur=null; const ks=Object.keys(EVENTS).filter(k=>k!=="elektrik"||facLv("enerji")===0); evStart(ks[Math.floor(Math.random()*ks.length)]); }), b("6 saat gelir biriktir",()=>{c.lastCollect=Date.now()-6*3600000;}), b(ISO_STATE.night?"☀️ Gündüz":"🌙 Gece",()=>{ISO_STATE.night=!ISO_STATE.night;})));
+    h("div",{class:"demo-row"}, b("Tüm ekipmanı kur",()=>{ CLINIC_ITEMS.forEach(it=>{c.owned[it.id]=it.max;}); }), b("Ekipmanı boşalt",()=>{ c.owned={}; if(c.buildTier>=1) c.owned.starter=1; }), b("+50.000 jeton",()=>{S.coins+=50000;}), b("🏭 Tesisleri kur (Sv3)",()=>{ S.facExp=true; S.fac={}; FAC.forEach(F=>{ S.fac[F.id]={lv:3,last:Date.now()-5*3600000,maint:F.kind==="maint"?0:Date.now()}; }); S.fac.turizm.last=0; }), b("Tesisleri kaldır",()=>{ S.facExp=false; S.fac={}; }), b("✨ Ekipmanı Efsane yap",()=>{ c.lv={}; CLINIC_ITEMS.forEach(it=>{ c.lv[it.id]=5; }); }), b("Seviyeleri sıfırla",()=>{ c.lv={}; }), b("🎁 Her dekordan 2",()=>{ c.decorInv=c.decorInv||{}; Object.keys(DECOR).forEach(k=>{ c.decorInv[k]=(c.decorInv[k]||0)+2; }); }), b("🎲 Rastgele olay",()=>{ const E=evState(); E.cur=null; const ks=Object.keys(EVENTS); evStart(ks[Math.floor(Math.random()*ks.length)]); }), b("6 saat gelir biriktir",()=>{c.lastCollect=Date.now()-6*3600000;}), b(ISO_STATE.night?"☀️ Gündüz":"🌙 Gece",()=>{ISO_STATE.night=!ISO_STATE.night;})));
 }
 
 function isoCar(x,y,col,along){
@@ -1160,8 +1175,8 @@ function campusZoneName(t){ return CAMPUS_ZONE[Math.max(0,Math.min(CAMPUS_ZONE.l
 function isoGridFit(A){ if(campusOn()){ ISO.PW=Math.max(27,ISO.BX+A.W+6); ISO.PD=Math.max(19,ISO.BY+A.D+5); } else { ISO.PW=27; ISO.PD=19; } }
 /* eski tek bina düzeninden kampüse: odalar aynı boyutta kalır, aralarına yürüyüş yolları açılır */
 function campusDefault(A){ const tx=v=>Math.round(v*1.5)+3;
-  const L=ISO_ROOMS.filter(r=>r.id!=="academy"&&r.id!=="rest").map(r=>({id:r.id,x:tx(r.x),y:tx(r.y),w:r.w,d:r.d}));
-  if((Number(S.clinic.landTier)||0)>=2 || (S.clinic.owned&&S.clinic.owned.academy)){ const ac={id:"academy",x:A.W-9,y:2,w:6,d:7}; if(!L.some(q=>q.x<ac.x+ac.w+1&&ac.x<q.x+q.w+1&&q.y<ac.y+ac.d+1&&ac.y<q.y+q.d+1)) L.push(ac); }
+  const L=ODA_LISTE.filter(r=>r.id!=="rest").map(r=>({id:r.id,x:tx(r.x),y:tx(r.y),w:r.w,d:r.d}));
+  if(ekipAcik()) placeRestRoom(L,A);
   return L; }
 function campusMigrate(){ const C=S.clinic; if(!C || C.campus || (C.city && C.city!=="ana")) return false;
   const old=buildArea(); C.campus=1; const A=buildArea(); isoGridFit(A);
@@ -1178,17 +1193,17 @@ function campusMigrate(){ const C=S.clinic; if(!C || C.campus || (C.city && C.ci
    Bellekte c.lk=1 ve yeni düzen durur. Kayda, eski sürümün de açabileceği biçimde yazılır: layout ve decor eski tek binanın düzeni,
    yeni düzen c.kd içindedir (kayitMetni). Okurken limanIce tersine çevirir. Böylece önceki sürüme dönülse de şube bozulmaz. */
 const LIMAN_KAPI=14;   /* kuzey kapısı: rıhtımdan meydana açılan iki kutucuğun soldaki sütunu */
-const LIMAN_YER={reception:[17,2],op1:[23,2],perio:[10,2],surgery:[6,2],implant:[2,2],endo:[28,2],op2:[23,11],steri:[28,11],lab:[6,11],xray:[2,11],academy:[36,3],rest:[32,2]};
+const LIMAN_YER={reception:[17,2],op1:[23,2],perio:[10,2],surgery:[6,2],implant:[2,2],endo:[31,2],steri:[28,11],lab:[6,11],xray:[2,11],rest:[23,11]};
 function limanda(c){ c=c||S.clinic; return !!(c&&c.city==="liman"); }
 /* odaları yerlerine dizer; eski düzendeki oda ölçüleri sığıyorsa korunur */
-function limanDuzen(A,eski){ const E=id=>(eski||[]).find(q=>q&&q.id===id);
+function limanDuzen(A,eski){ eski=eskiBirles(eski); const E=id=>(eski||[]).find(q=>q&&q.id===id);
   const dene=koru=>{ const L=[];
-    for(const id of Object.keys(LIMAN_YER)){ const e=E(id), v=ISO_ROOMS.find(r=>r.id===id), ak=id==="academy";
-      if(id==="rest"&&!e) continue; if(ak&&!e&&!((Number(S.clinic.landTier)||0)>=2||(S.clinic.owned&&S.clinic.owned.academy))) continue;
-      const w=Math.min(ROOM_MAX,koru&&e?e.w:ak?6:v.w), d=Math.min(ROOM_MAX,koru&&e?e.d:ak?7:v.d), h0=ak&&A.W<44? [8,A.D-8] : LIMAN_YER[id], yer=[];
+    for(const id of Object.keys(LIMAN_YER)){ const e=E(id), v=ISO_ROOMS.find(r=>r.id===id);
+      if(id==="rest"&&!e&&!ekipAcik()) continue;
+      const w=Math.min(ROOM_MAX,koru&&e?e.w:v.w), d=Math.min(ROOM_MAX,koru&&e?e.d:v.d), h0=LIMAN_YER[id], yer=[];
       for(let y=1;y+d<=A.D-2;y++) for(let x=1;x+w<=A.W-1;x++) if(!(y<10&&x<LIMAN_KAPI+2&&x+w>LIMAN_KAPI)) yer.push([Math.abs(x-h0[0])+Math.abs(y-h0[1])*1.3,x,y]);   /* kapıdan meydana açık yol kalır */
       yer.sort((a,b)=>a[0]-b[0]); let en=null; for(const [,x,y] of yer) if(!layoutError(L.concat([{id,x,y,w,d}]),A,id)){ en=[x,y]; break; }
-      if(en) L.push({id,x:en[0],y:en[1],w,d}); else if(!ak&&id!=="rest") return null; }
+      if(en) L.push({id,x:en[0],y:en[1],w,d}); else if(id!=="rest") return null; }
     return layoutConnected(L,A)? L : null; };
   return dene(true)||dene(false)||campusDefault(A); }
 /* dekor: odadaki aynı odada, dışarıdaki yakın boş kutucukta kalır. Sayısı değişmez: bulut özeti dekor sayısını "yeni iş" sayar */
@@ -1196,7 +1211,7 @@ function limanDekor(C,es,eL,eA,L,A){ const dolu=new Set(), K=(x,y)=>x+","+y, oda
   const R=L.map(q=>Object.assign({},q)); try{ assignDoors(R,0,0,A.W,A.D); R.forEach(r=>(r.doors||[]).forEach(o=>{ for(let k=0;k<3;k++) dolu.add(K(o.ox+o.nx*k,o.oy+o.ny*k)); dolu.add(K(o.x,o.y)); })); }catch(e){}
   const koy=(hx,hy,uy)=>{ for(let r=0;r<A.W+A.D;r++){ let en=null, eb=1e9; for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=hx+dx, y=hy+dy, b=dx*dx+dy*dy; if(b<eb&&!dolu.has(K(x,y))&&uy(x,y)){ eb=b; en=[x,y]; } } if(en) return en; } return null; };
   const cik=[], kalan=[];
-  es.decor.forEach(d=>{ const bx=d.x-ISO.BX, by=d.y-ISO.BY, er=oda(eL,bx,by), n=er&&L.find(q=>q.id===er.id); let p=null;
+  es.decor.forEach(d=>{ const bx=d.x-ISO.BX, by=d.y-ISO.BY, er=oda(eL,bx,by), n=er&&L.find(q=>q.id===(ODA_BIRLES[er.id]||er.id)); let p=null;
     if(n) p=koy(n.x+Math.min(n.w-1,bx-er.x),n.y+Math.min(n.d-1,by-er.y),(x,y)=>x>=n.x&&x<n.x+n.w&&y>=n.y&&y<n.y+n.d);
     if(!p) p=koy(Math.max(1,Math.min(A.W-2,Math.round((bx+.5)/eA.W*A.W))),Math.max(1,Math.min(A.D-2,Math.round((by+.5)/eA.D*A.D))),(x,y)=>x>=1&&y>=1&&x<A.W-1&&y<A.D-1&&!oda(L,x,y)&&!(x>=LIMAN_KAPI-1&&x<=LIMAN_KAPI+2&&y<11));
     if(!p) p=[1,1];
@@ -1207,8 +1222,8 @@ function limanKampus(){ const C=S.clinic; if(!limanda(C)||C.lk||C._ziyaret) retu
   const t=Math.max(0,Math.min(LAND_AREA.length-1,Number(C.landTier)||0)), eA={W:LAND_AREA[t][0],D:LAND_AREA[t][1]+cityMarina("liman")}, kopya=o=>JSON.parse(JSON.stringify(o));
   const eL=Array.isArray(C.layout)&&duzenSaglam(C.layout)? C.layout : [], dk=Array.isArray(C.decor)? C.decor.filter(d=>d&&Number.isFinite(d.x)&&Number.isFinite(d.y)) : [];
   dk.forEach((d,i)=>{ if(!d.id) d.id="l"+i+"-"+Math.floor(Math.random()*1e6).toString(36); });
-  const es={layout:eL.length?kopya(eL):null,decor:kopya(dk)}, eski={layout:C.layout,decor:C.decor}; C.lk=1;
-  try{ const A=buildArea(); C.layout=limanDuzen(A,eL); C.decor=limanDekor(C,es,eL,eA,C.layout,A); C.esD=es; if(C.layHint) C.layHint=0; }
+  const es={layout:eL.length?kopya(eL):null,decor:kopya(dk)}, eski={layout:C.layout,decor:C.decor}, once=birlesVar(eL)? birlesOnce(C) : null; C.lk=1;
+  try{ const A=buildArea(); C.layout=limanDuzen(A,eL); C.decor=limanDekor(C,es,eL,eA,C.layout,A); C.esD=es; if(C.layHint) C.layHint=0; if(once) birlesHak(C,once); }
   catch(e){ console.warn("liman düzeni",e); delete C.lk; delete C.esD; C.layout=eski.layout; C.decor=eski.decor; isoGridFit(null); return false; }
   try{ save(); }catch(e){} return true; }
 function limanlar(s){ const L=[]; if(s&&limanda(s.clinic||{})) L.push(s.clinic); const m=s&&s.br&&s.br.store&&s.br.store.liman; if(m&&typeof m==="object") L.push(m); return L; }
@@ -1234,8 +1249,8 @@ const ROOM_DEF={}; ISO_ROOMS.forEach(r=>{ ROOM_DEF[r.id]={t:r.t,ic:r.ic,floor:r.
 function defaultLayout(){
   const A=buildArea(); if(A.campus) return limanda()? limanDuzen(A,null) : campusDefault(A);
   const my=A.marina||0;
-  const L=ISO_ROOMS.filter(r=>r.id!=="academy"&&r.id!=="rest").map(r=>({id:r.id,x:r.x,y:r.y+my,w:r.w,d:r.d}));
-  if(A.W>=20) L.push({id:"academy",x:16,y:my,w:Math.min(ROOM_MAX,A.W-16),d:Math.min(7,A.D-my)});
+  const L=ODA_LISTE.filter(r=>r.id!=="rest").map(r=>({id:r.id,x:r.x,y:r.y+my,w:r.w,d:r.d}));
+  if(ekipAcik()) placeRestRoom(L,A);
   return L;
 }
 /* düzen kontrolü: her odanın kapısına girişten koridorla ulaşılabiliyor mu */
@@ -1265,13 +1280,14 @@ function growReception(L,A,steps){ let n=0;
       if(layoutError(L2,A,"reception")||!layoutConnected(L2,A)) continue; Object.assign(r,cand); ok=true; n++; break; }
     if(!ok) break; }
   return n; }
-/* personel dinlenme odası için arka tarafta, dış duvara yaslı boş bir yer */
+const ekipAcik=()=>(Number(S.clinic.buildTier)||0)>=3 || !!(S.clinic.owned&&S.clinic.owned.academy);
+/* Ekip odası için arka tarafta boş bir yer. Kampüste önce öteki odaların yanındaki hazır yeri dener */
 function placeRestRoom(L,A){ if(L.some(q=>q.id==="rest")) return false;
-  const acad=(S.clinic.owned&&S.clinic.owned.academy&&!L.some(q=>q.id==="academy")&&A.W>=20)? {x:16,y:A.marina||0,w:Math.min(ROOM_MAX,A.W-16),d:Math.min(7,A.D-(A.marina||0))} : null;
+  if(A.campus&&!limanda()){ const h={id:"rest",x:27,y:3,w:4,d:4}, L2=L.concat([h]); if(!layoutError(L2,A,"rest")&&layoutConnected(L2,A)){ L.push(h); return true; } }
   let best=null, bs=-1e9;
-  for(const [w,d] of [[3,3],[3,2],[2,3]]) for(let y=0;y+d<=A.D;y++) for(let x=0;x+w<=A.W;x++){
-    if(acad && x<acad.x+acad.w && acad.x<x+w && y<acad.y+acad.d && acad.y<y+d) continue;
-    const sc=(x+w===A.W?2:0)+(x===0?1:0)+(y===(A.marina||0)?2:0)-(y+d===A.D?4:0)+(w*d>=9?1.5:0)-y*.05; if(sc<=bs) continue;
+  for(const [w,d] of (A.campus?[[4,4],[4,3],[3,4]]:[]).concat([[3,3],[3,2],[2,3]])) for(let y=0;y+d<=A.D;y++) for(let x=0;x+w<=A.W;x++){
+    if(limanda()&&A.campus&&y<10&&x<LIMAN_KAPI+2&&x+w>LIMAN_KAPI) continue;   /* deniz kapısının önü */
+    const sc=(x+w===A.W?2:0)+(x===0?1:0)+(y===(A.marina||0)?2:0)-(y+d===A.D?4:0)+(w*d>=9?1.5:0)+(w*d>=16?4:w*d>=12?2:0)-y*.05; if(sc<=bs) continue;
     const cand={id:"rest",x,y,w,d}, L2=L.concat([cand]); if(layoutError(L2,A,"rest")||!layoutConnected(L2,A)) continue; best=cand; bs=sc; }
   if(best){ L.push(best); return true; } return false; }
 function layoutUpgrade(L){ const C=S.clinic; if(!C || !Array.isArray(L)) return;
@@ -1279,9 +1295,66 @@ function layoutUpgrade(L){ const C=S.clinic; if(!C || !Array.isArray(L)) return;
     if((C.layV||0)<2){ C.layV=2; if(layoutConnected(L,A)) growReception(L,A,2); }
     if(!C.restAuto && (Number(C.buildTier)||0)>=3){ C.restAuto=1; placeRestRoom(L,A); }
   }catch(e){ console.warn("düzen yükseltme",e); } }
+/* ===== 12 odadan 10 odaya: op2 → op1 ("Muayene"), academy → rest ("Ekip odası") =====
+   İşarete değil duruma bakılır: düzende op2 ya da academy varsa (eski sürüm geri koymuş olabilir, gezilen arkadaşta da) her açılışta katılır.
+   owned, lv, invested, dekor sayısı ve saatlik net gelir değişmez. up.op2 ve mgr.op2 kaydı durur; bedeli S.odaIade içinde şube başına bir kez iade edilir. */
+const BIRLES_OLCU={op1:[[7,5],[5,7],[6,5],[5,6],[7,4],[4,7],[5,5]],rest:[[4,4],[4,3],[3,4],[3,3]]};
+let BIRLES_ICI=false, EKIP_SIGMAZ="";
+const birlesVar=L=>Array.isArray(L)&&L.some(q=>q&&ODA_BIRLES[q.id]);
+/* oda listesinde kimlikleri katar: asıl oda yoksa eskisi onun yerine geçer */
+function odaKat(L){ const R=[]; L.forEach(q=>{ if(!ODA_BIRLES[q.id]) R.push(Object.assign({},q)); }); L.forEach(q=>{ const y=ODA_BIRLES[q.id]; if(y&&!R.some(z=>z.id===y)) R.push(Object.assign({},q,{id:y})); }); return R; }
+/* yalnız ölçü veren eski liste (Liman'ın ilk yerleşimi): iki muayene bir arada 7×5 ister */
+function eskiBirles(L){ if(!birlesVar(L)) return L; const E=odaKat(L); L.forEach(q=>{ const y=ODA_BIRLES[q.id], e=y&&E.find(z=>z.id===y), o=y&&BIRLES_OLCU[y][0]; if(e&&(e.w*e.d<o[0]*o[1]||q.id==="academy")){ e.w=o[0]; e.d=o[1]; } }); return E; }
+/* bir odayı, ötekilere ve tesis parsellerine dokunmadan, yakın bir yerde büyütür; yer yoksa daha küçüğünü dener, o da olmazsa oda olduğu gibi kalır */
+function odaBuyut(L,A,id,evler,sart){ const c=L.find(q=>q.id===id); if(!c) return false; const kiyi=limanda()&&A.campus, k=A.campus?1:0, my=A.campus?1:Math.min(A.marina||0,c.y), alt=A.campus?2:0, dk=((S.clinic.decor)||[]).map(d=>[d.x-ISO.BX,d.y-ISO.BY]);
+  const ort=q=>[q.x+q.w/2,q.y+q.d/2], E=evler.map(ort), fr=withFacs(L.filter(q=>q!==c),A), g=A.campus?1:0, bos=(x,y,w,d)=>!fr.some(q=>x<q.x+q.w+g&&q.x<x+w+g&&y<q.y+q.d+g&&q.y<y+d+g);
+  for(const uzak of [9,99]) for(const [w,d] of BIRLES_OLCU[id]){ if(!sart&&w*d<=c.w*c.d) continue; const Y=[];
+    for(let y=my;y+d<=A.D-alt;y++) for(let x=k;x+w<=A.W-k;x++){ if(kiyi&&y<10&&x<LIMAN_KAPI+2&&x+w>LIMAN_KAPI) continue; let u=1e9; E.forEach((e,i)=>{ u=Math.min(u,Math.abs(x+w/2-e[0])+Math.abs(y+d/2-e[1])+i*1.5); }); if(u>uzak||(uzak>9&&u<=9)||!bos(x,y,w,d)) continue;
+      Y.push([u+dk.filter(q=>q[0]>=x&&q[0]<x+w&&q[1]>=y&&q[1]<y+d&&!(q[0]>=c.x&&q[0]<c.x+c.w&&q[1]>=c.y&&q[1]<c.y+c.d)).length*.3,x,y]); }
+    Y.sort((a,b)=>a[0]-b[0]); for(const [,x,y] of Y.slice(0,40)){ const n=Object.assign({},c,{x,y,w,d}), M=L.map(q=>q===c?n:q); if(!layoutError(M,A,id)&&layoutConnected(M,A)){ Object.assign(c,n); return true; } } }
+  return false; }
+function birlesikDuzen(eL,A){ const L=odaKat(eL), E=id=>eL.find(q=>q.id===id), var_=id=>!!E(id), ev=a=>a.map(E).filter(Boolean);
+  if(var_("op1")||var_("op2")) odaBuyut(L,A,"op1",ev(["op1","op2"]),false);
+  if(var_("rest")||var_("academy")) odaBuyut(L,A,"rest",ev(["rest","academy"]),!var_("rest"));
+  return L; }
+/* dekor: kalkan odadaki hedef odaya, üstüne oda gelen ve kapı önünde kalan en yakın boş kutucuğa geçer; hiçbiri silinmez */
+function birlesikDekor(dk,eL,L,A){ const K=(x,y)=>x+","+y, oda=(R,x,y)=>R.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.d), kapi=new Set(), dolu=new Set(), deg=id=>{ const a=eL.find(q=>q.id===id), b=L.find(q=>q.id===id); return !!b&&!(a&&a.x===b.x&&a.y===b.y&&a.w===b.w&&a.d===b.d); };
+  const R=L.filter(q=>ROOM_DEF[q.id]).map(q=>({id:q.id,x:q.x,y:q.y,w:q.w,d:q.d})), tes=withFacs([],A), saglam=d=>d&&Number.isFinite(d.x)&&Number.isFinite(d.y);
+  try{ assignDoors(R,0,0,A.W,A.D); R.forEach(r=>{ if(deg(r.id)) (r.doors||[]).forEach(o=>{ [[o.x,o.y],[o.ox,o.oy],[o.ox+o.nx,o.oy+o.ny]].forEach(t=>kapi.add(K(t[0],t[1]))); }); }); }catch(e){}
+  const tas=[]; dk.forEach(d=>{ if(!saglam(d)) return; const x=d.x-ISO.BX, y=d.y-ISO.BY, er=oda(eL,x,y), nr=oda(L,x,y), hd=er? (ODA_BIRLES[er.id]||er.id) : null; if((nr?nr.id:null)===hd&&!kapi.has(K(x,y))) dolu.add(K(x,y)); else tas.push([d,x,y,hd]); });
+  const koy=(hx,hy,uy)=>{ let en=null, eb=1e9; for(let y=0;y<A.D;y++) for(let x=0;x<A.W;x++){ const b=(x-hx)*(x-hx)+(y-hy)*(y-hy); if(b<eb&&!dolu.has(K(x,y))&&!kapi.has(K(x,y))&&uy(x,y)){ eb=b; en=[x,y]; } } return en; }, Y=new Map();
+  tas.forEach(([d,x,y,hd])=>{ const n=hd&&L.find(q=>q.id===hd); let p=n? koy(x,y,(a,b)=>a>=n.x&&a<n.x+n.w&&b>=n.y&&b<n.y+n.d) : null;
+    if(!p) p=koy(x,y,(a,b)=>!oda(L,a,b)&&!oda(tes,a,b)&&!(A.campus&&limanda()&&a>=LIMAN_KAPI-1&&a<=LIMAN_KAPI+2&&b<11)); if(!p) p=[x,y]; dolu.add(K(p[0],p[1])); Y.set(d,p); });
+  return dk.map(d=>{ const p=Y.get(d); return p? Object.assign({},d,{x:p[0]+ISO.BX,y:p[1]+ISO.BY}) : d; }); }
+/* katmadan önce ölçülenler: op2 açık mıydı (kalite ortalaması ona da bölünüyordu) ve o anki kir */
+function birlesOnce(C){ if(C._ziyaret||typeof AUTO_ROOMS==="undefined") return null; const b=BIRLES_ICI; BIRLES_ICI=true; try{ return {acik:roomOpen("op2"),kir:Number(C.buildTier)>=1?clinicDirt():null}; } finally{ BIRLES_ICI=b; } }
+const iadeKaydi=(C,yaz)=>{ const k=C.city==="liman"?"liman":"ana", B=S.odaIade&&typeof S.odaIade==="object"?S.odaIade:{}; if(yaz){ S.odaIade=B; if(!B[k]) B[k]={spd:0,qual:0,mgr:0}; } return B[k]||{spd:0,qual:0,mgr:0}; };
+/* personel op1'e geçer; yükseltmenin büyüğü kalır, boşa düşen ve op2 sorumlusu iade edilir. İşaret S kökündedir: prestijle sıfırlanmaz, aynı kademe ikinci kez ödenmez */
+function birlesHak(C,once){ if(C._ziyaret||typeof UP_DEF==="undefined") return 0; const up=C.up||{}, u2=up.op2||{}, m0=iadeKaydi(C), s2=(Array.isArray(C.staff)?C.staff:[]).filter(p=>p&&ODA_BIRLES[p.dept]), yeni=["spd","qual"].some(k=>(Number(u2[k])||0)>(m0[k]||0)), sor=!!(C.mgr&&C.mgr.op2)&&!m0.mgr;
+  if(once&&once.acik){ const q=["op1","op2"].map(i=>Number((up[i]||{}).qual)||0); C.odaKal={q:q[0]+q[1],t:0}; }
+  let r=0; s2.forEach(p=>{ p.dept=ODA_BIRLES[p.dept]; });
+  if(yeni||sor){ const m=iadeKaydi(C,true), top=(D,n)=>{ let t=0; for(let i=0;i<n;i++) t+=Math.round(D.base*Math.pow(D.grow,i)); return t; }; const u1=Object.assign({},up.op1);
+    ["spd","qual"].forEach(k=>{ const D=UP_DEF[k], b=Math.min(D.max,Number(u2[k])||0), a=Number(u1[k])||0, od=m[k]||0; if(b<=od) return; const kal=once&&once.acik&&b>a? top(D,b)-top(D,a) : 0; r+=Math.max(0,top(D,b)-top(D,od)-kal); if(kal) u1[k]=b; m[k]=b; });
+    if(u1.spd||u1.qual) C.up=Object.assign({},up,{op1:u1});
+    if(sor){ r+=mgrCost(); m.mgr=1; }   /* listeden çıktığı için sıradaki sorumlunun bedeli bir basamak düştü: aradaki tam o basamaktır */
+    if(r>0){ S.coins=(Number(S.coins)||0)+r; m.haber=(m.haber||0)+r; } }
+  if(C.odaKal&&once&&once.acik){ C.odaKal.q=Math.max(0,C.odaKal.q-upLv("op1","qual")); C.odaKal.t=kaliteTop(); }
+  if(once&&once.kir!=null) dirtSet(once.kir);
+  return s2.length||r||yeni||sor? 1 : 0; }
+function odaBirles(){ const C=S.clinic; if(BIRLES_ICI||!C) return false; let is=false; BIRLES_ICI=true;
+  try{ const eL=C.layout;
+    if(birlesVar(eL)){ const once=birlesOnce(C), A=buildArea(), dk=Array.isArray(C.decor)?C.decor:[], L=birlesikDuzen(eL,A), yd=birlesikDekor(dk,eL,L,A), eski={};
+      eL.forEach(q=>{ if(ODA_BIRLES[q.id]||q.id==="op1"||q.id==="rest") eski[q.id]={x:q.x,y:q.y,w:q.w,d:q.d}; });
+      C.odaEski=Object.assign({},C.odaEski,eski); C.layout=L; C.decor=yd; is=true; birlesHak(C,once); if(once&&once.acik){ const m=iadeKaydi(C,true); if(!m.gor){ m.gor=1; m.haber=m.haber||0; } } }
+    else if(!C._ziyaret&&birlesHak(C,null)) is=true;
+    /* Ekip odası kaldırılmış ama eğitim köşesi alınmışsa oda geri konur: eşya odasız kalmasın */
+    if(!C._ziyaret&&C.owned&&C.owned.academy&&Array.isArray(C.layout)&&!C.layout.some(q=>q.id==="rest")){ const im=(C.city||"")+C.landTier+JSON.stringify([C.layout,C.facPos]); if(EKIP_SIGMAZ!==im){ const o=birlesOnce(C); if(placeRestRoom(C.layout,buildArea())){ C.restAuto=1; is=true; if(o&&o.kir!=null) dirtSet(o.kir); } else EKIP_SIGMAZ=im; } }
+  } finally{ BIRLES_ICI=false; }
+  if(is&&!C._ziyaret) try{ save(); }catch(e){}
+  return is; }
 /* bozuk kayıt: ölçüsü sayı olmayan ya da arsanın çok dışındaki oda düzeni kliniği kilitlemesin; varsayılan düzene dönülür */
 function duzenSaglam(L){ const t=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b; return L.length>0 && L.every(q=>q&&t(q.x,-2,80)&&t(q.y,-2,80)&&t(q.w,1,30)&&t(q.d,1,30)); }
-function getLayout(){ if(Array.isArray(S.clinic.layout) && !duzenSaglam(S.clinic.layout)) S.clinic.layout=null; try{ campusMigrate(); limanKampus(); }catch(e){ console.warn("kampüs geçişi",e); } if(!Array.isArray(S.clinic.layout)) S.clinic.layout=defaultLayout(); layoutUpgrade(S.clinic.layout); try{ if(campusOn()){ const A=buildArea(), a=campusFacEnsure(S.clinic.layout,A), p0=S.clinic.facPos&&S.clinic.facPos.otopark, b=otoparkYola(S.clinic.layout,A), p1=S.clinic.facPos&&S.clinic.facPos.otopark; if(a||b) save(); if(b&&p0&&p1&&(p0.x!==p1.x||p0.y!==p1.y)&&facLv("otopark")>0) setTimeout(()=>toast("🅿️ Otopark cadde kenarına alındı. İstersen düzenden taşıyabilirsin."),1500); } }catch(e){ console.warn("tesis yerleşimi",e); } return S.clinic.layout; }
+function getLayout(){ if(BIRLES_ICI&&Array.isArray(S.clinic.layout)) return S.clinic.layout; if(Array.isArray(S.clinic.layout) && !duzenSaglam(S.clinic.layout)) S.clinic.layout=null; try{ campusMigrate(); limanKampus(); }catch(e){ console.warn("kampüs geçişi",e); } if(!Array.isArray(S.clinic.layout)) S.clinic.layout=defaultLayout(); try{ odaBirles(); }catch(e){ console.warn("oda birleşimi",e); } layoutUpgrade(S.clinic.layout); try{ if(campusOn()){ const A=buildArea(), a=campusFacEnsure(S.clinic.layout,A), p0=S.clinic.facPos&&S.clinic.facPos.otopark, b=otoparkYola(S.clinic.layout,A), p1=S.clinic.facPos&&S.clinic.facPos.otopark; if(a||b) save(); if(b&&p0&&p1&&(p0.x!==p1.x||p0.y!==p1.y)&&facLv("otopark")>0) setTimeout(()=>toast("🅿️ Otopark cadde kenarına alındı. İstersen düzenden taşıyabilirsin."),1500); } }catch(e){ console.warn("tesis yerleşimi",e); } return S.clinic.layout; }
 /* 🏭 K43 kampüste tesisler: her tesis 5×4 kutucukluk bir parsel, kampüs içinde serbestçe taşınır */
 const FAC_W=5, FAC_D=4;
 function facRectsOf(C){ C=C||S.clinic; if(!C||!C.facPos||limanda(C)||!campusOn(C)) return []; return Object.entries(C.facPos).filter(([id,p])=>p&&isFinite(p.x)&&isFinite(p.y)).map(([id,p])=>({id:"fac:"+id,fid:id,x:p.x,y:p.y,w:FAC_W,d:FAC_D})); }
@@ -1693,49 +1766,7 @@ let WEBGL_OK=null;
 function webglOK(){ if(WEBGL_OK!==null) return WEBGL_OK; try{ const c=document.createElement("canvas"); const gl=window.WebGLRenderingContext && (c.getContext("webgl")||c.getContext("experimental-webgl")); WEBGL_OK=!!gl;
   try{ const ext=gl&&gl.getExtension("WEBGL_lose_context"); if(ext) ext.loseContext(); }catch(e){} }catch(e){ WEBGL_OK=false; } return WEBGL_OK; }
 
-/* ---------- 🔍 3B KLİNİK DENETİMİ, 🤚 KOLTUK BAŞI ASİSTANLIK VE 📘 CİHAZ REHBERİ ---------- */
-const CLINIC_AUDITS=[
-  {rooms:["steri","reception"],ic:"☣️",tag:"Sterilizasyon",mod:"steril",t:"Kesici-delici atık kutusu taşmak üzere!",
-   desc:"Sterilizasyon alanında sarı kesici-delici atık kutusunun doluluk çizgisi aşılmış ve kapağı açık bırakılmış.",
-   q:"Sarı kesici-delici tıbbi atık kutuları en fazla ne kadar dolduğunda kilitlenerek yenisiyle değiştirilmelidir?",
-   o:["3/4 (%75) doluluk oranına ulaştığında, sıkıştırılmadan kapatılmalıdır","Tamamen (%100) dolana kadar eldivenle bastırılarak doldurulmalıdır","İçindeki iğneler otoklavlandıktan sonra boşaltılıp tekrar kullanılmalıdır","Yalnızca hafta sonu genel temizlikte kapatılmalıdır"],
-   e:"Kesici-delici atık kutuları 3/4 (%75) doluluk çizgisini geçmeden kilitlenir; kesinlikle elle bastırılmaz ve boşaltılıp tekrar kullanılmaz."},
-  {rooms:["steri"],ic:"♨️",tag:"Otoklav yükü",mod:"steril",t:"Otoklav poşetleri üst üste sıkıştırılmış!",
-   desc:"Otoklav tepsisinde sterilizasyon poşetleri yatay ve sıkışık dizilmiş; buhar sirkülasyonu engelleniyor.",
-   q:"Otoklavda poşetli aletlerin doğru yerleştirme kuralı aşağıdakilerden hangisidir?",
-   o:["Kağıt yüz kağıda, film yüz filme bakacak şekilde dik/aralıklı dizilir ve haznenin %75'i aşılmaz","Daha çok alet alması için poşetler yatay olarak üst üste sıkıca istiflenir","Film yüzeyler ısıyı tutması için altta, metal tepsiye yapışık konur","Nemli çıkan poşetler hemen elle alınıp kapalı çekmeceye kaldırılır"],
-   e:"Buharın nüfuz etmesi ve kurumanın tam olması için poşetler dikey tel raflara kağıt-kağıt / film-film bakacak biçimde aralıklı konur; nemli paketler soğuyup kuruyana dek ellenmez."},
-  {rooms:["xray"],ic:"🩻",tag:"Radyasyon",mod:"radyo",t:"Röntgen odasında koruyucu önlük askıda kalmış!",
-   desc:"Periapikal çekim hazırlığında kurşun önlük ve tiroid koruyucu hastaya giydirilmeden çekim düğmesine yönelinmiş.",
-   q:"Dental radyoloji çekimlerinde radyasyon güvenliği (ALARA ilkesi) için hangisi doğrudur?",
-   o:["Hastaya kurşun önlük ve tiroid koruyucu takılır; personel kurşun paravan arkasından veya en az 2 m uzaktan çekim yapar","Film kayarsa tekniker eldivenle filmi hastanın ağzında kendisi tutmalıdır","Dijital sensör kullanıldığında kurşun önlüğe ve kapalı kapıya hiç gerek yoktur","Işın tüpü hastanın yüzünden 30 cm uzakta tutulmalıdır"],
-   e:"ALARA ilkesi gereği hastaya kurşun önlük/tiroid koruyucu takılır; personel asla filmi eliyle tutmaz ve kurşunlu bölme arkasından çekimi başlatır."},
-  {rooms:["op1","op2","perio"],ic:"🪑",tag:"Ergonomi",mod:"asistan",t:"Dört elli çalışmada ergonomik saat pozisyonu hatası!",
-   desc:"Muayene koltuğunda asistan taburesi hekimle aynı hizada alçakta kalmış ve alet transferi hastanın yüz hizasının üzerinden yapılıyor.",
-   q:"Sağ elini kullanan bir diş hekimiyle dört elli çalışmada klinik asistanının doğru konum ve transfer kuralı nedir?",
-   o:["Asistan saat 2–4 bölgesinde, hekimden 10–15 cm daha yüksekte oturur; transferi hastanın çene hizasındaki transfer bölgesinde yapar","Asistan saat 9–10 bölgesinde ayakta durur ve aletleri hastanın göz hizasından uzatır","Asistan hekimden 15 cm daha alçakta oturarak tepsiyi kucağında tutar","Yüksek vakumlu aspiratörü hekim, aeratörü ise asistan tutar"],
-   e:"Sağlak hekim saat 9–12, asistan saat 2–4 aralığında konumlanır; görüş alanı için asistan taburesi hekimden 10–15 cm yüksek ayarlanır ve göz hizasından asla kesici alet geçirilmez."},
-  {rooms:["endo"],ic:"🌀",tag:"Endodonti",mod:"endo",t:"Kanal yıkamasında izolasyon ve iğne kontrolü!",
-   desc:"Endodonti tepsisinde sodyum hipoklorit (NaOCl) enjektörüne düz açık uçlu kalın iğne takılmış ve rubber-dam klempi hazır değil.",
-   q:"Kök kanalı irrigasyonunda hipoklorit kazasını (apikalden taşmayı) önlemek için hangi önlem zorunludur?",
-   o:["Rubber-dam takılmalı, yandan delikli irrigasyon iğnesi kanalda sıkıştırılmadan ve çalışma boyundan 1–2 mm kısa kullanılmalıdır","İğne apikal foramene tam sıkıştırılarak yüksek basınçla solüsyon verilmelidir","Rubber-dam yerine yalnızca pamuk rulo ile izolasyon yeterlidir","NaOCl yerine yalnızca basınçlı hava-su spreyi kullanılmalıdır"],
-   e:"NaOCl dokulara taşarsa şiddetli nekroz yapar; rubber-dam izolasyonu şarttır ve yandan delikli iğne kanalda sıkışmadan ileri-geri hareketle uygulanır."},
-  {rooms:["surgery","implant"],ic:"🦴",tag:"Asepsi",mod:"cer",t:"Cerrahi steril örtüye kontamine temas şüphesi!",
-   desc:"Cerrahi hazırlık sırasında steril eldiven giyilmeden önce steril örtünün kenarına ve davye ucuna temas edilmiş.",
-   q:"Steril cerrahi tepsiye steril olmayan bir el veya malzeme temas ettiğinde tekniker ne yapmalıdır?",
-   o:["Steril zincir bozulduğu için kontamine olan alet/örtü derhal değiştirilmeli, işleme öyle başlanmalıdır","Temas edilen bölge kuru gazlı bezle silinip işleme devam edilmelidir","Alkol sıkılıp 5 saniye beklenmesi sterilite için yeterlidir","Yalnızca implant vakalarında değiştirilir, diş çekiminde gerekmez"],
-   e:"Cerrahide asepsi mutlaktır: sterilitesi şüpheli her örtü veya alet kontamine kabul edilir ve yenisiyle değiştirilir."},
-  {rooms:["lab"],ic:"🧪",tag:"Ölçü hijyeni",mod:"olcu",t:"Dezenfekte edilmemiş ölçü kaşığı alçı tezgâhında!",
-   desc:"Hastanın ağzından çıkarılan aljinat ölçü, kan ve tükürük kalıntılarıyla doğrudan alçı döküm tezgâhına bırakılmış.",
-   q:"Ağızdan çıkarılan aljinat ölçünün laboratuvara geçmeden önceki doğru dezenfeksiyon protokolü hangisidir?",
-   o:["Önce akan su altında tükürük/kan yıkanır, uygun dezenfektan sprey sıkılıp nemli kapalı poşette önerilen süre bekletilir","Boyutsal değişim olmasın diye yıkanmadan doğrudan sert alçı dökülür","Otoklavda 121 °C'de 15 dakika steril edildikten sonra alçı dökülür","Saatlerce açık havada kurutulduktan sonra suya batırılır"],
-   e:"Aljinat ölçüler çapraz enfeksiyonu önlemek için önce akan suda durulanır, sprey dezenfektanla kısa süre kapalı nemli ortamda bekletilir ve bekletilmeden alçı dökülür."},
-  {rooms:["reception"],ic:"🛋️",tag:"İlk yardım",mod:"asistan",t:"Bekleme salonunda senkop (bayılma) hazırlık denetimi!",
-   desc:"Anamnezinde iğne korkusu ve tansiyon düşüklüğü olan hasta koltuğa alınacak; acil müdahale adımları soruluyor.",
-   q:"Dental koltukta vazovagal senkop (bayılma) gelişen hastada ilk yapılması gereken pozisyon ve uygulama nedir?",
-   o:["Ağız içi aletler çıkarılır, koltuk sırtüstü yatırılıp bacaklar kalp seviyesinin biraz üzerine kaldırılır (Trendelenburg / supin) ve hava yolu açılır","Hasta hemen dik oturtulup başı öne doğru dizlerinin arasına bastırılır","Bilinci kapalı hastaya hemen ağızdan şekerli su içirilir","Hasta ayağa kaldırılıp koridorda yürütülür"],
-   e:"Vazovagal senkopta beyin kanlanmasını artırmak için ağız içi temizlenir, hasta sırtüstü yatırılıp ayakları hafif yükseltilir ve solunum yolu kontrol edilir."}
-];
+/* ---------- KOLTUK BAŞI ASİSTANLIK VE CİHAZ REHBERİ ---------- */
 const CHAIR_ASSISTS=[
   {rooms:["op1","op2"],mod:"restor",q:"Hekim mine-dentin asitlemesini bitirdi, yıkayıp hafif kuruttu. Şimdi kaviteye ne uzatırsın?",
    o:["Adeziv (bonding) ajan ve aplikatör fırça (microbrush)","Aljinat spatülü ve lastik kap","Gutta-perka ana konu","Sütür makası ve portegü"],
@@ -1767,7 +1798,7 @@ const CHAIR_ASSISTS=[
 ];
 const TECH_GUIDE={
   unit:{mods:["asistan","steril"],r:["Her hasta arasında reflektör kolu, tetiyer ve tabla yüzey dezenfektanıyla silinmelidir.","Gün başında ve hastalar arasında ünit su yolları ve aeratör hortumu 20–30 sn boşa çalıştırılmalıdır.","Gün sonunda aspiratör filtreleri temizlenmeli ve aspirasyon hattından özel dezenfektan solüsyon geçirilmelidir."]},
-  unit2:{mods:["asistan","steril"],r:["İkinci tedavi odasında çapraz kontaminasyonu önlemek için tek kullanımlık bariyer filmler her hastada yenilenir.","Başlıklar (aeratör, anguldruva) her hasta sonrası sökülüp iç-dış yağlanarak otoklavlanmalıdır.","Ayak pedalı ve hekim/asistan tabure yüksekliği dört elli çalışma ergonomisine göre ayarlanır."]},
+  unit2:{mods:["asistan","steril"],r:["Ek tedavi koltuklarında çapraz kontaminasyonu önlemek için tek kullanımlık bariyer filmler her hastada yenilenir.","Başlıklar (aeratör, anguldruva) her hasta sonrası sökülüp iç-dış yağlanarak otoklavlanmalıdır.","Ayak pedalı ve hekim/asistan tabure yüksekliği dört elli çalışma ergonomisine göre ayarlanır."]},
   steri:{mods:["steril"],r:["Poşetler kağıt yüz kağıda, film yüz filme bakacak şekilde dik dizilir; kazan hacminin %75'i aşılmaz.","Her döngüde kimyasal indikatör (Bowie-Dick / sınıf 5-6), düzenli aralıklarla biyolojik spor testi kontrol edilir.","Döngü bittiğinde nemli paketlere el sürülmez; tam kuruduktan sonra tarih kontrolüyle kapalı dolaba kaldırılır."]},
   xray:{mods:["radyo"],r:["Çekim öncesi hastanın metal takı/hareketli protezleri çıkarılır ve kurşun önlük + tiroid koruyucu giydirilir.","Dijital sensör veya fosfor plak her hastada tek kullanımlık hijyenik kılıfla ağız içine yerleştirilir.","Tekniker asla sensörü hastanın ağzında eliyle tutmaz; kurşun bölme arkasından veya ≥ 2 m uzaktan şutlama yapar."]},
   cbct:{mods:["radyo","cer"],r:["3B tomografi öncesi hareket artefaktını önlemek için çene desteği ve baş sabitleyici simetrik ayarlanır.","ALARA ilkesi gereği yalnızca ilgili bölgeyi kapsayan en küçük görüntüleme alanı (FOV) seçilir.","Gözlük, küpe, saç tokası ve metal protezler saçılma (metal artefaktı) yapmaması için mutlaka çıkartılır."]},
@@ -1832,14 +1863,9 @@ function recSenaryo(mod,ok){ rec({id:"sahne-"+mod,m:mod,d:2},ok); }
 /* KÜÇÜK SORULARIN SONUCU: ödül ve kayıt burada bir kez yazılır; görünümü js/minioyun.js çizer,
    o dosya yoksa aşağıdaki eski pencereler aynı işlevleri çağırır. Hepsi {coins,xp,...} döner. */
 function odulYaz(coins,xp){ S.coins+=coins; S.xp+=xp; S.daily.gameCoins=(S.daily.gameCoins||0)+coins; }
-function denetimSonuc(sc,ok){
-  resetDaily(); const used=S.daily.audits||0; let coins=0, xp=0; try{ recSenaryo(sc.mod,ok); }catch(e){}
-  if(ok){ S.daily.audits=used+1; coins=used<6?35:10; xp=used<6?25:8; odulYaz(coins,xp); try{ dirtSet(Math.max(0,clinicDirt()-15)); bumpRep(3); }catch(e){} }
-  save(); try{ pushBoard(); }catch(e){} return {coins,xp};
-}
 function asistSonuc(sc,ok){
   let coins=0, xp=0; try{ recSenaryo(sc.mod,ok); }catch(e){}
-  if(ok){ resetDaily(); const used=S.daily.assists||0; S.daily.assists=used+1; coins=used<8?30:10; xp=used<8?20:6; odulYaz(coins,xp); try{ bumpRep(2); }catch(e){} }
+  if(ok){ resetDaily(); const used=S.daily.assists||0; S.daily.assists=used+1; coins=used<8?30:10; xp=used<8?20:6; coins*=EKO.cagri; odulYaz(coins,xp); try{ bumpRep(2); }catch(e){} }
   save(); try{ pushBoard(); }catch(e){} return {coins,xp};
 }
 function cihazSorulari(it,guide){
@@ -1857,15 +1883,16 @@ function cihazSonuc(it,ok){
 function konsulBasla(){ resetDaily(); S.daily.consultN=(S.daily.consultN||0)+1; save(); }
 function konsulSonuc(cc,okN){
   if(cc._qid && S.cases && Array.isArray(S.cases.q)) S.cases.q=S.cases.q.filter(x=>x.id!==cc._qid);
-  const coins=okN===3?85:okN===2?45:15, xp=okN===3?65:okN===2?35:12, rep=okN===3?5:okN===2?2:-2, lg=okN===3?75:okN===2?35:10;
+  const coins=EKO.konsul*(okN===3?85:okN===2?45:15), xp=okN===3?65:okN===2?35:12, rep=okN===3?5:okN===2?2:-2, lg=okN===3?75:okN===2?35:10;
   odulYaz(coins,xp); noteClinicPayment("patient",coins); leagueAdd(lg);
   S.clinic.rep=Math.max(0,Math.min(100,clinicRepBase_()+rep));
+  if(okN>=2) olayIlerle();
   if(okN>=2 && S.cases){ S.cases.solved=(S.cases.solved||0)+1; S.cases.streak=(S.cases.streak||0)+1; }
   save(); try{ pushBoard(); }catch(e){} return {coins,xp,rep,lg};
 }
 function turSonuc(tc,mult,ok){
   try{ recSenaryo(tc.mod,ok); }catch(e){} resetDaily(); S.daily.limanTourN=(S.daily.limanTourN||0)+1; let coins=0, xp=0, lg=0;
-  if(ok){ coins=Math.round(55*mult); xp=Math.round(40*mult); lg=Math.round(50*mult); odulYaz(coins,xp);
+  if(ok){ coins=Math.round(55*mult*EKO.vaka); xp=Math.round(40*mult); lg=Math.round(50*mult); odulYaz(coins,xp);
     S.clinic.foreignN=(S.clinic.foreignN||0)+1; noteClinicPayment("patient",coins); leagueAdd(lg); S.clinic.rep=Math.max(0,Math.min(100,clinicRepBase_()+4)); }
   save(); try{ pushBoard(); }catch(e){} return {coins,xp,lg,rep:ok?4:0};
 }
@@ -1877,7 +1904,7 @@ function stajSoru(snap){
 }
 function stajSonuc(q,name,entry,ok){
   try{ rec(q,ok); }catch(e){} resetDaily(); S.daily.visitHelps=S.daily.visitHelps||{}; let coins=0, xp=0, sent=false;
-  if(ok){ S.daily.visitHelps[String((entry&&entry.id)||name).slice(0,28)]=1; coins=35; xp=25; odulYaz(coins,xp); leagueAdd(15);
+  if(ok){ S.daily.visitHelps[String((entry&&entry.id)||name).slice(0,28)]=1; coins=35*EKO.vaka; xp=25; odulYaz(coins,xp); leagueAdd(15);
     if(entry && !entry.bot && !entry.me && !DEMO){ try{ sent=!!socialSend(entry,"consult"); }catch(e){} } }
   save(); try{ pushBoard(); }catch(e){} return {coins,xp,lg:ok?15:0,sent};
 }
@@ -1891,18 +1918,22 @@ function vakaSonuc(cs,it,ok,left){
     save(); pushBoard(); return R; }
   if(cs.maint){ R.tur="bakim"; rec(it,ok); const F=S.fac&&S.fac[cs.maint]; R.ok=!!(ok&&F); if(R.ok){ F.maint=Date.now(); S.coins+=15; R.coins=15; } save(); pushBoard(); return R; }
   const C=S.cases; C.q=C.q.filter(c=>c.id!==cs.id); rec(it,ok);
-  if(ok){ C.solved++; C.streak++; R.coins=Math.round(((cs.urgent?30:18)+Math.min(20,(C.streak-1)*4)+Math.round(left/2))*DIFF_COIN[it.d||2]*(cs.vip?2:1)*(cs.urgent?(1+.2*facLv("ambulans")):1)); R.rep=cs.urgent?4:3; R.lg=cs.vip?60:cs.urgent?40:25; S.coins+=R.coins; noteClinicPayment("patient",R.coins); resetDaily(); S.daily.gameCoins=(S.daily.gameCoins||0)+R.coins; leagueAdd(R.lg); }
+  if(ok){ C.solved++; C.streak++; R.coins=Math.round(((cs.urgent?30:18)+Math.min(20,(C.streak-1)*4)+Math.round(left/2))*DIFF_COIN[it.d||2]*(cs.vip?2:1)*(cs.urgent?(1+.2*facLv("ambulans")):1)*EKO.vaka); R.rep=cs.urgent?4:3; R.lg=cs.vip?60:cs.urgent?40:25; S.coins+=R.coins; noteClinicPayment("patient",R.coins); resetDaily(); S.daily.gameCoins=(S.daily.gameCoins||0)+R.coins; leagueAdd(R.lg); }
   else { C.failed++; C.streak=0; R.rep=cs.urgent?-6:-4; }
   R.seri=C.streak; S.clinic.rep=Math.max(0,Math.min(100,clinicRepBase_()+R.rep));   /* yalnız temel itibar değişir: ekip ve araştırma katkısı her vakada yeniden eklenmesin */
   if(ok && cs.urgent){ try{ clinicActivity("acil bir hastayı başarıyla tedavi etti.","🚑"); }catch(e){} }
   R.rozet=checkBadges({}); save(); pushBoard(); return R;
 }
-function olaySorulari(D){ return shuffle(P.mcq.filter(q=>D.quiz.mods.includes(q.m))).slice(0,D.quiz.n); }
+/* olay soruları var olan havuzdan gelir; konu yazılmamışsa oyuncunun seçtiği konulardan. Görselli soru alınmaz */
+function olaySorulari(D){ const M=D.quiz.mods, uy=P.mcq.filter(q=>!q.img&&(M? M.includes(q.m) : SEL.has(q.m))); return shuffle(uy.length>=D.quiz.n? uy : P.mcq.filter(q=>!q.img)).slice(0,D.quiz.n); }
+/* sezon, haftalık görev, başarım ve kariyerdeki "event" sayacı: konsültasyon (en az 2 doğru) ya da tamamlanan olay. Günde en çok EKO.olay.sayac */
+function olayIlerle(){ resetDaily(); if((S.daily.evP||0)>=EKO.olay.sayac) return; S.daily.evP=(S.daily.evP||0)+1; try{ progTrack("event",1); }catch(e){} }
+const olayJetonu=()=>{ resetDaily(); return (S.daily.evJ||0)<EKO.olay.gun? EKO.olay.jeton : 0; };
+/* olay kendiliğinden tamamlanmaz: yalnız soruları yeterince bilen oyuncu tamamlar, ödül olay başına bir kezdir */
 function olaySonuc(id,D,ok){
-  const E=evState(), win=ok>=D.quiz.need; let coins=0; if(E.cur!==id) return {win,coins,gec:true}; E.solved=win; if(win){ try{ progTrack("event",1); }catch(e){} }
-  if(id==="elektrik"){ if(win) evEnd(true); }
-  else if(id==="denetim"){ if(win){ coins=250; S.coins+=250; try{ bumpRep(5); }catch(e){} } evEnd(win); }
-  save(); return {win,coins};
+  const E=evState(), win=ok>=D.quiz.need; if(E.cur!==id||E.solved) return {win,coins:0,gec:true}; let coins=0;
+  if(win){ E.solved=true; coins=olayJetonu(); if(coins){ S.daily.evJ=(S.daily.evJ||0)+1; S.coins+=coins; } olayIlerle(); try{ bumpRep(3); }catch(e){} }
+  save(); try{ if(win) pushBoard(); }catch(e){} return {win,coins};
 }
 function kariyerSorulari(){
   const C=careerState(), CH=CAREER[C.ch]; if(C.done||!CH) return null; const ms=CH.exam.mods||MODS.map(m=>m.id);
@@ -1912,7 +1943,7 @@ function kariyerSorulari(){
 /* ch: sınavın açıldığı bölüm; aynı bölüm iki kez ödül vermez (21.6) */
 function kariyerSonuc(ok,n,ch){
   const C=careerState(), CH=CAREER[ch], pass=ok/n>=.7; if(!pass||C.done||C.ch!==ch) return {pass,coins:0,xp:0,bolum:CH,unvan:careerRank()};
-  const coins=200+C.ch*100, xp=150+C.ch*80; S.coins+=coins; S.xp+=xp;
+  const coins=(200+C.ch*100)*EKO.kariyer, xp=150+C.ch*80; S.coins+=coins; S.xp+=xp;
   if(C.ch<CAREER.length-1){ C.ch++; C.base=careerSnap(); } else C.done=true;
   save(); pushBoard(); return {pass,coins,xp,bolum:CH,unvan:careerRank()};
 }
@@ -1935,31 +1966,10 @@ function gunSorusu(){
   let pool=selected(P.mcq).filter(q=>!q.img); if(!pool.length) pool=P.mcq.filter(q=>!q.img);
   const r=rng(idDayStr(0)+"|dq|"+(S.nick||"")); return pool[Math.floor(r()*pool.length)];
 }
-function gunSonuc(q,ok){ const P0=idPet(); if(P0.dq&&P0.dq.done) return {coins:0}; try{ rec(q,ok); }catch(e){} P0.dq={done:true,ok}; const coins=ok?25:5; S.coins+=coins; save(); try{ pushBoard(); }catch(e){} return {coins}; }
+function gunSonuc(q,ok){ const P0=idPet(); if(P0.dq&&P0.dq.done) return {coins:0}; try{ rec(q,ok); }catch(e){} P0.dq={done:true,ok}; const coins=(ok?25:5)*EKO.durak; S.coins+=coins; save(); try{ pushBoard(); }catch(e){} return {coins}; }
 function idSorulari(n){ let pool=selected(P.mcq).filter(q=>!q.img); if(pool.length<n) pool=P.mcq.filter(q=>!q.img); return shuffle(pool).slice(0,n); }
 function odaEksik(){ return Math.max(0,CLINIC_BUILDS[0].price-S.coins-clinicPending()); }
 function odaDestek(){ if(S.roomGrant) return 0; const amount=odaEksik(); S.roomGrant=true; S.coins+=amount; save(); pushBoard(); return amount; }
-function openClinicAudit(sc, onDone){
-  const opts=shuffle(sc.o.map((t,j)=>({t,ok:j===0}))), fb=h("div",{class:"id-fb"});
-  let answered=false, sonuc=false, bitti=false; const bitir=()=>{ if(bitti) return; bitti=true; onDone&&onDone(sonuc); };
-  const body=h("div",{class:"mini-body"});
-  const m=miniBox(`🔍 Klinik Denetimi · ${sc.tag}`, body, bitir);
-  const btns=opts.map(o=>h("button",{class:"mini-item",onclick:()=>{
-    if(answered) return; answered=true; sonuc=o.ok;
-    btns.forEach(b=>b.disabled=true); const right=opts.find(x=>x.ok);
-    btns.forEach((b,k)=>{ if(opts[k].ok) b.classList.add("id-right"); else if(opts[k]===o) b.classList.add("id-wrong"); });
-    const {coins,xp}=denetimSonuc(sc,o.ok); let msg="";
-    if(o.ok){
-      try{ confetti(35); fxText(`🔍 +${coins} 🪙`,"#d97706"); sfx("up"); liveCoins(); }catch(e){}
-      msg=`✓ Denetim kusuru giderildi! 🪙 +${coins} · ⭐ +${xp} XP · Hijyen ve itibar arttı`;
-    } else msg=`✗ Yanlış müdahale. Doğrusu: ${right.t}`;
-    fb.replaceChildren(h("p",{class:"small "+(o.ok?"id-ok":"id-no")},msg), h("p",{class:"small muted"},sc.e),
-      h("button",{class:"btn sm",onclick:()=>{ m.remove(); bitir(); }},"Tamam"));
-  }},o.t));
-  body.replaceChildren(
-    h("div",{class:"rest-note"}, h("b",null,`${sc.ic} ${sc.t}`), h("span",{class:"small"},sc.desc)),
-    h("p",{class:"mini-task"},sc.q), h("div",{class:"ev-opts"},btns), fb);
-}
 function openChairAssist(roomId, trName, onDone){
   const pool=CHAIR_ASSISTS.filter(a=>a.rooms.includes(roomId));
   const sc=(pool.length?pool:CHAIR_ASSISTS)[Math.floor(Math.random()*(pool.length||CHAIR_ASSISTS.length))];
@@ -1991,7 +2001,7 @@ function use3D(opts){ return ISO_STATE.mode3d!==false && webglOK(); }
 /* KALICI SAHNE: paneller, alışveriş, işe alma ve toplama sahneyi baştan kurmaz. Son kurulan sahne burada durur;
    çizimi belirleyen her şey imzadadır. İmza aynıysa eski sahne geri verilir, yalnız canlı değerler tazelenir. */
 let SAHNE3D=null;
-const SAHNE_CANLI=["pending","cases","dirt","ev","deskMult","roomMult","resPay","pspd","staff","mgr","rk","fac","certs","champs","resVip","resCpl"];
+const SAHNE_CANLI=["pending","cases","dirt","ev","deskMult","roomMult","resPay","pspd","staff","mgr","rk","fac","certs","champs","resVip","resCpl","yanHiz"];
 function sahneImza(sn){ const c=sn.c; return JSON.stringify([sn.campus,sn.area,sn.BX,sn.BY,sn.layout,c.landTier,c.buildTier,c.city||"ana",c.decor||[],c.owned||{},c.lv||{},c.recUp||{},c.roomColors||{},sn.floorStyle||{},sn.look||{},
   sn.staff.map(q=>[q.id,q.role,q.dept]),sn.fac&&[sn.fac.exp,sn.fac.PW0,sn.fac.list.map(f=>[f.id,f.pos,f.lv])],campusSeason(),ISO_STATE.night,todIsNight(),todIsSunset()]); }
 function sahneDegerler(K,sn){ SAHNE_CANLI.forEach(k=>{ K.snap[k]=sn[k]; }); Object.assign(K.snap.c,sn.c); }
@@ -1999,11 +2009,13 @@ function sahneDegerler(K,sn){ SAHNE_CANLI.forEach(k=>{ K.snap[k]=sn[k]; }); Obje
 function sahneImzaYenile(){ const K=SAHNE3D; if(!K||K.stage._bitti) return false; const sn=sahneSnap(K.opts); K.imza=sahneImza(sn); sahneDegerler(K,sn); if(K.stage._tazele) K.stage._tazele(); return true; }
 /* sahne güncel duruma uyuyor mu? */
 function sahneGuncel(){ const K=SAHNE3D; return !!K&&!K.stage._bitti&&K.imza===sahneImza(sahneSnap(K.opts)); }
+/* koltuğu olmayan odaların hızı: sterilizasyon bütün koltukları az, laboratuvar protez ve implant işlerini hızlandırır (oda yükseltmesi + araştırma) */
+function yanHiz(cpl){ const E=resEffects().spd||{}, art=id=>roomSpeedUp(id)-1+(E[id]||0), R=(cpl&&cpl.rooms)||[]; return 1+.2*art("steri")+(R.indexOf("lab")>=0||R.indexOf("implant")>=0? .5*art("lab") : 0); }
 function sahneSnap(opts){ 
   // görsel veriyi ŞİMDİ kopyala (ziyaretlerde S.clinic geçici değişir). Kampüse geçiş alan ölçüsünü değiştirir: önce düzen alınır
   getLayout(); const area=buildArea();
   const snap={ campus:!!area.campus, c:JSON.parse(JSON.stringify(S.clinic)), area, layout:JSON.parse(JSON.stringify(getLayout())), rk:(opts.rk!=null)?opts.rk:clinicRank().i,
-    pending: opts.readOnly?0:clinicPending(), visitName: opts.visitName||"", certs: opts.readOnly?(S.clinic._visitMt||[]):((typeof idMtAll==="function")?idMtAll().filter(M=>M.tier>0).map(M=>[M.sc.iso,M.sc.hc,M.tier]):[]), champs: opts.readOnly?(S.clinic._visitCh||0):((S.league&&S.league.champ)||0), cases: opts.cases||0, BX:ISO.BX, BY:ISO.BY, edit:!!(opts.edit&&opts.edit.on), dist:(typeof prestigeDistrict==='function')?prestigeDistrict():null, pspd:(typeof prestigeSpeed==='function')?prestigeSpeed():1, ev:(typeof evCur==='function' && evCur())? S.clinic.ev.cur : null, cases:(()=>{ try{ return casesState().q.length; }catch(e){ return 0; } })(), floorStyle:JSON.parse(JSON.stringify(S.clinic.floorStyle||{})), look:(S.look?JSON.parse(JSON.stringify(S.look)):{top:0,hair:0,show:true}), nick:S.nick||'Sen', dirt:opts.readOnly?0:((typeof clinicDirt==='function')?clinicDirt():0), staff:(typeof staffList==='function')?JSON.parse(JSON.stringify(staffList())):[], deskMult:(typeof staffDeskMult==='function')?staffDeskMult():1, lanes:(typeof staffDeskLanes==='function')?staffDeskLanes():1, roomMult:(typeof staffRoomMult==='function')?(id=>staffRoomMult(id)*((typeof roomSpeedUp==='function')?roomSpeedUp(id):1)*((typeof resSpeed==='function')?resSpeed(id):1)):null, resPay:(typeof resPayMult==='function')?resPayMult():1, resVip:(typeof resVipBonus==='function')?resVipBonus():0, resCpl:(typeof resCpl==='function')?resCpl():[], mgr:(typeof hasMgr==='function')?AUTO_ROOMS.filter(r=>hasMgr(r[0])).map(r=>r[0]):[], layoutOn:!!opts.layoutOn, layoutSel:opts.layoutSel||null, ghost:(opts.edit&&opts.edit.ghost)||null,
+    pending: opts.readOnly?0:clinicPending(), visitName: opts.visitName||"", certs: opts.readOnly?(S.clinic._visitMt||[]):((typeof idMtAll==="function")?idMtAll().filter(M=>M.tier>0).map(M=>[M.sc.iso,M.sc.hc,M.tier]):[]), champs: opts.readOnly?(S.clinic._visitCh||0):((S.league&&S.league.champ)||0), cases: opts.cases||0, BX:ISO.BX, BY:ISO.BY, edit:!!(opts.edit&&opts.edit.on), dist:(typeof prestigeDistrict==='function')?prestigeDistrict():null, pspd:(typeof prestigeSpeed==='function')?prestigeSpeed():1, ev:(typeof evCur==='function' && evCur())? S.clinic.ev.cur : null, cases:(()=>{ try{ return casesState().q.length; }catch(e){ return 0; } })(), floorStyle:JSON.parse(JSON.stringify(S.clinic.floorStyle||{})), look:(S.look?JSON.parse(JSON.stringify(S.look)):{top:0,hair:0,show:true}), nick:S.nick||'Sen', dirt:opts.readOnly?0:((typeof clinicDirt==='function')?clinicDirt():0), staff:(typeof staffList==='function')?JSON.parse(JSON.stringify(staffList())):[], deskMult:(typeof staffDeskMult==='function')?staffDeskMult():1, lanes:(typeof staffDeskLanes==='function')?staffDeskLanes():1, roomMult:(typeof staffRoomMult==='function')?(id=>staffRoomMult(id)*((typeof roomSpeedUp==='function')?roomSpeedUp(id):1)*((typeof resSpeed==='function')?resSpeed(id):1)):null, yanHiz:opts.readOnly?null:yanHiz, resPay:(typeof resPayMult==='function')?resPayMult():1, resVip:(typeof resVipBonus==='function')?resVipBonus():0, resCpl:(typeof resCpl==='function')?resCpl():[], mgr:(typeof hasMgr==='function')?AUTO_ROOMS.filter(r=>hasMgr(r[0])).map(r=>r[0]):[], layoutOn:!!opts.layoutOn, layoutSel:opts.layoutSel||null, ghost:(opts.edit&&opts.edit.ghost)||null,
     fac: (!opts.readOnly && typeof FAC!=="undefined")? { exp:!!S.facExp, PW0:Math.max(27,ISO.BX+area.W+6), PD:Math.max(19,ISO.BY+area.D+5,S.facExp?21:0), list:FAC.map(F=>({id:F.id,t:F.t,ic:F.ic,slot:F.slot||null,pos:(area.campus&&S.clinic.facPos&&S.clinic.facPos[F.id])||null,lv:facLv(F.id),st:facState(F.id)})), sign:facCityInfo().sign, tool:facCityInfo().tool } : null };
   return snap; }
 function renderClinic3D(opts, fallback){ const snap=sahneSnap(opts);
@@ -2058,9 +2070,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const gg=new T.BufferGeometry(); gg.setAttribute("position",new T.BufferAttribute(pos,3));
     const pm=new T.PointsMaterial({color:WX==="snow"?0xffffff:0x9fc4e6,size:WX==="snow"?.12:.07,transparent:true,opacity:WX==="snow"?.95:.6,depthWrite:false});
     precip=new T.Points(gg,pm); precip.userData.dyn=true; scene.add(precip); }
-  const POWER_OFF=snap.ev==="elektrik";
   let ENV=false; let PLN=0; const PLMAX=GX? (KAD>=3&&!mob?2:0) : mob? (Q3>=2?3:1) : 4;
-  if(GX){ try{ CEV=window.TEPSI_SAHNE.kur({T,GX,scene,W,D,gece:night,aksam:sunset,mevsim:MEVSIM,mob,kampus:CAMPUS,kesinti:POWER_OFF,kad:()=>KAD,golgeN:KAD>=3?2048:KAD===2?1536:1024,
+  if(GX){ try{ CEV=window.TEPSI_SAHNE.kur({T,GX,scene,W,D,gece:night,aksam:sunset,mevsim:MEVSIM,mob,kampus:CAMPUS,kad:()=>KAD,golgeN:KAD>=3?2048:KAD===2?1536:1024,
         dogu:(CAMPUS&&snap.fac&&snap.fac.exp&&snap.fac.list.some(f=>!f.pos))? Math.max(W,snap.fac.PW0+1-snap.BX+18.5) : W}); scene.background=null; if(PH) PH.renk(night?"gece":sunset?"gunbatimi":MEVSIM==="kis"?"kis":"gunduz"); else CEV.sis(false); }
     catch(e){ console.warn("sahne kurulamadı",e); CEV=null; GX=null; if(PH){ try{ PH.birak(); }catch(e2){} PH=null; } renderer.shadowMap.autoUpdate=true; } }
   if(KIYI&&!CEV) KIYI=false;
@@ -2075,7 +2086,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   // İnci Koyu · yumuşak ana ışık, gökyüzü dolgusu, serin ters ışık.
   if(!CEV){
   const hemi = new T.HemisphereLight(night?0xabcaff:sunset?0xffdcba:0xfff7e8,night?0x927fae:0xbad1ef,
-    (night?.37:sunset?.51:.59)*(POWER_OFF?.55:1)*(ENV?.48:1));
+    (night?.37:sunset?.51:.59)*(ENV?.48:1));
   const rim = new T.DirectionalLight(night?0x72ccff:0xbdeeff,night?.36:.25);
   rim.position.set(-4,4,-6);
   scene.add(hemi,rim);
@@ -2874,7 +2885,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   // Açık ve kapalı oda, tente ve şube girişinde aynı serbest yükseklik.
   const LINTEL_Y=2.10, DOORL=[];
   const plaqueTex=(txt,col)=>{ const S=CANV(256,52), x=S.ctx; x.fillStyle="#fbfbf8"; x.fillRect(0,0,256,52); x.fillStyle=col; x.fillRect(0,0,14,52); x.fillStyle="#263238"; x.font="800 24px system-ui,sans-serif"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(txt,26,28); S.tx.needsUpdate=true; return S.tx; };
-  const PLQ={op1:"MUAYENE 1",op2:"MUAYENE 2",steri:"STERİLİZASYON",xray:"RÖNTGEN",lab:"LABORATUVAR",endo:"ENDODONTİ",perio:"PERİODONTOLOJİ",surgery:"CERRAHİ",implant:"İMPLANTOLOJİ",academy:"EĞİTİM",rest:"PERSONEL"};
+  const PLQ={op1:"MUAYENE",op2:"MUAYENE",steri:"STERİLİZASYON",xray:"RÖNTGEN",lab:"LABORATUVAR",endo:"ENDODONTİ",perio:"PERİODONTOLOJİ",surgery:"CERRAHİ",implant:"İMPLANTOLOJİ",academy:"EKİP ODASI",rest:"EKİP ODASI"};
   function doorPlaque(r,dr,par){ const txt=PLQ[r.id]; if(!txt) return; const g=new T.Group(); par.add(g);
     const horiz=dr.side==="s"||dr.side==="n", cx= horiz? r.x+dr.k+.5 : (dr.side==="e"? r.x+r.w : r.x), cz= horiz? (dr.side==="s"? r.y+r.d : r.y) : r.y+dr.k+.5;
     g.position.set(cx+dr.nx*.084,LINTEL_Y+.14,cz+dr.ny*.084); g.rotation.y=Math.atan2(dr.nx,dr.ny);
@@ -3818,6 +3829,11 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     B(bs,.04,1.6,.04,"#546e7a",1.0,0,.32); B(bs,.32,.32,.03,"#1565c0",1.0,1.55,.32); } const pickable=[]; const anchors={}; const facTags=[]; let WG=null;
   /* 🏛 kampüs binası: dış duvarlar (kapalıyken yüksek, açıkken alçak kesit), renkli kırma çatı */
   const BLD={}, CAMPUS_OPEN={id:null}; let CAMPUS_PATH=null, BLD_FORCE=null;
+  /* oda içleri (js/odalar.js ve js/oda-*.js): tanımı olan oda kendi duvarını, zeminini, cihazlarını ve hareketli işini çizer */
+  let ODAIC=null; if(CAMPUS&&built&&!snap.edit&&window.TEPSI_ODA){ try{ ODAIC=window.TEPSI_ODA.kur({T,GX,CEV,scene,M,mk,G,B,Cy,Sp,Co,GLOW,GLASS,GEO,GK,TM,RB,mkTex,shade,person,AN,label,dentalChair,plant,ISO_ITEM,get OCC(){ return OCC; },get pickable(){ return pickable; },MERGE,RM:reduceMotion(),RO:!!opts.readOnly,mob,gece:night,aksam:sunset,kiyi:KIYI,snap,
+      kad:()=>KAD,adet:id=>(C.owned&&C.owned[id])||0,seviye:id=>Math.max(1,Math.min(5,(C.lv&&C.lv[id])||1)),acik:()=>CAMPUS_OPEN.id,istasyon:()=>STX,uzaklik:()=>st.dist,onTick:f=>TICKS.push(f),saydam:()=>M("#fff",{transparent:true,opacity:0}),
+      icGorunur:id=>{ const b=BLD[id]; return !b||b.lift==null||b.lift>=.15; },icAglar:()=>{ const L=[]; Object.keys(BLD).forEach(id=>{ const b=BLD[id]; if(b&&b.inner) b.inner.traverse(o=>{ if(o.isMesh) L.push(o); }); if(ODAIC) ODAIC.gruplar(id).forEach(g=>g&&g.traverse(o=>{ if(o.isMesh) L.push(o); })); }); return L; },
+      golge:()=>{ GOLGE=true; },odaSec:id=>{ if(opts.onOda) opts.onOda(id,null,null); else { const r=rooms.find(q=>q.id===id); if(r) openBuilding(r); } },kutla:(t,x,y,z,k)=>kutlaY(t,x,y,z,k),ses:ad=>{ try{ amb(ad); }catch(e){} }}); }catch(e){ console.warn("oda içleri",e); ODAIC=null; } }
   /* sahnede küçük kutlama: çatı kapalıysa çatının üstünde görünür */
   const kutlaY=(t,x,y,z,k)=>{ if(!CEV) return; try{ const r=inRoom(Math.floor(x),Math.floor(z)), b=r&&BLD[r.id]; if(b&&(b.lift||0)<.15) y=Math.max(y,3.45); CEV.kutla(t,x,y,z,k); }catch(e){} };
   /* 🦷 K46 çizgi film azı dişi: geniş taç + 4 tümsek + iki ayrık kök + yüz (yumurta görünümü yerine) */
@@ -3885,6 +3901,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
           B(ledge,n,.16,.12,BASE,0,.12,0);B(ledge,n,.04,.135,wood,0,.28,0);
           B(ledge,n,.2,.045,GLASS,0,.32,0);B(ledge,n,.045,.084,TRIM,0,.52,0);
           const back=G(x,z,angle+Math.PI,bay);
+          if(ODAIC&&ODAIC.duvar(r,{g:back,n,yon:side})){ i=j; continue; }
           B(back,n+.016,2.47,.112,WALL,0,y0,-.042);
           B(back,n+.05,.11,.17,wood,0,2.55,-.04);
           B(back,n,.5,.085,wood,0,.18,.026);
@@ -4454,6 +4471,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const sw=map.repeat.x*map.image.width,sh=map.repeat.y*map.image.height;
     c.scale(S/sw,S/sh);c.fillStyle=pat;c.fillRect(0,0,sw,sh);c.restore();
     c.scale(S/W,S/H);
+    if(ODAIC&&ODAIC.zemin(r,c,W,H,!!((C.roomColors&&C.roomColors[r.id])||(snap.floorStyle&&snap.floorStyle[r.id])))){ map.image=sheet;map.repeat.set(1,1);map.needsUpdate=true;return; }
     const accent=accOf(r),dark=shade(accent,-.19),cream="#fff8e6",gold="#e4ab5b";
     const lounge=r.id==="reception"||r.id==="rest";
     const band=(d,th,col,a)=>{
@@ -4586,25 +4604,26 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   function furnish(r){
     const dr=r.door, used=new Set(); DOORS(r).forEach(o=>{ used.add(o.x+","+o.y); used.add((o.x-o.nx)+","+(o.y-o.ny)); });
     (C.decor||[]).forEach(dc=>{ const x=dc.x-snap.BX, y=dc.y-snap.BY; if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.d) used.add(x+","+y); });
-    const content=[]; CLINIC_ITEMS.forEach(it=>{ const m=ISO_ITEM[it.id]; if(!m||m[0]!==r.id) return; const n=(C.owned&&C.owned[it.id])||0; const nn=(m[1]==="chair"||m[1]==="surgchair"||m[1]==="sofa"||m[1]==="staff")? n : Math.min(1,n); for(let k=0;k<nn;k++) content.push({it,shape:m[1],col:m[2]}); });
+    const content=[]; CLINIC_ITEMS.forEach(it=>{ const m=ISO_ITEM[it.id]; if(!m||m[0]!==r.id) return; const n=(C.owned&&C.owned[it.id])||0; const nn=(m[1]==="chair"||m[1]==="surgchair"||m[1]==="sofa"||m[1]==="staff")? n : m[1]==="autoclave"&&ODAIC&&ODAIC.var(r.id)? Math.min(2,n) : Math.min(1,n); for(let k=0;k<nn;k++) content.push({it,shape:m[1],col:m[2]}); });
     let smalls=content.filter(c=>c.shape==="set"||c.shape==="device"), bigs=content.filter(c=>!(c.shape==="set"||c.shape==="device"));
     const rot= dr? ({s:0,n:Math.PI,e:Math.PI/2,w:-Math.PI/2})[dr.side] : 0;
-    const back= dr? ({s:"n",n:"s",e:"w",w:"e"})[dr.side] : "n";
-    if(["op1","op2","endo","perio","surgery","implant","lab","steri"].includes(r.id) && r.w>=2 && r.d>=2){
+    let back= dr? ({s:"n",n:"s",e:"w",w:"e"})[dr.side] : "n"; if(ODAIC) back=ODAIC.arka(r,back);
+    const TZ=ODAIC&&ODAIC.var(r.id)? ODAIC.tezgah(r.id)||{} : null;   /* oda kendi tezgâhını tanımladıysa: {yok,ust,kit,govde} */
+    if(["op1","op2","endo","perio","surgery","implant","lab","steri"].includes(r.id) && r.w>=2 && r.d>=2 && !(TZ&&TZ.yok)){
       const len=(back==="n"||back==="s")?r.w:r.d; const tiles=[]; for(let k=0;k<len;k++){ const t= back==="n"?[r.x+k,r.y]:back==="s"?[r.x+k,r.y+r.d-1]:back==="w"?[r.x,r.y+k]:[r.x+r.w-1,r.y+k]; if(!used.has(t.join(","))) tiles.push(t); }
       if(tiles.length){ const horiz=back==="n"||back==="s"; const xs=tiles.map(t=>t[0]), ys=tiles.map(t=>t[1]);
         const cx=horiz?(Math.min(...xs)+Math.max(...xs)+1)/2 : (back==="w"? r.x+.26 : r.x+r.w-.26), cz=horiz?(back==="n"? r.y+.26 : r.y+r.d-.26) : (Math.min(...ys)+Math.max(...ys)+1)/2;
-        const cRot=back==="n"?0:back==="s"?Math.PI:back==="w"?Math.PI/2:-Math.PI/2; const g=G(cx,cz,cRot); g.position.y=.12; counter(g,tiles.length,"#d7dee1"); if(!snap.edit && tiles.length===1+Math.max(...(horiz?xs:ys))-Math.min(...(horiz?xs:ys))) k52Crown(g,r,tiles.length); COUNTERS[r.id]={x:cx,z:cz,rot:cRot,len:tiles.length}; if(["op1","op2","endo","perio","surgery","implant"].includes(r.id) && tiles.length>=2) clinicKit(g,tiles.length);
+        const cRot=back==="n"?0:back==="s"?Math.PI:back==="w"?Math.PI/2:-Math.PI/2; const g=G(cx,cz,cRot); g.position.y=.12; if(!(TZ&&ODAIC.tezgahYap(r.id,g,tiles.length))) counter(g,tiles.length,"#d7dee1"); if(!snap.edit && !(TZ&&TZ.ust===false) && tiles.length===1+Math.max(...(horiz?xs:ys))-Math.min(...(horiz?xs:ys))) k52Crown(g,r,tiles.length); COUNTERS[r.id]={x:cx,z:cz,rot:cRot,len:tiles.length}; if(["op1","op2","endo","perio","surgery","implant"].includes(r.id) && tiles.length>=2 && !(TZ&&TZ.kit===false)) clinicKit(g,tiles.length);
         const sets=smalls.filter(c=>c.shape==="set"), devs=smalls.filter(c=>c.shape!=="set"); const slots=tiles.length*2; let si=0;
         const slotX=i=>-tiles.length/2+.25+i*.5;
         if(sets.length){ const lvS=Math.max(...sets.map(c=>itemLv3(c.it.id))); const tx=(slotX(0)+slotX(Math.min(1,slots-1)))/2; const o=new T.Group(); o.position.set(tx,.76,.02); g.add(o); instrTray(o,sets.map(c=>c.col||"#90a4ae"),lvS); si=Math.min(2,slots);
           ESYA.push({tur:"set",ids:sets.map(c=>c.it.id),cols:sets.map(c=>c.col||"#90a4ae"),lv:lvS,oda:r.id,g,box:kutuOf(o),kur:(cols,l)=>{ const n=new T.Group(); n.position.set(tx,.76,.02); g.add(n); instrTray(n,cols,l); return n; }});
-          sets.slice(0,Math.floor((tiles.length-.1)/.17)).forEach((c,i)=>B(g,.12,.09,.012,M(c.col||"#90a4ae",{roughness:.45}),-tiles.length/2+.16+i*.17,1.32,.064)); B(g,tiles.length-.04,.34,.008,GLASS,0,1.28,.075);
+          if(!(TZ&&TZ.ust===false)) sets.slice(0,Math.floor((tiles.length-.1)/.17)).forEach((c,i)=>B(g,.12,.09,.012,M(c.col||"#90a4ae",{roughness:.45}),-tiles.length/2+.16+i*.17,1.32,.064)); if(!(TZ&&TZ.ust===false)) B(g,tiles.length-.04,.34,.008,GLASS,0,1.28,.075);
           const js=sets.map(c=>c.it.id).find(id=>JUSTUP&&JUSTUP.id===id); if(lvS>=2||js) lvFxSmall(g,lvS,tx,js||sets[0].it.id);
           if(sets[0]&&sets[0].it){ g.updateMatrixWorld(true); const wp=new T.Vector3(tx,.95,.02); g.localToWorld(wp); const pm=mk(GEO.box,M("#fff",{transparent:true,opacity:0}),.65,.5,.5,wp.x,wp.y,wp.z,null,false); pm.userData.item=sets[0].it.id; pm.userData.room=r.id; pm.userData.keep=true; pickable.push(pm); } }
         const onC=devs.slice(0,Math.max(0,slots-si)); onC.forEach((c,i)=>{ const sx0=slotX(si+i); const o=new T.Group(); o.position.set(sx0,.76,0); g.add(o); const lv=itemLv3(c.it.id); eqModel(o,c.it.id,c.col,lv); ESYA.push({id:c.it.id,oda:r.id,g,box:kutuOf(o),kur:l=>{ const n=new T.Group(); n.position.set(sx0,.76,0); g.add(n); eqModel(n,c.it.id,c.col,l); return n; }}); if(lv>=2||(JUSTUP&&JUSTUP.id===c.it.id)) lvFxSmall(g,lv,sx0,c.it.id);
           if(c.it&&c.it.id){ g.updateMatrixWorld(true); const wp=new T.Vector3(sx0,.98,0); g.localToWorld(wp); const pm=mk(GEO.box,M("#fff",{transparent:true,opacity:0}),.46,.52,.46,wp.x,wp.y,wp.z,null,false); pm.userData.item=c.it.id; pm.userData.room=r.id; pm.userData.keep=true; pickable.push(pm); } });
-        KALAN[r.id]={g,slotX,slots,dolu:si+onC.length,tiles:tiles.length}; smalls=devs.slice(onC.length); tiles.forEach(t=>used.add(t.join(","))); } }
+        KALAN[r.id]={g,slotX,slots,dolu:si+onC.length,tiles:tiles.length,camsiz:!!(TZ&&TZ.ust===false)}; smalls=devs.slice(onC.length); tiles.forEach(t=>used.add(t.join(","))); } }
     ROOMBOX[r.id]={x:r.x,y:r.y,w:r.w,d:r.d};
     const free=[]; for(let j=0;j<r.d;j++) for(let i=0;i<r.w;i++){ const t=[r.x+i,r.y+j]; if(!used.has(t.join(","))) free.push(t); }
     DOORS(r).forEach(o=>{ const di=free.findIndex(t=>t[0]===o.x&&t[1]===o.y); if(di>=0) free.splice(di,1); });
@@ -4711,18 +4730,18 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const spots=[], REST0={spots,room:r.id,box:{x:r.x,y:r.y,w:r.w,d:r.d}};
       const off=(t,rr,dx,dz)=>[t[0]+.5+dx*Math.cos(rr)+dz*Math.sin(rr), t[1]+.5-dx*Math.sin(rr)+dz*Math.cos(rr)];
       /* mutfak tezgâhı ve kahve makinesi */
-      const kt=takeP(t=>wallDir(t)!=null&&nextRES(t)? 3-walls(t) : -99);
+      const onD=t=>{ const q=wallDir(t); return q===Math.PI||q===-Math.PI/2? 2.6 : 0; }; const kt=takeP(t=>wallDir(t)!=null&&nextRES(t)? 3-walls(t)-onD(t) : -99);
       if(kt){ const rr=wallDir(kt), g=at(kt,rr); const K=kitchenette(g); blobAt(g,1,.6,.8); const sp=off(kt,rr,-.24,.66); REST0.coffee={x:sp[0],z:sp[1],face:rr+Math.PI,busy:null,steam:K.steam,cupW:off(kt,rr,-.24,-.08),g}; }
       /* kanepe */
       const st=takeP(t=>wallDir(t)!=null&&nextRES(t)? 2-walls(t)*.5 : -99);
       if(st){ const rr=wallDir(st), g=at(st,rr); sofa(g,"#9c7b5a"); blobAt(g,1.1,.75,.9); [-.2,.22].forEach(dx=>{ const q=off(st,rr,dx,.05); spots.push({x:q[0],z:q[1],rot:rr,kind:"sofa",busy:null,tile:st}); }); }
       /* masa ve iki sandalye */
       const tt=takeP(t=>nextRES(t)? 1+(wallDir(t)==null?.5:0) : -99);
-      if(tt){ const g=at(tt,0); restTable(g); blobAt(g,.9,.9,.8); [[0,-.48,0],[.48,0,-Math.PI/2]].forEach(([dx,dz,ry])=>spots.push({x:tt[0]+.5+dx,z:tt[1]+.5+dz,rot:ry,kind:"chair",busy:null,tile:tt,hy:.42})); }
+      if(tt){ const mE=tt[0]===r.x+r.w-1, mN=tt[1]===r.y, mr=mE&&mN? Math.PI : mE? Math.PI/2 : mN? -Math.PI/2 : 0, g=at(tt,mr); restTable(g); blobAt(g,.9,.9,.8); [[0,-.48,0],[.48,0,-Math.PI/2]].forEach(([dx,dz,ry])=>spots.push({x:off(tt,mr,dx,dz)[0],z:off(tt,mr,dx,dz)[1],rot:ry+mr,kind:"chair",busy:null,tile:tt,hy:.42})); }
       /* dolaplar, buzdolabı, pano, bitki köşelere */
-      const lt=takeP(t=>wallDir(t)!=null? walls(t) : -99); if(lt){ const g=at(lt,wallDir(lt)); lockersM(g); blobAt(g,.95,.5,.8); }
-      const ft=takeP(t=>wallDir(t)!=null? walls(t) : -99); if(ft){ const g=at(ft,wallDir(ft)); fridgeM(g); blobAt(g,.6,.6,.8); }
-      const bt=takeP(t=>wallDir(t)!=null? 1 : -99); if(bt){ const g=at(bt,wallDir(bt)); corkBoard(g); }
+      const lt=takeP(t=>wallDir(t)!=null? walls(t)-onD(t) : -99); if(lt){ const g=at(lt,wallDir(lt)); lockersM(g); blobAt(g,.95,.5,.8); }
+      const ft=takeP(t=>wallDir(t)!=null? walls(t)-onD(t) : -99); if(ft){ const g=at(ft,wallDir(ft)); fridgeM(g); blobAt(g,.6,.6,.8); }
+      const bt=takeP(t=>wallDir(t)!=null&&!onD(t)? 1 : -99); if(bt){ const g=at(bt,wallDir(bt)); corkBoard(g); }
       const pt=takeP(t=>walls(t)>=2? 1 : -99); if(pt){ const g=at(pt,0); plant(g,1.3); blobAt(g,.6,.6,1); }
       if(night||sunset) poolAt(r.x+r.w/2,r.y+r.d/2,1.2,"#ffd59a");
       if(spots.length) REST=REST0;
@@ -4741,9 +4760,9 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         let sc=-i*.02-Math.abs(sh)*2, bad=false;
         for(const q of chosenC){ const du=Math.abs(u+sh-q.u), dv=Math.abs(v-q.v); if(du<1.6&&dv<.7){ bad=true; break; } if(du<1.6&&dv<1.62) sc-=6; }
         if(!bad && sc>bs){ bs=sc; bi=i; bsh=sh; } }
-      let t; if(bi<0){ t=take(); bsh=0; } else { t=free.splice(bi,1)[0]; OCC.add(t[0]+","+t[1]); }
+      let t; if(bi<0&&r.id==="op1"&&chosenC.length) return null; if(bi<0){ t=take(); bsh=0; } else { t=free.splice(bi,1)[0]; OCC.add(t[0]+","+t[1]); }
       if(t){ t.sh=[sRr*bsh,cRr*bsh]; chosenC.push({u:uOf(t[0]+.5,t[1]+.5)+bsh,v:vOf(t[0]+.5,t[1]+.5)}); } return t; };
-    const chTiles=chairs.map(()=>takeChair()), chW=chTiles.filter(Boolean).map(tt=>({x:tt[0]+.5+tt.sh[0],z:tt[1]+.5+tt.sh[1]})), stPts=[];
+    const chMax=r.id==='op1'? (r.w*r.d<=13? 2 : r.w*r.d<=20? 4 : 6) : 9, chTiles=chairs.map((c,i)=>i<chMax? takeChair() : null), chW=chTiles.filter(Boolean).map(tt=>({x:tt[0]+.5+tt.sh[0],z:tt[1]+.5+tt.sh[1]})), stPts=[];
     chairs.forEach((c,i)=>{ const t=chTiles[i]; if(!t) return; chT.push(t); const g=at(t); g.position.x+=t.sh[0]; g.position.z+=t.sh[1]; pick(t,(c.it&&c.it.id)||"unit"); let chg=null; { const clv=itemLv3((c.it&&c.it.id)||"unit"), cc0=c.col||chairCol||"#2aa58f", cc=clv<=1? shade(cc0,.04) : clv===4? shade(cc0,-.12) : clv>=5? shade(cc0,-.38) : cc0; chg=dentalChair(g,cc,c.shape==="surgchair"||r.id==="surgery",clv); lvSkin(g.children[g.children.length-1],clv,null,true);
         { const surg=c.shape==="surgchair"||r.id==="surgery"; ESYA.push({id:(c.it&&c.it.id)||"unit",koltuk:true,oda:r.id,g,box:kutuOf(chg),kur:l=>{ const n=new T.Group(); g.add(n); const c2=l<=1? shade(cc0,.04) : l===4? shade(cc0,-.12) : l>=5? shade(cc0,-.38) : cc0; lvSkin(dentalChair(n,c2,surg,l)||n.children[n.children.length-1],l,null,true); return n; }}); } } blobAt(g,1.15,1.35,1); if(night||sunset) poolAt(t[0]+.5,t[1]+.4,.75,"#f4fbff");
       const live=ANIM && dr; if(live) CH_SLOTS.push({x:t[0]+.5+t.sh[0],z:t[1]+.5+t.sh[1],rot,door:dr,busy:false,room:r.id,lv:1,tile:[t[0],t[1]]});
@@ -4754,11 +4773,11 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const inRm=(p,m)=>p[0]>=r.x+m&&p[0]<=r.x+r.w-m&&p[1]>=r.y+m&&p[1]<=r.y+r.d-m;
       /* hekim taburede 10-11 yönünde, asistan 2-3 yönünde; sığmazsa ayna ya da başın arkası; komşu koltuk ve personelle çakışmaz */
       const axD=(w,ch)=>{ const dx=w[0]-ch.x, dz=w[1]-ch.z, lz=dx*sR+dz*cR, lx=dx*cR-dz*sR; return Math.hypot(lx, lz-Math.max(-.85,Math.min(.7,lz))); };
-      const okAt=lp=>{ const w=L2W(lp[0],lp[1]); if(!inRm(w,.2)) return false; if(!(Math.abs(lp[0])>.44 || lp[1]<-.98 || lp[1]>.95)) return false;
-        if(chW.some(ch=>(ch.x!==cxw||ch.z!==czw) && axD(w,ch)<.52)) return false; return stPts.every(q=>Math.hypot(q[0]-w[0],q[1]-w[1])>.46); };
+      let aralik=.7; const okAt=lp=>{ const w=L2W(lp[0],lp[1]); if(!inRm(w,.2)) return false; if(!(Math.abs(lp[0])>.44 || lp[1]<-.98 || lp[1]>.95)) return false;
+        if(chW.some(ch=>(ch.x!==cxw||ch.z!==czw) && axD(w,ch)<.52)) return false; return stPts.every(q=>Math.hypot(q[0]-w[0],q[1]-w[1])>aralik); };
       const CAND=[[1,[-.6,-.6],[.64,.08]],[-1,[.68,-.44],[-.7,.04]],[1,[-.6,-.6],[.24,-1.02]],[-1,[.68,-.44],[-.26,-1.02]],[-1,[.26,-1.02],[-.7,.04]],[1,[-.24,-1.02],[.28,-1.02]],[1,[-.6,-.6],[-.62,.66]],[-1,[.68,-.44],[.66,.66]],[1,[-.6,-.6],[-.74,.28]],[-1,[.68,-.44],[.76,.3]],[1,[-.5,-.42],[-.72,.36]],[-1,[.52,-.38],[.74,.36]]];
       let sx=1, dL=null, aL=null;
-      for(const [s0,d0,a0] of CAND){ if(okAt(d0)&&okAt(a0)&&Math.hypot(d0[0]-a0[0],d0[1]-a0[1])>.46){ sx=s0; dL=d0; aL=a0; break; } }
+      for(aralik of [.7,.58,.46]){ for(const [s0,d0,a0] of CAND){ if(okAt(d0)&&okAt(a0)&&Math.hypot(d0[0]-a0[0],d0[1]-a0[1])>.46){ sx=s0; dL=d0; aL=a0; break; } } if(dL) break; }
       if(!dL){ for(const d0 of [[-.6,-.6],[.68,-.44],[-.24,-1.02],[.26,-1.02]]){ if(okAt(d0)){ dL=d0; sx=d0[0]<0?1:-1; break; } } }
       /* sıkışık odada koltuk hekimsiz kalmasın: daha dar payla bir kez daha dene */
       if(!dL){ const okR=lp=>{ const w=L2W(lp[0],lp[1]); if(!inRm(w,.13)) return false; if(chW.some(ch=>(ch.x!==cxw||ch.z!==czw) && axD(w,ch)<.31)) return false; return stPts.every(q=>Math.hypot(q[0]-w[0],q[1]-w[1])>.36); };
@@ -4791,16 +4810,17 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     if(r.door && chT.length){ const inRm=(x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.d; const chK=new Set(chT.map(t=>t.join(",")));
       chT.forEach(t=>{ const pth=gridPath([r.door.x,r.door.y],t,(x,y)=>inRm(x,y)&&((x===t[0]&&y===t[1])||!chK.has(x+","+y))); if(pth) pth.forEach(q=>{ const fi=free.findIndex(f=>f[0]===q[0]&&f[1]===q[1]); if(fi>=0) free.splice(fi,1); }); }); }
     /* büyük eşyanın modeli: ilk kurulumda ve sahne açıkken yenilenirken aynı işlev */
-    const buyukKur=(g,c,lv)=>{ const s=c.shape, id=c.it&&c.it.id;
+    const buyukKur=(g,c,lv)=>{ const s=c.shape, id=c.it&&c.it.id; if(ODAIC&&ODAIC.esya(id,g,lv)) return;
       if(s==="autoclave") autoclave(g,lv); else if(s==="xray") xrayUnit(g,lv); else if(s==="cbct") cbct(g,lv);
       else if(s==="cabinet") cabinetM(g,lv); else if(s==="bench") benchM(g,c.col,lv,id==="articulator"?"articulator":id==="waxbench"?"wax":"lab");
       else if(s==="furnace") furnaceM(g,lv); else if(s==="milling") millingM(g,lv); else if(s==="printer") printerM(g,lv);
       else if(s==="microscope") microscopeM(g,lv); else if(s==="academy") academyM(g,lv); else devCart(g,[{id,col:c.col,lv}],lv);
       lvSkin(g.children[g.children.length-1],lv,id); };
     const buyukYaz=(g,c)=>{ if(c.it&&c.it.id&&!["sofa","desk","plant","staff"].includes(c.shape)) ESYA.push({id:c.it.id,oda:r.id,g,box:kutuOf(g),kur:l=>{ const n=new T.Group(); g.add(n); buyukKur(n,c,l); return n; }}); };
-    bigs.forEach((c,i)=>{ if(c.shape==="staff"){ const t=take(); if(t) person(at(t,0),0,0,0,"assistant",seed+i); return; } const t=take(); if(!t) return; const g=at(t); const id=c.it&&c.it.id; pick(t,id); const lv=itemLv3(id);
+    if(ODAIC){ free.ekip=stPts; free.koltuk=chW; const yk=t=>stPts.some(q=>Math.hypot(q[0]-t[0]-.5,q[1]-t[1]-.5)<.8)?1:0; free.sort((a,b)=>yk(a)-yk(b)); } bigs.forEach((c,i)=>{ if(c.shape==="staff"){ const t=take(); if(t) person(at(t,0),0,0,0,"assistant",seed+i); return; } const yr=ODAIC&&ODAIC.yer(r,c.it&&c.it.id,free,back), t=yr?yr.t:take(); if(!t) return; const g=at(t,yr?yr.rot:null); const id=c.it&&c.it.id; pick(t,id); const lv=itemLv3(id);
       const s=c.shape; let rad=.48, hh=1.9;
-      if(s==="autoclave") autoclave(g,lv); else if(s==="xray"){ xrayUnit(g,lv); hh=2.05; if(!XRP && dr) XRP={x:t[0]+.5,z:t[1]+.5,sx:(t[0]+.5+dr.x+.5)/2,sz:(t[1]+.5+dr.y+.5)/2,door:dr,room:r.id}; } else if(s==="cbct"){ cbct(g,lv); hh=2.0; }
+      if(ODAIC&&ODAIC.esya(id,g,lv)){ rad=0; if((s==="xray"||s==="cbct") && !XRP && dr) XRP={x:t[0]+.5,z:t[1]+.5,sx:(t[0]+.5+dr.x+.5)/2,sz:(t[1]+.5+dr.y+.5)/2,door:dr,room:r.id}; }
+      else if(s==="autoclave") autoclave(g,lv); else if(s==="xray"){ xrayUnit(g,lv); hh=2.05; if(!XRP && dr) XRP={x:t[0]+.5,z:t[1]+.5,sx:(t[0]+.5+dr.x+.5)/2,sz:(t[1]+.5+dr.y+.5)/2,door:dr,room:r.id}; } else if(s==="cbct"){ cbct(g,lv); hh=2.0; }
       else if(s==="sofa"){ sofa(g,c.col||"#7b6cc2"); rad=.55; hh=1.3; } else if(s==="desk"){ deskR(g); rad=0; } else if(s==="plant"){ plant(g); rad=0; }
       else if(s==="cabinet") cabinetM(g,lv); else if(s==="bench") benchM(g,c.col,lv,id==="articulator"?"articulator":id==="waxbench"?"wax":"lab");
       else if(s==="furnace") furnaceM(g,lv); else if(s==="milling") millingM(g,lv); else if(s==="printer") printerM(g,lv);
@@ -4810,8 +4830,9 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     for(let i=0;i<smalls.length;i+=2){ const pair=smalls.slice(i,i+2); const t=take(); if(!t) break; pick(t,pair[0].it&&pair[0].it.id); const lvs=pair.map(c=>itemLv3(c.it.id)); const g=at(t);
       devCart(g,pair.map((c,k)=>({id:c.it.id,col:c.col,lv:lvs[k]})),Math.max(...lvs));
       ESYA.push({id:pair[0].it.id,id2:pair[1]&&pair[1].it.id,oda:r.id,g,box:kutuOf(g),kur:()=>{ const n=new T.Group(); g.add(n); const L=pair.map(c=>itemLv3(c.it.id)); devCart(n,pair.map((c,k)=>({id:c.it.id,col:c.col,lv:L[k]})),Math.max(...L)); return n; }}); }
-    if(snap.rk>=1 && free.length>2){ const t=free.pop(); plant(at(t,0)); }
-    k52Niche(r,back,free,rot);
+    if(ODAIC&&ODAIC.var(r.id)) ODAIC.ic(r,{free,rot,arka:back,kapi:dr,tezgah:COUNTERS[r.id]||null,koltuk:chW.map((q,i)=>({x:q.x-r.x,z:q.z-r.y,rot,kutu:chT[i]})),rk:snap.rk||0});
+    else { if(snap.rk>=1 && free.length>2){ const t=free.pop(); plant(at(t,0)); }
+    k52Niche(r,back,free,rot); }
     KALAN[r.id]=Object.assign(KALAN[r.id]||{},{r,free,at,pick,buyukKur,koltuk:chT.length});
     const ids=content.map(c=>c.it&&c.it.id).filter(Boolean); const avg=ids.length? ids.reduce((a,id)=>a+itemLv3(id),0)/ids.length : 1; CH_SLOTS.forEach(c=>{ if(c.room===r.id) c.lv=avg; });
     if(avg>=4 || (r.id==="reception"&&snap.rk>=3)){ if(PLN<PLMAX && r.id!=="reception"){ PLN++; const pl=new T.PointLight(0xffcf8a, night?1.1:.55, Math.max(r.w,r.d)*1.6, 2); pl.position.set(r.x+r.w/2,2.1,r.y+r.d/2); scene.add(pl); } else if(night||sunset) poolAt(r.x+r.w/2,r.y+r.d/2,Math.max(r.w,r.d)*.55,"#ffe1b0");
@@ -5273,7 +5294,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const V3=new T.Vector3(); let popN=0, saveT=0;
       const pop=(x,y,z,txt,big)=>{ try{ if(popN>4) return; V3.set(x,y,z).project(cam); if(Math.abs(V3.x)>1||Math.abs(V3.y)>1) return; const el=document.createElement("div"); el.className="c3d-pop"+(big?"":" sm"); el.textContent=txt; overlay.append(el); el.style.left=((V3.x+1)/2*stage.clientWidth)+"px"; el.style.top=((1-V3.y)/2*stage.clientHeight)+"px"; popN++; setTimeout(()=>{ el.remove(); popN--; },1600); }catch(e){} };
       const tip=(x,z)=>{ if(RO){ pop(x,2.2,z,"⚡",true); return; } let left=0, net=0; try{ left=clinicDailyLeft(); }catch(e){} try{ net=clinicNetPerHour(); }catch(e){}
-        const n=Math.min(left,Math.max(3,Math.round(net*.03))); if(n<=0){ pop(x,2.2,z,"⚡ Hızlandı",true); return; }
+        const n=Math.min(left,Math.max(3,Math.round(net*.03))); if(n<=0){ pop(x,2.2,z,"⚡ Hızlandı",true); sinirBildir(); return; }
         S.coins+=n; S.clinic.totalClaimed=(S.clinic.totalClaimed||0)+n; try{ resetDaily(); }catch(e){} S.daily.clinicClaimed=(S.daily.clinicClaimed||0)+n; try{ noteClinicPayment("patient",n); liveCoins(); }catch(e){}
         try{ sfx&&sfx("up"); }catch(e){} pop(x,2.2,z,`⚡ +${n} 🪙`,true); if(!saveT) saveT=setTimeout(()=>{ saveT=0; try{ save(); pushBoard(); }catch(e){} },3000); };
       const pathOn=(a,b,veh)=>{ let t=null; if(veh){ const ok=(x,y)=>CP.has(KY(x,y))||(x===a[0]&&y===a[1])||(x===b[0]&&y===b[1])||(x===ent.x&&y>=D-1); t=navPath(a,b,ok); if(t) t=t.map(q=>[q[0]+.5,q[1]+.5]); } return t||tp(a,b); };
@@ -5413,10 +5434,9 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       {k:"acil",  ic:"🚑",w:4, pat:14,pay:1.8,speed:1.3,scale:1,dur:1.1,rush:true}];
     if(snap.resVip) PT.forEach(t=>{ if(t.k==="vip") t.w+=snap.resVip; });
     if(snap.dist){ PT.forEach(t=>{ if(t.k==="vip") t.w+=snap.dist.vip||0; if(t.k==="cocuk"||t.k==="yasli") t.w+=(snap.dist.kid||0)/2; if(t.k==="acil") t.w+=snap.dist.rush||0; }); }
-    if(snap.ev==="okul") PT.forEach(t=>{ if(t.k==="cocuk") t.w+=120; });
-    if(snap.ev==="grip") PT.forEach(t=>{ if(t.k==="normal") t.w+=30; });
-    const PTW=PT.reduce((a,b)=>a+b.w,0);
-    const pickType=()=>{ let r=Math.random()*PTW; for(const t of PT){ r-=t.w; if(r<=0) return t; } return PT[0]; };
+    /* sahne olaydan önce kurulmuş olabilir: olay, hasta gelirken sorulur */
+    const olayNe=()=>{ if(RO) return null; try{ const E=evCur(); return E?E.cur:null; }catch(e){ return null; } };
+    const pickType=()=>{ const ev=olayNe(), ag=t=>t.w+(ev==="okul"&&t.k==="cocuk"?120:ev==="grip"&&t.k==="normal"?30:0); let r=Math.random()*PT.reduce((a,b)=>a+ag(b),0); for(const t of PT){ r-=ag(t); if(r<=0) return t; } return PT[0]; };
     const CPL=[{t:"Kanal tedavisi",ic:"🌀",rooms:["endo"]},{t:"Diş çekimi",ic:"🦴",rooms:["surgery"]},{t:"Dolgu",ic:"🪥",rooms:["op1","op2"]},
       {t:"Diş taşı temizliği",ic:"🪒",rooms:["perio"]},{t:"Protez ölçüsü",ic:"🧪",rooms:["lab","op1","op2"]},{t:"İmplant",ic:"🔩",rooms:["implant"]},
       {t:"Kontrol",ic:"🩺",rooms:["op1","op2","endo","perio"]}].concat((snap.resCpl||[]).map(c=>({t:c[0],ic:c[1],rooms:c[2],res:true})));
@@ -5435,13 +5455,15 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const mk2=(op,col,geo)=>{ const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set(big?st.x:st.sx,.137,big?st.z:st.sz); m.renderOrder=2; m.userData.dyn=true; m.visible=false; scene.add(m); return m; };
       st.ring={bg:mk2(.32,"#ffffff",gq), fg:mk2(.92,RINGC[st.type]||"#26a69a",gq.clone()), n:48, fl:0}; });
     const depts=[...new Set(CH_SLOTS.map(c=>c.room))];
+    /* tedaviyi yapabilen odalardan en boşu: (oturan + o odaya gidecek hasta) / koltuk; eşitse listedeki ilk oda */
+    const odaSec=(L,ben)=>{ let en=null, eb=1e9; (L||[]).forEach(r=>{ if(!depts.includes(r)) return; let k=0, y=0; CH_SLOTS.forEach(c=>{ if(c.room===r){ k++; if(c.busy) y++; } }); walkers.forEach(q=>{ if(q!==ben&&q.active&&q.dept===r&&q.phase!=="pay"&&!(q.st&&q.st.type==="chair")&&!q.angry) y++; }); const u=y/k; if(u<eb-1e-6){ eb=u; en=r; } }); return en; };
     const rm=id=>{ try{ return snap.roomMult? snap.roomMult(id) : 1; }catch(e){ return 1; } };
-    const treatDur=st=>(11+Math.random()*4)/((.8+.2*(st.lv||1))*rm(st.room)*(snap.pspd||1))*(snap.ev==="elektrik"?2.6:1);
+    const treatDur=st=>(11+Math.random()*4)/((.8+.2*(st.lv||1))*rm(st.room)*(snap.pspd||1));
     const chairsN=Math.max(1,CH_SLOTS.length), estC=chairsN*3600/(treatDur({lv:2})+14);
     let acc=0, clk=0, saveT=0;
     const badge=()=>{ const el=document.createElement("div"); el.className="c3d-badge"; el.style.display="none"; overlay.append(el); return el; };
     /* sahnede dokununca verilen küçük bahşiş: günlük tahsilat sınırının içinden düşer, yeni kazanç kaynağı değildir. Döndürdüğü sayı 0 ise sınır dolmuştur */
-    const bahsis=k=>{ if(RO) return 0; let left=0, net=0; try{ left=clinicDailyLeft(); }catch(e){} try{ net=clinicNetPerHour(); }catch(e){} const n=Math.min(left,6,Math.max(2,Math.round(net*.03*(k||1)))); if(n<=0) return 0;
+    const bahsis=k=>{ if(RO) return 0; let left=0, net=0; try{ left=clinicDailyLeft(); }catch(e){} try{ net=clinicNetPerHour(); }catch(e){} const n=Math.min(left,6,Math.max(2,Math.round(net*.03*(k||1)))); if(n<=0){ sinirBildir(); return 0; }
       S.coins+=n; S.clinic.totalClaimed=(S.clinic.totalClaimed||0)+n; try{ resetDaily(); }catch(e){} S.daily.clinicClaimed=(S.daily.clinicClaimed||0)+n; try{ noteClinicPayment("patient",n); liveCoins(); }catch(e){} if(!saveT) saveT=setTimeout(()=>{ saveT=0; try{ save(); pushBoard(); }catch(e){} },3000); return n; };
     BAHSIS=bahsis;
     const mkW=(seed,kind)=>{ const g=new T.Group(); g.position.set(-30,.04,D+2.4); g.userData.dyn=true; g.visible=false; scene.add(g);
@@ -5531,11 +5553,11 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const kioskThen=(w,cb)=>{ const K=REC.kiosk; if(!K||RM){ cb(); return; } const kt=[Math.floor(K.x),Math.floor(K.z)];
       move(w,tp(here(w),kt).concat([[K.x,K.z]]),()=>{ w.kioskT=1.5; w.kioskCb=cb; w.yawT=K.face; pose(w,"stand"); if(K.tk) K.tk.visible=true; }); };
     const leaveRoom=(w,st)=>{ const d=st.door; const ins=(st.ins&&st.ins.length)? st.ins.slice().reverse() : [[st.sx,st.sz]]; return ins.concat([[d.x+.5,d.y+.5],[d.ox+.5,d.oy+.5]]); };
-    const serve=(w,st)=>{ st.t=0; st.dur= st.type==="chair"? treatDur(st)*(w.type.dur||1)*(st.dentP&&st.dentP.en!=null? 1.2-.2*st.dentP.en : 1) : st.type==="xray"? 5.5/rm("xray") : (w.phase==="pay"? 3.6 : 4.2)/((snap.deskMult||1)*rm("reception"));
+    const serve=(w,st)=>{ st.t=0; st.dur= st.type==="chair"? treatDur(st)*(w.type.dur||1)*(st.dentP&&st.dentP.en!=null? 1.2-.2*st.dentP.en : 1)/(snap.yanHiz? snap.yanHiz(w.cpl) : 1) : st.type==="xray"? 5.5/rm("xray") : (w.phase==="pay"? 3.6 : 4.2)/((snap.deskMult||1)*rm("reception"));
       if(st.ring){ st.ring.bg.visible=st.ring.fg.visible=true; st.ring.fg.geometry.setDrawRange(0,0); st.ring.fg.material.color.set(st.type==="desk"&&w.phase==="pay"?"#f9a825":(RINGC[st.type]||"#26a69a")); st.ring.fg.scale.set(1,1,1); st.ring.fg.material.opacity=.92; }
       st.el.style.display=""; st.fg.style.stroke= st.type==="chair"? "#26a69a" : st.type==="xray"? "#7e57c2" : (w.phase==="pay"? "#f9a825" : "#1e88e5"); st.ic.textContent= st.type==="desk"&&w.phase==="pay"? "💳" : st.icon;
       if(st.type==="chair"){ pose(w,"lie"); w.g.position.set(st.x,.12,st.z); w.g.rotation.y=st.rot; w.yawT=st.rot; w.mouthO=0; } else { pose(w,"stand"); w.yawT= st.type==="desk"? Math.PI : 0; if(st.type==="desk") st.payPt=new T.Vector3(st.sx-.08,.97,st.z+.36); } };
-    const goTo=(w,st)=>{ st.busy=w; w.st=st; w.wait=false; w.hasTea=false; w.teaBy=null; w.drinkT=0; w.errand=null; w.kioskT=0; if(w.seat){ w.seat.busy=false; w.seat=null; } qCall(w,st);
+    const goTo=(w,st)=>{ st.busy=w; w.st=st; if(st.type==="chair") w.dept=st.room; w.wait=false; w.hasTea=false; w.teaBy=null; w.drinkT=0; w.errand=null; w.kioskT=0; if(w.seat){ w.seat.busy=false; w.seat=null; } qCall(w,st);
       if(st.type==="desk") move(w,tp(here(w),st.tile).concat([[st.sx,st.sz]]),()=>{ w.tile=st.tile; serve(w,st); });
       else { const d=st.door; const ins=(st.type==="chair"&&st.tile)? inPath(st.room,[d.x,d.y],st.tile) : st.type==="xray"? inPath(st.room,[d.x,d.y],[Math.floor(st.sx),Math.floor(st.sz)]).concat([[st.sx,st.sz]]) : [[st.sx,st.sz]]; st.ins=ins; move(w,tp(here(w),[d.ox,d.oy]).concat([[d.x+.5,d.y+.5]],ins),()=>serve(w,st)); } };
     const popCoin=(txt)=>{ const el=document.createElement("div"); el.className="c3d-pop"+(/\+\d/.test(txt)?" jet":""); el.textContent=String(txt).replace(/[^0-9+\-A-Za-zÇĞİÖŞÜçğıöşü\s]/g,"").trim(); if(!el.textContent) return; overlay.append(el); V.set(deskSt.x,2.2,deskSt.z).project(cam); const px=(V.x+1)/2*stage.clientWidth, py=(1-V.y)/2*stage.clientHeight; el.style.left=px+"px"; el.style.top=py+"px"; setTimeout(()=>el.remove(),1300);
@@ -5543,8 +5565,9 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     /* gezilen klinikte hastalar senin itibarını ve kaydını değiştirmez */
     const itibar=n=>{ if(!RO){ try{ bumpRep(n); }catch(e){} } };
     const touch=()=>{ if(!RO && !saveT){ saveT=setTimeout(()=>{ saveT=0; try{ save(); pushBoard(); }catch(e){} },3000); } };
-    const payout=(w)=>{ if(RO){ popCoin('✔'); return; } try{ progTrack("patient",1); if(w&&w.foreign&&S.clinic.city==="liman"){ progTrack("foreign",1); S.clinic.foreignN=(S.clinic.foreignN||0)+1; } }catch(e){} if(w&&w.star){ try{ S.coins+=180; noteClinicPayment("patient",180); bumpRep(4); liveCoins(); }catch(e){} popCoin('🌟 +180 🪙'); touch(); } const mult=(snap.ev==="grip"?1.2:1)*(w?w.type.pay:1)*(w? (w.mood>.66?1.15:w.mood>.33?1:.75) :1)*(snap.resPay||1)*((w&&w.cpl&&w.cpl.res)?1.35:1); let left=0; try{ left=clinicDailyLeft(); }catch(e){} if(left<=0){ popCoin("🪙 kasa dolu"); return; }
-      let net=0; try{ net=clinicNetPerHour(); }catch(e){} acc+=Math.max(1.2,net*.6/estC)*mult; const n=Math.min(left,Math.max(1,Math.floor(acc))); if(n<=0){ popCoin("✔"); return; } acc-=n;
+    const yildizHak=()=>{ const E=evState(); if((E.od||0)>=3) return false; E.od=(E.od||0)+1; return true; };
+    const payout=(w)=>{ if(RO){ popCoin('✔'); return; } try{ progTrack("patient",1); if(w&&w.foreign&&S.clinic.city==="liman"){ progTrack("foreign",1); S.clinic.foreignN=(S.clinic.foreignN||0)+1; } }catch(e){} if(w&&w.star&&yildizHak()){ try{ S.coins+=180; noteClinicPayment("patient",180); bumpRep(4); liveCoins(); }catch(e){} popCoin('🌟 +180 🪙'); touch(); } const mult=(olayNe()==="grip"?1.2:1)*(w?w.type.pay:1)*(w? (w.mood>.66?1.15:w.mood>.33?1:.75) :1)*(snap.resPay||1)*((w&&w.cpl&&w.cpl.res)?1.35:1); let left=0; try{ left=clinicDailyLeft(); }catch(e){} if(left<=0){ popCoin("Sınır doldu"); sinirBildir(); return; }
+      let net=0; try{ net=clinicNetPerHour(); }catch(e){} acc+=Math.max(1.2,net*.6/estC)*mult*EKO.hasta; const n=Math.min(left,Math.max(1,Math.floor(acc))); if(n<=0){ popCoin("✔"); return; } acc-=n;
       S.coins+=n; S.clinic.totalClaimed=(S.clinic.totalClaimed||0)+n; resetDaily(); S.daily.clinicClaimed=(S.daily.clinicClaimed||0)+n; noteClinicPayment("patient",n); kayitSonra(); popCoin(`+${n} 🪙`); kutlaY("para",deskSt.x,1.15,deskSt.z+.3,Math.min(2,.7+n/40)); try{ liveCoins(); }catch(e){}
       if(!saveT){ saveT=setTimeout(()=>{ saveT=0; try{ save(); pushBoard(); }catch(e){} },3000); } };
     const finish=(w,st)=>{ st.busy=null; st.el.style.display="none"; w.st=null; if(st.ring){ st.ring.bg.visible=false; st.ring.fl=.45; }
@@ -5555,7 +5578,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       if(w.phase==="pay"){ payout(w); if(w.mood>.66){ kutlaY("mutlu",w.g.position.x,1.55,w.g.position.z,1); itibar(1); } touch(); const side=ent.x+.5+(Math.random()<.5?-1:1)*(8+Math.random()*3); move(w,leavePath(w,side),()=>gitti(w)); } };
     const spawnF=(w)=>{ const A=CENV.arrive(); if(!A||!A.path||!A.path.length) return false;
       w.active=true; w.phase=null; w.need=null; w.g.visible=true; w.fresh=true; w.hasTea=false; w.rising=0; w.type=Object.assign({},FT,{ic:FLAGS[Math.floor(Math.random()*FLAGS.length)]}); w.foreign=true; w.mood=1; w.pat=w.type.pat; w.angry=false; w.star=false;
-      const avail=CPL.filter(c=>c.rooms.some(r=>depts.includes(r))); w.cpl= avail.length? avail[Math.floor(Math.random()*avail.length)] : CPL[0]; w.dept=w.cpl.rooms.filter(r=>depts.includes(r))[0]||null;
+      const avail=CPL.filter(c=>c.rooms.some(r=>depts.includes(r))); w.cpl= avail.length? avail[Math.floor(Math.random()*avail.length)] : CPL[0]; w.dept=odaSec(w.cpl.rooms,w);
       w.g.scale.set(1,1,1); w.el.textContent=w.type.ic; w.el.className="c3d-badge yab"; w.g.position.set(A.path[0][0],A.path[0][2]!=null?A.path[0][2]:.04,A.path[0][1]); w.tile=[ent.x,D];
       w.tk="T-"+(++TKN); w.tkHold=false;
       if(A.giris){ w.tile=A.giris.slice(); w.gemi=A.gemi||null; move(w,A.path.slice(1).concat([[A.giris[0]+.5,A.giris[1]+.5]]),()=>{ w.tile=A.giris.slice(); if(A.vardi) try{ A.vardi(w); }catch(e){} kioskThen(w,()=>goWait(w,"desk","reg")); }); return true; }
@@ -5570,10 +5593,10 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const spawn=(w,AR)=>{ w.foreign=false; w.otel=false; if(!AR) w.arac=null; w.phase=null; w.need=null; w.active=true; w.g.visible=true; w.fresh=true; w.hasTea=false; w.teaBy=null; w.rising=0; w.type=pickType(); w.mood=1; w.pat=w.type.pat; w.angry=false;
       const avail=CPL.filter(c=>c.rooms.some(r=>depts.includes(r)));
       w.cpl= avail.length&&Math.random()<.88? avail[Math.floor(Math.random()*avail.length)] : CPL[Math.floor(Math.random()*CPL.length)];
-      w.dept= w.cpl.rooms.filter(r=>depts.includes(r))[0]||null;
+      w.dept=odaSec(w.cpl.rooms,w);
       if(!AR&&OTEL&&w.type.k==="vip"){ w.otel=true; AR=OTEL; }
       const sc=w.type.scale; w.g.scale.set(sc,sc,sc);
-      w.star=false; if(snap.ev==="unlu" && !walkers.some(q=>q.active&&q.star)){ w.star=true; w.type=PT.find(t=>t.k==="vip")||w.type; }
+      w.star=false; if(olayNe()==="unlu" && !walkers.some(q=>q.active&&q.star)){ w.star=true; w.type=PT.find(t=>t.k==="vip")||w.type; }
       w.el.textContent=w.star?"🌟":w.type.ic; w.el.className="c3d-badge"+(w.type.gold||w.star?" vip":"")+(w.type.rush?" acil":"");
       const side=ent.x+.5+(Math.random()<.5?-1:1)*(2.5+Math.random()*2.5); w.g.position.set(side,.04,D+2.4); w.tile=[ent.x,D];
       w.tk=(w.type.rush?"E-":w.type.gold||w.star?"V-":"A-")+(++TKN); w.tkHold=false;
@@ -5782,7 +5805,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         st.busy=w; w.st=st; try{ st.ins=st.tile? inPath(st.room,[st.door.x,st.door.y],st.tile) : null; }catch(e){} serve(w,st); st.t=st.dur*Math.random()*.6; }
       const fs=SEATS.filter(q=>!q.busy&&!q.kid).slice(0,mob?1:2);
       fs.forEach(seat=>{ const w=walkers.find(q=>!q.active&&!q.tour); if(!w) return; w.active=true; w.g.visible=true; w.type=pickType(); w.mood=1; w.pat=w.type.pat; w.angry=false;
-        const avail=CPL.filter(c=>c.rooms.some(r=>depts.includes(r))); w.cpl=avail.length?avail[Math.floor(Math.random()*avail.length)]:CPL[0]; w.dept=w.cpl.rooms.filter(r=>depts.includes(r))[0]||null;
+        const avail=CPL.filter(c=>c.rooms.some(r=>depts.includes(r))); w.cpl=avail.length?avail[Math.floor(Math.random()*avail.length)]:CPL[0]; w.dept=odaSec(w.cpl.rooms,w);
         const sc=w.type.scale; w.g.scale.set(sc,sc,sc); w.el.textContent=w.type.ic; w.el.className="c3d-badge"+(w.type.gold?" vip":"");
         w.tk="A-"+(++TKN); seat.busy=true; w.seat=seat; w.tile=seat.tile; w.g.position.set(seat.x,.12,seat.z); w.g.rotation.y=seat.rot||0; w.yawT=seat.rot||0; pose(w,"sit"); w.fresh=true; w.wait=true; w.need=w.dept?"chair":"desk"; w.phase=w.dept?"tr":"pay"; w.since=clk; }); };
     HASTA_INDIR=(w,AR)=>{ if(w.active) return; spawn(w,AR); };
@@ -5790,9 +5813,9 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     let waterT=8;
     var stepWalkers=(dt,now)=>{ clk+=dt; ST.forEach(st=>{ const R=st.ring; if(R&&R.fl>0){ R.fl-=dt; const k=Math.min(1,1-R.fl/.45); R.fg.geometry.setDrawRange(0,R.n*6); R.fg.scale.setScalar(1+k*.3); R.fg.material.opacity=.92*(1-k); if(R.fl<=0){ R.fg.visible=false; R.fg.scale.setScalar(1); } } });
       passers.forEach(q=>{ q.x+=q.dir*q.v*dt; if(q.x>W+16) q.x=-16; if(q.x<-16) q.x=W+16; q.g.position.set(q.x,.04,q.z); q.g.rotation.y=q.dir>0?Math.PI/2:-Math.PI/2; q.ph=(q.ph||0)+q.v*dt*7.3; const qc=q.g.userData.char; if(qc) AN.walk(qc,q.ph,1,14,dt); });
-      spawnT-=dt; if(spawnT<=0&&!depts.length) spawnT=3; if(spawnT<=0){ const idle=walkers.find(w=>!w.active&&!w.tour&&!w.yolda); const queued=walkers.filter(w=>w.yolda||w.active&&w.need==="desk"&&w.phase==="reg").length; if(idle && (burst>0||queued<4)){ const tw=(FRATE && burst<=0 && Math.random()<FRATE)? walkers.find(q=>!q.active&&q.tour) : null; if(!(tw && spawnF(tw)) && !(TRF && burst<=0 && TRF.iste(idle))) spawn(idle); if(burst>0){ burst--; spawnT=.8; } else spawnT=(3+Math.random()*2.5)*(snap.ev==="grip"||snap.ev==="okul"?.45:1)/((snap.dist&&snap.dist.flow)||1); } else spawnT=1.2; }
+      spawnT-=dt; if(spawnT<=0&&!depts.length) spawnT=3; if(spawnT<=0){ const idle=walkers.find(w=>!w.active&&!w.tour&&!w.yolda); const queued=walkers.filter(w=>w.yolda||w.active&&w.need==="desk"&&w.phase==="reg").length; if(idle && (burst>0||queued<4)){ const tw=(FRATE && burst<=0 && Math.random()<FRATE)? walkers.find(q=>!q.active&&q.tour) : null; if(!(tw && spawnF(tw)) && !(TRF && burst<=0 && TRF.iste(idle))) spawn(idle); if(burst>0){ burst--; spawnT=.8; } else spawnT=(3+Math.random()*2.5)*(["grip","okul"].indexOf(olayNe())>=0?.45:1)/((snap.dist&&snap.dist.flow)||1); } else spawnT=1.2; }
       // dağıtıcı: boş istasyona sıradaki hasta
-      ST.forEach(st=>{ if(st.busy) return; let best=null; const pri=w=>w.phase==="pay"?0:1; walkers.forEach(w=>{ if(!w.active||!w.wait||w.need!==st.type) return; if(st.type==="chair"&&w.dept!==st.room) return; if(!best||pri(w)<pri(best)||(pri(w)===pri(best)&&w.since<best.since)) best=w; }); if(best) goTo(best,st); });
+      ST.forEach(st=>{ if(st.busy) return; let best=null; const pri=w=>w.phase==="pay"?0:1; walkers.forEach(w=>{ if(!w.active||!w.wait||w.need!==st.type) return; if(st.type==="chair"&&w.dept!==st.room&&!(w.dept&&w.cpl&&w.cpl.rooms.includes(st.room))) return; if(!best||pri(w)<pri(best)||(pri(w)===pri(best)&&w.since<best.since)) best=w; }); if(best) goTo(best,st); });
       // istasyon ilerlemesi
       ST.forEach(st=>{ const w=st.busy; if(!w||w.path) return; if(st.dur==null) return; if(st.dentP&&st.dentP.brk) return; st.t+=dt;
         const f=Math.min(1,st.t/st.dur); { const dl=(RC*(1-f)).toFixed(0); if(dl!==st.dl){ st.dl=dl; st.fg.style.strokeDashoffset=dl; } } if(st.ring) st.ring.fg.geometry.setDrawRange(0,Math.round(f*st.ring.n)*6);
@@ -5862,21 +5885,11 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         const d=new Date(), sec=d.getSeconds(); if(sec!==ckS){ ckS=sec; const H=REC.tv.hands, m=d.getMinutes(), hr=d.getHours()%12; H[0].rotation.z=-(hr+m/60)/12*Math.PI*2; H[1].rotation.z=-(m+sec/60)/60*Math.PI*2; H[2].rotation.z=-sec/60*Math.PI*2; } }
       if(REC.aq && !RM) stepAquarium(REC.aq,t,dt);
       if(REC.q){ const Q=REC.q; if(Q.flash>0){ Q.flash=Math.max(0,Q.flash-dt); qAcc+=dt; if(qAcc>.12){ qAcc=0; Q.dirty=true; } } if(Q.dirty){ Q.dirty=false; try{ paintQ(Q.S,Q,t); }catch(e){} } } }); }
-  /* 🔍 3B klinik denetim işaretçisi (mergeStatic3D öncesi dyn olarak sahneye eklenir) */
-  let auditG=null, auditRing=null, auditCone=null, auditHit=null;
-  if(built && !RO && !snap.edit){
-    auditG=new T.Group(); auditG.userData.dyn=true; auditG.visible=false; scene.add(auditG);
-    auditRing=new T.Mesh(new T.TorusGeometry(.42,.045,8,24),GLOW("#f59e0b",1.5)); auditRing.rotation.x=Math.PI/2; auditRing.position.y=.04; auditG.add(auditRing);
-    B(auditG,.34,.32,.28,"#fdd835",0,.04,0); B(auditG,.36,.05,.3,"#d32f2f",0,.36,0); B(auditG,.16,.14,.01,"#d32f2f",0,.13,.145);
-    auditCone=new T.Mesh(GEO.cone,GLOW("#ef4444",1.6)); auditCone.scale.set(.12,.26,.12); auditCone.rotation.x=Math.PI; auditCone.position.y=.85; auditG.add(auditCone);
-    Sp(auditG,.055,GLOW("#ef4444",1.6),0,.62,0);
-    auditHit=mk(GEO.box,M("#fff",{transparent:true,opacity:0}),.95,1.3,.95,0,-50,0,null,false); auditHit.userData.audit=true; auditHit.userData.keep=true; pickable.push(auditHit);
-  }
   Object.values(BLD).forEach(b=>{ [b.tall,b.low,b.roof].forEach(g=>{ if(g.userData.dyn) return; MERGE(g,true,!!CEV&&CEV.kis&&g!==b.low); g.userData.dyn=true; }); });
   /* ⚡ K46 performans: kampüste her binanın iç eşyası kendi grubunda birleştirilir; çatı kapalıyken hiç çizilmez */
   if(CAMPUS){ try{ const skip=new Set(); Object.values(BLD).forEach(b=>[b.tall,b.low,b.roof,b.anim].forEach(g=>g&&skip.add(g))); const V=new T.Vector3(); scene.updateMatrixWorld(true);
     rooms.forEach(r=>{ if(!BLD[r.id]) return; const IG=new T.Group(); IG.name="int:"+r.id; const mv=[];
-      scene.children.forEach(o=>{ if(skip.has(o)||o.isLight||o.isCamera||/^(deniz|ada|gök|fenerler|martılar)$/.test(o.name)||(o.userData&&(o.userData.char||o.userData.dyn&&!o.isMesh&&o.children.some(c=>c.userData&&c.userData.char)))) return; o.getWorldPosition(V); if(V.x>r.x+.05&&V.x<r.x+r.w-.05&&V.z>r.y+.05&&V.z<r.y+r.d-.05&&V.y<3.2) mv.push(o); });
+      scene.children.forEach(o=>{ if(skip.has(o)||o.userData.oda||o.isLight||o.isCamera||/^(deniz|ada|gök|fenerler|martılar)$/.test(o.name)||(o.userData&&(o.userData.char||o.userData.dyn&&!o.isMesh&&o.children.some(c=>c.userData&&c.userData.char)))) return; o.getWorldPosition(V); if(V.x>r.x+.05&&V.x<r.x+r.w-.05&&V.z>r.y+.05&&V.z<r.y+r.d-.05&&V.y<3.2) mv.push(o); });
       if(!mv.length) return; mv.forEach(o=>IG.add(o)); scene.add(IG); MERGE(IG,true); IG.userData.dyn=true; IG.visible=false; BLD[r.id].inner=IG; }); }catch(e){ console.warn("iç gruplama",e); } }
   /* çim, çiçek, orman, hava olayları ve gece ışıkları (boş alanlara) */
   if(CEV){ try{ const KY=(x,y)=>x+","+y, CP=CAMPUS_PATH||new Set();
@@ -6056,50 +6069,13 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   const balKasa=built && !snap.edit && opts.onCollect && !opts.yeniKabuk? addTag(h("button",{class:"c3d-bub coin",onclick:(e)=>opts.onCollect(e)},""),recP,true) : null;
   const balHasta=built && !snap.edit && opts.onCase && !opts.yeniKabuk? addTag(h("button",{class:"c3d-bub case",onclick:()=>opts.onCase()},""),[ent.x+.5,2.0,D+.4],true) : null;
   const etiketSec=()=>tags.forEach(t=>{ if(t.oda) t.el.classList.toggle("on",(snap.layoutOn?snap.layoutSel:ISO_STATE.sel)===t.oda); });
-  /* sahne yeniden kullanıldığında tazelenen her şey: balonlar, seçim, ambulans, ortak ışık değerleri, elektrik kesintisi */
-  let KESIK=snap.ev==="elektrik";
+  /* sahne yeniden kullanıldığında tazelenen her şey: balonlar, seçim, ambulans, ortak ışık değerleri */
   stage._tazele=()=>{ if(balKasa){ balKasa.hide=!(snap.pending>0); balKasa.el.textContent=`🪙 +${fmt(snap.pending)} Topla`; } if(balHasta){ balHasta.hide=!(snap.cases>0); balHasta.el.textContent=`🚑 ${snap.cases} hasta bekliyor`; }
     etiketSec(); if(stage._ambulans) stage._ambulans.visible=snap.cases>0;
-    if(CEV){ if(CEV.ortam) CEV.ortam(); const k=snap.ev==="elektrik"; if(k!==KESIK){ KESIK=k; const c=k?.55:1/.55; CEV.sun.intensity*=c; CEV.hemi.intensity*=c; } } if(GX) GX.sadeSec(KAD<1); };
+    if(CEV){ if(CEV.ortam) CEV.ortam(); } if(GX) GX.sadeSec(KAD<1); };
   stage._tazele();
-  /* 🔍 3B Denetim & 🤚 Koltuk Başı Asistanlık döngüsü */
-  const c3dLive={audit:null,assist:null};
-  let trigAudit=null;
-  if(auditG){
-    let auditWait=5.5, curA=null;
-    const aBtn=h("button",{class:"c3d-bub audit"},"🔍 Klinik denetimi");
-    const aTag=addTag(aBtn,[W/2,1.6,D/2],true);
-    const clearA=()=>{ curA=null; c3dLive.audit=null; auditG.visible=false; aTag.hide=true; auditHit.position.set(0,-50,0); };
-    trigAudit=()=>{
-      if(!curA||curA.open) return; curA.open=true;
-      const gK=opts.kameraTut? opts.kameraTut() : null; try{ flyTo(roomView(curA.room)); }catch(e){}
-      openClinicAudit(curA.sc,()=>{ clearA(); auditWait=45+Math.random()*15; if(gK) gK(); });
-    };
-    aBtn.onclick=()=>trigAudit(); aTag.tur="audit"; stage._denetim=()=>trigAudit();
-    const pickSpot=rm=>{
-      for(let j=0;j<rm.d;j++) for(let i=0;i<rm.w;i++){ const x=rm.x+i, y=rm.y+j; if(!OCC.has(x+","+y)&&!BLOCK.has(x+","+y)) return [x+.5,y+.5]; }
-      return [rm.x+rm.w*.5, rm.y+rm.d*.5];
-    };
-    TICKS.push((dt,now)=>{
-      if(curA){
-        auditRing.scale.setScalar(.92+Math.sin(now/240)*.12);
-        auditCone.position.y=.86+Math.sin(now/220)*.08;
-        auditCone.rotation.y+=dt*2.4;
-        return;
-      }
-      if(document.querySelector(".modal")) return;
-      auditWait-=dt; if(auditWait>0) return;
-      const openR=rooms.filter(r=>r.ok); if(!openR.length){ auditWait=10; return; }
-      const cands=CLINIC_AUDITS.filter(a=>a.rooms.some(rid=>openR.some(r=>r.id===rid)));
-      const sc=(cands.length?cands:CLINIC_AUDITS)[Math.floor(Math.random()*(cands.length||CLINIC_AUDITS.length))];
-      const rm=openR.find(r=>sc.rooms.includes(r.id))||openR[0];
-      const sp=pickSpot(rm);
-      curA={sc,room:rm,pos:sp,open:false}; c3dLive.audit={tag:sc.tag,room:rm.id,pos:sp};
-      auditG.position.set(sp[0],.12,sp[1]); auditG.visible=true;
-      auditHit.position.set(sp[0],.75,sp[1]);
-      if(opts.balonYaz) opts.balonYaz(aBtn,"audit",sc); else aBtn.textContent=`🔍 Denetim: ${sc.tag}`; aTag.pos=[sp[0],1.45,sp[1]]; aTag.hide=false;
-    });
-  }
+  /* koltuk başı asistanlık döngüsü */
+  const c3dLive={assist:null};
   if(built && !RO && !snap.edit && ANIM && CH_SLOTS.length){
     let asWait=7.5, curS=null;
     const sBtn=h("button",{class:"c3d-bub assist"},"🤚 Hekim çağırıyor!");
@@ -6128,9 +6104,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       asWait-=dt; if(asWait>0) return;
       const active0=CH_SLOTS.filter(s=>s.busy && !s.busy.path && s.dur!=null && s.t>.35 && s.t<s.dur*.88 && !(s.dentP&&s.dentP.brk));
       if(!active0.length){ asWait=1.0; return; }
-      const diffR=(c3dLive.audit && c3dLive.audit.room)? active0.filter(s=>s.room!==c3dLive.audit.room) : [];
-      const pool=diffR.length? diffR : active0;
-      const sl=pool[Math.floor(Math.random()*pool.length)];
+      const sl=active0[Math.floor(Math.random()*active0.length)];
       curS={st:sl,ttl:16,open:false}; c3dLive.assist={room:sl.room,x:sl.x,z:sl.z};
       if(opts.balonYaz) opts.balonYaz(sBtn,"assist",sl); sTag.pos=[sl.x,2.05,sl.z]; sTag.hide=false;
     });
@@ -6203,7 +6177,6 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const hit=ray.intersectObjects(pickable,false)[0];
       if(hit && hit.object.userData.courier){ hit.object.userData.courier(); return; }
       if(opts.onOda && !snap.edit){ const kt=ray.intersectObjects(KUTU.filter(m=>(BLD[m.userData.room].lift||0)<.15),false)[0], h2=(kt&&(!hit||kt.distance<hit.distance))? kt : hit, ud=h2? h2.object.userData : {};
-        if(ud.audit){ if(trigAudit) trigAudit(); return; }
         if(ud.mastery && !RO){ if(typeof idMastery==="function") idMastery(); return; }
         if(ud.fac){ if(opts.onFacility) opts.onFacility(ud.fac); return; }
         if(ud.expand){ if(opts.onExpand) opts.onExpand(); return; }
@@ -6213,7 +6186,6 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       if(CAMPUS && !snap.edit){ const ud=hit? hit.object.userData : {}; const rid= ud.room || (ud.item&&ISO_ITEM[ud.item]&&ISO_ITEM[ud.item][0]) || null;
         if(rid && rid!==CAMPUS_OPEN.id && BLD[rid]){ const rr=rooms.find(q=>q.id===rid); if(rr){ openBuilding(rr); return; } }
         if(!hit && CAMPUS_OPEN.id && CAMPUS_OPEN.id!=="*"){ ISO_STATE.sel=null; return; } }
-      if(hit && hit.object.userData.audit){ if(trigAudit) trigAudit(); return; }
       if(hit && hit.object.userData.mastery){ if(!RO && typeof idMastery==="function"){ idMastery(); return; } }
       if(hit && hit.object.userData.item){ if(opts.onItem){ opts.onItem(hit.object.userData.item); return; } }
       if(hit && hit.object.userData.fac){ opts.onFacility&&opts.onFacility(hit.object.userData.fac); return; }
@@ -6244,7 +6216,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       else if(act==="inspect"){ boneW(D.c.fore[0],0,-.25,.03,_a); pr.position.copy(_a); D.c.fore[0].getWorldQuaternion(pr.quaternion); pr.visible=true; } else pr.visible=false; } }
   function dentAnim(p,c,t,dt){ const sl=p.st, D=sl.dent; const act=sl.act||"idle"; const work=act!=="idle"&&act!=="wait", busy=work&&act!=="end";
     const h=c.g.scale.x||1, hy=.47/h;
-    const back=work? 0 : .15; p.g.position.x=AN.dmp(p.g.position.x,D.home.x-Math.sin(D.yaw)*back,3,dt); p.g.position.z=AN.dmp(p.g.position.z,D.home.z-Math.cos(D.yaw)*back,3,dt);
+    if(D.geri==null){ D.geri=.15; const q=sl.g.localToWorld(new T.Vector3(D.home.x-Math.sin(D.yaw)*.15,0,D.home.z-Math.cos(D.yaw)*.15)); CH_SLOTS.forEach(o=>{ if(o!==sl&&o.dent){ const u=o.g.localToWorld(o.dent.home.clone()); if(Math.hypot(u.x-q.x,u.z-q.z)<.7) D.geri=0; } }); } const back=work? 0 : D.geri; p.g.position.x=AN.dmp(p.g.position.x,D.home.x-Math.sin(D.yaw)*back,3,dt); p.g.position.z=AN.dmp(p.g.position.z,D.home.z-Math.cos(D.yaw)*back,3,dt);
     if(D.stool){ D.stool.position.x=p.g.position.x; D.stool.position.z=p.g.position.z; }
     p.g.rotation.y=AN.dang(p.g.rotation.y, D.yaw+(work?0:(.55+Math.sin(t*.22)*.35)*(-sl.side)), 2.5, dt);
     AN.body(c,hy,(busy?.5:.06)+Math.sin(t*1.5)*.012,busy?.08*sl.side:0,0,busy?.42:.06+Math.sin(t*.4)*.06,busy?0:Math.sin(t*.33)*.45,-1.42,-1.42,1.4,1.4,4,dt);
@@ -6377,13 +6349,14 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const hiz=(p[0]==="kisi")? {fov:24,yon:[.42,.16,1]} : {fov:26,yon:[.85,.62,1.2]};
     try{
       if(oda){ const V0=binaBak(R0); cm=new T.PerspectiveCamera(30,NX/NY,.3,160); const dd=Math.max(R0.w,R0.d)*2.15+1.2, yw=.61, pt=.66; cm.position.set(R0.x+R0.w/2+Math.sin(yw)*Math.cos(pt)*dd,Math.sin(pt)*dd+.3,R0.y+R0.d/2+Math.cos(yw)*Math.cos(pt)*dd); cm.lookAt(V0.tx-(mob?.37:0),.35,V0.tz+(mob?.25:0)); cm.updateMatrixWorld();
-        const gor=(o,v)=>{ if(o){ geri.push([o,o.visible]); o.visible=v; } }; Object.keys(BLD).forEach(id=>{ const b=BLD[id]; if(!b||!b.roof) return; const bu=id===R0.id; gor(b.roof,!bu); gor(b.anim,!bu); gor(b.tall,!bu); gor(b.low,bu); gor(b.inner,bu); if(b.bays) b.bays.forEach(w=>gor(w,bu&&Math.cos(yw-w.userData.angle)<-.14)); }); }
+        const gor=(o,v)=>{ if(o){ geri.push([o,o.visible]); o.visible=v; } }; Object.keys(BLD).forEach(id=>{ const b=BLD[id]; if(!b||!b.roof) return; const bu=id===R0.id; gor(b.roof,!bu); gor(b.anim,!bu); gor(b.tall,!bu); gor(b.low,bu); gor(b.inner,bu); if(ODAIC) ODAIC.gruplar(id).forEach(q=>gor(q,bu)); if(b.bays) b.bays.forEach(w=>gor(w,bu&&Math.cos(yw-w.userData.angle)<-.14)); }); }
       else {
         const envOn=!!scene.environment; if(envOn) TS.environment=scene.environment; TS.add(new T.HemisphereLight(0xf3f8ff,0x9fb8a8,envOn?.34:.75)); const dl=new T.DirectionalLight(0xfff4e2,envOn?1.15:1); dl.position.set(-1.6,3.4,2.8); TS.add(dl); if(!envOn) TS.add(new T.AmbientLight(0xffffff,.15));
         g=new T.Group(); TS.add(g); const lv=Math.max(1,Math.min(5,+p[2]||1));
         if(p[0]==="esya"){ const m=ISO_ITEM[p[1]]||["op1","device","#90a4ae"], s=m[1], c=m[2];
           if(s==="chair"||s==="surgchair") dentalChair(g,c||"#2aa58f",s==="surgchair",lv); else if(s==="sofa") sofa(g,c||"#7b6cc2"); else if(s==="set") instrTray(g,[c||"#90a4ae"],lv); else if(s==="device") eqModel(g,p[1],c,lv);
           else if(s==="staff"){ person(g,0,0,0,"assistant",7); hiz.fov=24; hiz.yon=[.42,.16,1]; }
+          else if(ODAIC&&ODAIC.esya(p[1],g,lv)){}
           else { if(s==="autoclave") autoclave(g,lv); else if(s==="xray") xrayUnit(g,lv); else if(s==="cbct") cbct(g,lv); else if(s==="cabinet") cabinetM(g,lv); else if(s==="bench") benchM(g,c,lv,p[1]==="articulator"?"articulator":p[1]==="waxbench"?"wax":"lab"); else if(s==="furnace") furnaceM(g,lv); else if(s==="milling") millingM(g,lv); else if(s==="printer") printerM(g,lv); else if(s==="microscope") microscopeM(g,lv); else if(s==="academy") academyM(g,lv); else eqModel(g,p[1],c,lv); lvSkin(g.children[g.children.length-1],lv,p[1]); } }
         else if(p[0]==="kisi"){ const TUR={hekim:"dentist",asistan:"assistant",sekreter:"desk",temizlik:"cleaner",steril:"tech",cayci:"cay",sorumlu:"desk",hasta:"patient",turist:"tourist"}; person(g,0,0,0,TUR[p[1]]||"assistant",Math.abs(+p[2]||0)); }
         else if(p[0]==="tesis"){ const n1=scene.children.length, f=facModel(p[1],0,0,Math.min(3,lv),{built:true}); scene.children.slice(n1).forEach(o=>{ scene.remove(o); g.add(o); }); if(f&&f.parent!==g) g.add(f); }
@@ -6423,14 +6396,14 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     /* satın alınan ekipman: yeri varsa belirir, koltuk gibi düzeni değiştirenlerde null */
     const esyaEkle=(id,lv)=>{ const m=ISO_ITEM[id], it=CLINIC_ITEMS.find(q=>q.id===id); if(!m||!it) return null; const oda=m[0], s=m[1], col=m[2], K=KALAN[oda]; if(!K||!K.free) return null; lv=lv||1;
       if(s==="chair"||s==="surgchair"||s==="sofa") return null; const R0=K.r, orta={x:R0.x+R0.w/2,y:1.1,z:R0.y+R0.d/2,oda}; if(s==="staff") return orta;
-      const v0=bul(id)[0]; if(v0) return nokta(v0); if(SPEC_ROOMS.has(oda)&&!K.koltuk) return null;
+      const v0=bul(id)[0]; if(v0) return nokta(v0); if(oda==="xray"&&(id==="xray"||id==="cbct")&&!bul("xray")[0]&&!bul("cbct")[0]) return null; if(SPEC_ROOMS.has(oda)&&!K.koltuk) return null;
       if(s==="set"){ if(!K.g) return null; const e=ESYA.find(q=>q.tur==="set"&&q.oda===oda), i=e?e.ids.length:0, rk=col||"#90a4ae";
-        if(i<Math.floor((K.tiles-.1)/.17)){ const n=new T.Group(); K.g.add(n); B(n,.12,.09,.012,M(rk,{roughness:.45}),-K.tiles/2+.16+i*.17,1.32,.064); n.traverse(o=>{ o.userData.canli=true; }); }
+        if(!K.camsiz&&i<Math.floor((K.tiles-.1)/.17)){ const n=new T.Group(); K.g.add(n); B(n,.12,.09,.012,M(rk,{roughness:.45}),-K.tiles/2+.16+i*.17,1.32,.064); n.traverse(o=>{ o.userData.canli=true; }); }
         if(e){ e.ids.push(id); e.cols.push(rk); e.lv=Math.max(e.lv,lv); return yenile(e,()=>e.kur(e.cols,e.lv)); }
         if(K.dolu+2>K.slots) return orta; const tx=(K.slotX(K.dolu)+K.slotX(K.dolu+1))/2; K.dolu+=2;
         const y={tur:"set",ids:[id],cols:[rk],lv,oda,g:K.g,kur:(cols,l)=>{ const n=new T.Group(); n.position.set(tx,.76,.02); K.g.add(n); instrTray(n,cols,l); return n; }}; ESYA.push(y); const p=bitir(y,y.kur(y.cols,lv)); kutuKoy(id,oda,y); return p; }
       if(s==="device"&&K.g&&K.dolu<K.slots){ const sx=K.slotX(K.dolu++), y={id,oda,g:K.g,kur:l=>{ const n=new T.Group(); n.position.set(sx,.76,0); K.g.add(n); eqModel(n,id,col,l); return n; }}; ESYA.push(y); const p=bitir(y,y.kur(lv)); kutuKoy(id,oda,y); return p; }
-      const t=K.free.shift(); if(!t) return orta; OCC.add(t[0]+","+t[1]); const g=K.at(t); kap(oda).add(g); const c={it,shape:s,col};
+      const yr=ODAIC&&ODAIC.yer(K.r,id,K.free), t=yr?yr.t:K.free.shift(); if(!t) return orta; OCC.add(t[0]+","+t[1]); const g=K.at(t,yr?yr.rot:null); kap(oda).add(g); const c={it,shape:s,col};
       const y={id,oda,g,kur:l=>{ const n=new T.Group(); g.add(n); K.buyukKur(n,c,l); return n; }}; ESYA.push(y); K.pick(t,id); pickable[pickable.length-1].visible=false; return bitir(y,y.kur(lv)); };
     /* ekipman seviyesi: eski model söner, yenisi aynı yerde belirir */
     const esyaSeviye=(id,lv)=>{ C.lv=C.lv||{}; C.lv[id]=lv; let son=null; bul(id).forEach(e=>{ if(e.tur==="set"){ const l=Math.max(...e.ids.map(itemLv3)); if(l===e.lv&&son){ return; } e.lv=l; son=yenile(e,()=>e.kur(e.cols,l)); } else son=yenile(e,()=>e.kur(lv)); }); return son; };
@@ -6457,7 +6430,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const izgara=(()=>{ let g=null; return v=>{ if(v&&!g){ const n=Math.max(W,D)+16; g=new T.GridHelper(n,n,0x0b8577,0x0b8577); g.material.transparent=true; g.material.opacity=.2; g.material.depthWrite=false; g.position.set(n/2-8,.14,n/2-8); scene.add(g); } if(g) g.visible=!!v; }; })();
     /* çalışan modellerin birine küçük parıltı */
     const isaret=(oda,tur,k)=>{ const R0=rooms.find(r=>r.id===oda); if(R0) kutlaY(tur||"yeni",R0.x+R0.w/2,.7,R0.y+R0.d/2,k||1); };
-    return {esyaEkle,esyaSeviye,kisiEkle,dekorKoy,dekorSil,hayalet,izgara,isaret,DEKOR,ESYA,KALAN,golge(){ GOLGE=true; }};
+    const odaYeni=(id,s)=>{ const m=ISO_ITEM[id]; if(ODAIC&&m) ODAIC.yenile(m[0]); return s; };
+    return {esyaEkle:(id,lv)=>{ C.owned=C.owned||{}; if(!RO) C.owned[id]=Math.max(1,(S.clinic.owned&&S.clinic.owned[id])||0); const s=esyaEkle(id,lv); return odaYeni(id,s); },esyaSeviye:(id,lv)=>odaYeni(id,esyaSeviye(id,lv)),kisiEkle,dekorKoy,dekorSil,hayalet,izgara,isaret,DEKOR,ESYA,KALAN,golge(){ GOLGE=true; }};
   })();
   window.__c3d=stage._api={ canli, resim:resimOf, stage, overlay, flyTo, upd, HOME, roomView, binaBak, openBuilding, selectRoom, rooms, BLD, CAMPUS, TICKS, tags, addTag, inRoom, recP, stopFollow, startFollow, DESKP, ent, W, D, M, mk, GEO, G, person, LIVE, dokun, zeminde, isin, ptrs, kutla:kutlaY, snap, opts, etiketSec, mob, gece:night, aksam:sunset,
     get tween(){ return tween; }, dur(){ tween=null; }, kay:(v,yan)=>{ KAYH=v||0; YANH=yan||0; }, get takipte(){ return !!follow; }, takipYazi:()=>FCAP.textContent,
@@ -6613,7 +6587,7 @@ const CASE_TALK={
   {c:"Çocuğumun dişleri kaç tane olmalı, düzgün mü sürüyor?",k:/süt dişlenme|süt diş|20 diş|karma dişlenme|sürme sırası|dişlenme/i,a:[3,8],par:1}
  ],
  steril:[
-  {c:"Sağlık müdürlüğü denetimi geldi; sterilizasyon kayıtları soruluyor.",k:/kayıt|indikatör|biyolojik|kimyasal|test|denetim|validasyon|bowie|spor|kontrol/i,by:"Klinik sorumlusu",ic:"📋"},
+  {c:"Sterilizasyon kayıtlarını birlikte gözden geçirelim.",k:/kayıt|indikatör|biyolojik|kimyasal|test|denetim|validasyon|bowie|spor|kontrol/i,by:"Klinik sorumlusu",ic:"📋"},
   {c:"Aletleriniz steril mi? Paketi önümde açar mısınız?",k:/steril|paket|otoklav|poşet|sakla|son kullanma|tarih|kuru|dolap/i},
   {c:"Kirli aletler yıkama ünitesine geldi; doğru sırayla yapalım.",k:/yıka|ultrasonik|temizle|dezenfek|fırça|ön temizlik|kurula|yağla/i,by:"Sterilizasyon sorumlusu",ic:"🧽"},
   {c:"Kan bulaşından korkuyorum; eldiveni değiştirdiniz mi?",k:/hepatit|HIV|enfeksiyon|bulaş|çapraz|aşı|maske|gözlük|önlük|kişisel koruyucu|delici|kesici|atık|eldiven|el hijyen|antiseptik/i}
@@ -6794,7 +6768,7 @@ function visitClinic(name, snap, back, entry){
   const saved=S.clinic, savedSel=ISO_STATE.sel; ISO_STATE.sel=null;
   /* gezilen klinik oyuncunun kendi kaydına yazılmaz: kayıt kilitli, gelen veri kopya, eski düzen çizimden önce kampüse çevrilir */
   snap=JSON.parse(JSON.stringify(snap||{}));
-  S.clinic=Object.assign({}, saved, {landTier:snap.land, buildTier:snap.build, owned:snap.owned||{}, decor:snap.decor||[], roomColors:snap.colors||{}, layout:snap.layout||null, campus:snap.cp?1:0, city:snap.city==="liman"?"liman":"ana", lk:snap.city==="liman"?1:0, floorStyle:snap.fx&&snap.fx.fs?{reception:String(snap.fx.fs)}:{}, theme:{owned:{},cur:(snap.fx&&snap.fx.th)||null}, facPos:{}, _ziyaret:1, lv:snap.lv||{}, recUp:Object.fromEntries((Array.isArray(snap.rec)?snap.rec:[]).filter(k=>REC_BY[k]).map(k=>[k,1])), _visitMt:Array.isArray(snap.mt)?snap.mt:[], _visitCh:Number(snap.ch)||0, lastCollect:Date.now()});
+  S.clinic=Object.assign({}, saved, {landTier:snap.land, buildTier:snap.build, owned:snap.owned||{}, decor:snap.decor||[], roomColors:snap.colors||{}, layout:snap.layout||null, campus:snap.cp?1:0, city:snap.city==="liman"?"liman":"ana", lk:snap.city==="liman"?1:0, floorStyle:snap.fx&&snap.fx.fs?{reception:String(snap.fx.fs)}:{}, theme:{owned:{},cur:(snap.fx&&snap.fx.th)||null}, facPos:{}, ev:null, up:{}, mgr:{}, staff:[], res:{}, _ziyaret:1, lv:snap.lv||{}, recUp:Object.fromEntries((Array.isArray(snap.rec)?snap.rec:[]).filter(k=>REC_BY[k]).map(k=>[k,1])), _visitMt:Array.isArray(snap.mt)?snap.mt:[], _visitCh:Number(snap.ch)||0, lastCollect:Date.now()});
   let el; KAYIT_KILIT++; try{ try{ campusMigrate(); }catch(e){} el=renderClinicIso({readOnly:true, rk:snap.rk, visitName:name, onSelect:()=>{}}); } finally { S.clinic=saved; ISO_STATE.sel=savedSel; KAYIT_KILIT--; }
   const helpBar=h("div",{class:"visit-help"});
   const drawHelp=()=>{
@@ -6805,7 +6779,7 @@ function visitClinic(name, snap, back, entry){
         h("b",null,`🤝 Misafir Stajyer Konsültasyonu (${Math.min(3,cnt)}/3 günlük ziyaret)`),
         h("p",{class:"small muted",style:{margin:"2px 0 0"}}, doneHere? `${name} kliniğinde bugünkü konsültasyon desteğini tamamladın.` : full? "Bugünkü 3 misafir konsültasyon hakkını tamamladın; yarın yine destek verebilirsin." : `Bu kliniğin uzmanlık biriminde 1 vaka sorusu çözerek staj ödülü kazan${entry&&!entry.bot&&!DEMO?" ve arkadaşına destek gönder":""}.`)),
       doneHere? h("span",{class:"clinic-tag"},"✓ Destek verildi")
-        : h("button",{class:"btn sm",disabled:full,onclick:()=>guestInternQuiz(name,snap,entry,()=>drawHelp())}, full?"Günlük hak doldu":"🤝 Konsültasyon çöz (+35 🪙)"));
+        : h("button",{class:"btn sm",disabled:full,onclick:()=>guestInternQuiz(name,snap,entry,()=>drawHelp())}, full?"Günlük hak doldu":`🤝 Konsültasyon çöz (+${35*EKO.vaka} 🪙)`));
   };
   drawHelp();
   visitEkran({name,snap,back,entry,helpBar,el,drawHelp});
@@ -6873,7 +6847,7 @@ const FAC_BY=Object.fromEntries(FAC.map(f=>[f.id,f])), FAC_MAINT_H=6, FAC_PROD_C
 /* Mavi Liman'a özgü tesisler (kıyı dolgu arazisi). Kimlikleri aynı olanlar (otopark, enerji, su, turizm, ambulans) aynı oyun kuralını kullanır. */
 const FAC_LIMAN=[
  {id:"otopark",art:"iskele",t:"Yat bağlama iskelesi",ic:"⛵",kind:"passive",rk:0,cost:[1200,2400,4800],slot:[0,0],d:"Dolgu alanının önüne yüzer iskele kurulur; yatlar kliniğinin yanına yanaşır. Her seviye bekleyen hasta kuyruğunu +1, günlük hasta sınırını +2 artırır."},
- {id:"enerji",art:"ruzgar",t:"Açık deniz rüzgâr santrali",ic:"🌬️",kind:"prod",rk:0,cost:[1500,3000,6000],rate:[30,48,70],bonus:[3,6,9],slot:[1,0],d:"Denizdeki rüzgâr türbinleri kliniği besler: gelire kalıcı bonus verir, fazla elektriği satarak jeton biriktirir. Elektrik kesilince klinik çalışmayı sürdürür."},
+ {id:"enerji",art:"ruzgar",t:"Açık deniz rüzgâr santrali",ic:"🌬️",kind:"prod",rk:0,cost:[1500,3000,6000],rate:[30,48,70],bonus:[3,6,9],slot:[1,0],d:"Denizdeki rüzgâr türbinleri kliniği besler: gelire kalıcı bonus verir, fazla elektriği satarak jeton biriktirir."},
  {id:"su",art:"desal",t:"Deniz suyu arıtma tesisi",ic:"💧",kind:"maint",rk:0,cost:[1200,2400,4800],bonus:[4,8,12],q:["steril","asistan"],slot:[2,0],d:"Deniz suyunu ters ozmozla tatlı suya çevirip ünit su hatlarına verir. 6 saatte bir bakım ister; bakımlıyken gelir bonusu verir."},
  {id:"usg",t:"Ultrasonografi (USG) birimi",ic:"🔊",kind:"scan",rk:1,cost:[2500,5000,10000],rate:[36,56,84],bonus:[2,4,6],scan:{every:[20,15,10],pay:[45,70,100]},q:["radyo","pato","cer"],slot:[0,1],d:"Tükürük bezlerini, boyun lenf düğümlerini ve yumuşak doku şişliklerini radyasyonsuz görüntüler. İçeride ultrason cihazı ve tekniker çalışır; çekim isteyen hastalar gelir. Her çekim için soruyu doğru cevapla, ücreti al. Ayrıca gelir bonusu verir. Çekim olmasa da kendiliğinden saatlik jeton biriktirir."},
  {id:"cbctm",t:"Dental tomografi (CBCT) merkezi",ic:"🖥️",kind:"scan",rk:1,cost:[4000,8000,16000],rate:[50,80,120],bonus:[3,5,8],scan:{every:[25,18,12],pay:[70,100,140]},q:["radyo","cer","abut"],slot:[1,1],d:"Konik ışınlı bilgisayarlı tomografiyle implant planlaması, gömülü diş ve kist değerlendirmesi için 3B görüntü alınır. Cihazın kolu hastanın başı çevresinde döner, tekniker kumanda odasından izler. Çekim isteyen hastaları soruyu doğru cevaplayarak kabul et. Gelir bonusu verir. Çekim olmasa da kendiliğinden saatlik jeton biriktirir."},
@@ -6916,7 +6890,7 @@ function facThumb(id,lv){ const pts=[isoP(0,0,0),isoP(5,0,0),isoP(5,4,0),isoP(0,
   return sv("svg",{viewBox:[Math.min(...xs)-6,Math.min(...ys)-6,Math.max(...xs)-Math.min(...xs)+12,Math.max(...ys)-Math.min(...ys)+12].map(v=>v.toFixed(1)).join(" "),class:"fac-thumb",role:"img","aria-label":FAC_BY[id].t}, isoQuad(0,0,5,4,0,"#c8e6c9",{stroke:"#a5d6a7"}), drawFacility(id,0,0,Math.max(1,lv),true)); }
 function facilityAction(id, after, force){
   const F=FAC_BY[id], f=facS(id), st=Object.assign({},facState(id)); if(!st.built) return facilityModal(id,after); if(force==="coin") st.ready=st.amount>=5?"coin":null;
-  if(st.ready==="coin"){ const amt=Math.min(st.amount, clinicDailyLeft()); if(amt<=0){ toast("Bugünkü klinik tahsilat tavanı doldu; ders oyunları tavanı artırır."); return; }
+  if(st.ready==="coin"){ const amt=Math.min(st.amount, clinicDailyLeft()); if(amt<=0){ toast("Klinik bugünkü kazanç sınırına ulaştı. Oyunlardan jeton kazandıkça sınır büyür, yarın sıfırlanır."); return; }
     S.coins+=amt; resetDaily(); S.daily.clinicClaimed=(S.daily.clinicClaimed||0)+amt; if(F.kind==="scan") f.plast=Date.now(); else f.last=Date.now(); fxText(`+${fmt(amt)} 🪙`); sfx("coin"); save(); pushBoard(); toast(`${F.ic} ${F.t}: +${fmt(amt)} jeton`); after&&after(); return; }
   if(st.ready==="maint"){ const pool=P.mcq.filter(x=>F.q.includes(x.m)); const q=pool[Math.floor(Math.random()*pool.length)]; if(!q) return;
     openCase({id:"m"+Date.now(), mod:q.m, qid:q.id, name:"Teknik servis", complaint:`${F.t} bakım zamanı! Bakımı tamamlamak için soruyu doğru cevapla.`, maint:id, title:F.t}, after); return; }
@@ -7072,7 +7046,7 @@ function clinicMain(){
         h("div",null,h("b",null,phase.phase||phase.t),h("small",null,i<buildTier?"Tamamlandı":i===buildTier?"Sıradaki iş":"Henüz sıra gelmedi")))));
     let buildCard;
     if(!hasLand){
-      buildCard=h("article",{class:"clinic-step"},h("img",{src:CLINIC_ART.building1,alt:"Klinik inşaatı"}),h("b",null,"Temel klinik inşaatı"),h("p",null,"İnşaata başlamadan önce bir arsa satın almalısın."),h("span",{class:"price"},"Maliyet: 1.250 jeton"),h("button",{class:"btn sm",disabled:true},"Önce arsa satın al"));
+      buildCard=h("article",{class:"clinic-step"},h("img",{src:CLINIC_ART.building1,alt:"Klinik inşaatı"}),h("b",null,"Temel klinik inşaatı"),h("p",null,"İnşaata başlamadan önce bir arsa satın almalısın."),h("span",{class:"price"},`Maliyet: ${fmt(CLINIC_BUILDS[0].price)} jeton`),h("button",{class:"btn sm",disabled:true},"Önce arsa satın al"));
     }else if(!nextBuild){
       buildCard=h("article",{class:"clinic-step current"},h("img",{src:CLINIC_ART.building3,alt:"Tamamlanmış klinik"}),h("b",null,"İnşaat tamamlandı"),h("p",null,"En üst klinik yapı seviyesine ulaştın. Bundan sonra ekipmanlarını geliştirebilirsin."),h("span",{class:"price"},"Maksimum yapı seviyesi"),h("button",{class:"btn sm ghost",disabled:true},"Tamamlandı"));
     }else{
@@ -7150,7 +7124,7 @@ function clinicMain(){
         save(); pushBoard(); draw(); return;
       }
       const d=S.clinic.decor.find(z=>z.x===tx&&z.y===ty); if(d){ decorMenu(d); return; }
-      const r=ISO_ROOMS.find(q=>{ const x=q.x+ISO.BX,y=q.y+ISO.BY; return tx>=x&&tx<x+q.w&&ty>=y&&ty<y+q.d; });
+      const r=getLayout().filter(q=>ROOM_DEF[q.id]).map(q=>Object.assign({},ROOM_DEF[q.id],q)).find(q=>{ const x=q.x+ISO.BX,y=q.y+ISO.BY; return tx>=x&&tx<x+q.w&&ty>=y&&ty<y+q.d; });
       if(r && hasBuilding && buildTier>=r.tier) roomColorMenu(r);
     }
     const decorToolbar=(()=>{
@@ -7188,7 +7162,7 @@ function clinicMain(){
         h("span",{class:"amb"}, (AREA_.campus? `Kampüs ${AREA_.W}×${AREA_.D} kutucuk · ${campusZoneName(S.clinic.landTier)}` : AREA_.marina? `İnşaat alanı ${AREA_.W}×${AREA_.D} · arkadaki ${AREA_.marina} sıra deniz üstü iskele (ahşap) · ${ACTIVE_LANDS[Math.max(0,S.clinic.landTier)].t}` : `İnşaat alanı ${AREA_.W}×${AREA_.D} kutucuk · ${ACTIVE_LANDS[Math.max(0,S.clinic.landTier)].t}`)));
       if(!on) return h("div",{class:"decor-bar"},head);
       const placed=new Set(L.map(q=>q.id));
-      const addable=ISO_ROOMS.filter(r=>!placed.has(r.id) && buildTier>=r.tier);
+      const addable=ODA_LISTE.filter(r=>!placed.has(r.id) && buildTier>=r.tier);
       const sel=L.find(q=>q.id===LS.sel); const FR=AREA_.campus? facRectsOf() : [], fsel=FR.find(q=>q.id===LS.sel);
       const chips=h("div",{class:"lay-chips"}, L.filter(q=>ROOM_DEF[q.id]).map(q=>h("button",{class:"iso-chip"+(q.id===LS.sel?" on":""),onclick:()=>{ ISO_STATE.lay={sel:q.id}; draw(); }}, `${ROOM_DEF[q.id].ic} ${ROOM_DEF[q.id].t} · ${q.w}×${q.d}`)),
         FR.map(q=>h("button",{class:"iso-chip fac"+(q.id===LS.sel?" on":""),onclick:()=>{ ISO_STATE.lay={sel:q.id}; draw(); }}, `${facTitle(q.fid)} · ${FAC_W}×${FAC_D}`)),
@@ -7236,7 +7210,7 @@ function clinicMain(){
     function lvRow(it){ const I=lvInfo(it);
       return h("div",{class:"lv-row"}, h("span",{class:"lv-chip lv"+I.lv,title:`Gelir çarpanı ×${ITEM_LV_MULT[I.lv]}`}, "★".repeat(I.lv)+" "+ITEM_LV_NAMES[I.lv]),
         I.max? h("span",{class:"small"},"En üst seviye ✨") : h("button",{class:"btn sm"+(I.rkOk?"":" ghost"),onclick:()=>itemSheet(it),title:`Gelir çarpanı ×${ITEM_LV_MULT[I.lv]} → ×${ITEM_LV_MULT[I.next]}`}, I.rkOk? `⬆ ${ITEM_LV_NAMES[I.next]} · 🪙 ${fmt(I.cost)}` : `🔒 ${CLINIC_RANKS[I.needRk].t}`), I.max? null : h("span",{class:"small lv-gain"},`gelir +${fmt(clinicUpgradeGain(it))}/saat`)); }
-    const selRoom = (campusOn() && ISO_STATE.pnl!==ISO_STATE.sel)? null : ISO_ROOMS.find(r=>r.id===ISO_STATE.sel);
+    const selRoom = (campusOn() && ISO_STATE.pnl!==ISO_STATE.sel)? null : ODA_LISTE.find(r=>r.id===(ODA_BIRLES[ISO_STATE.sel]||ISO_STATE.sel));
     function recUpSection(){ const ru=S.clinic.recUp=S.clinic.recUp||{}, rk=clinicRank().i, own=REC_UP.filter(u=>ru[u.k]).length;
       return h("div",{class:"rec-up"}, h("div",{class:"rec-up-head"}, h("b",null,"🛋 Bekleme salonu donanımı"), h("small",null,`${own}/${REC_UP.length} · +${recUpAmb()} ambiyans`)),
         h("p",{class:"small muted"},"Bu donanımlar haritaya ayrıca konmaz: satın alınca bekleme salonunda kendi yerine kurulur ve ambiyansı artırır. Salon küçükse yeni tezgâhlar sığmayabilir; ambiyans yine eklenir, oda düzeninden resepsiyonu büyütebilirsin."),
@@ -7248,7 +7222,7 @@ function clinicMain(){
     const roomPanel = (()=>{
       if(!selRoom) return h("div",{class:"iso-panel"},h("b",null,"🧭 Kliniğini gez"),
         h("p",{class:"small muted"},"Haritada bir odaya dokun: içindeki ekipmanları gör, o odaya ait yeni ekipmanı buradan satın al."),
-        h("div",{class:"iso-legend"}, ISO_ROOMS.map(r=>{ const ok=hasBuilding&&buildTier>=r.tier; return h("button",{class:"iso-chip"+(ok?"":" locked"),onclick:()=>{ISO_STATE.sel=r.id;ISO_STATE.pnl=r.id;keepScroll(()=>draw());}}, `${r.ic} ${r.t}`, ok?null:h("small",null,` · ${r.tier}. aşama`)); })));
+        h("div",{class:"iso-legend"}, ODA_LISTE.map(r=>{ const ok=hasBuilding&&buildTier>=r.tier; return h("button",{class:"iso-chip"+(ok?"":" locked"),onclick:()=>{ISO_STATE.sel=r.id;ISO_STATE.pnl=r.id;keepScroll(()=>draw());}}, `${r.ic} ${r.t}`, ok?null:h("small",null,` · ${r.tier}. aşama`)); })));
       const rOk = hasBuilding && buildTier>=selRoom.tier;
       const items = CLINIC_ITEMS.filter(it=>ISO_ITEM[it.id] && ISO_ITEM[it.id][0]===selRoom.id);
       return h("div",{class:"iso-panel"},
@@ -7371,9 +7345,9 @@ function clinicMain(){
       simpleDev,
       h("div",{class:"clinic-columns"},
         h("section",null,
-          h("div",{class:"clinic-panel"},h("h2",null,"Günlük klinik geliri"),h("p",{class:"muted small"},"Klinik inşa edildikten sonra ekipmanların net gelir üretir; bakım giderleri otomatik düşülür. Gelir en fazla 4 saat birikir. Günlük tahsilat sınırı 400 jeton + o gün ders oyunlarından kazandığın jetonun 2 katıdır; yani klinik, sen çalıştıkça büyür. Çok ekipman gelirini artırır ama azalan verimle."),
+          h("div",{class:"clinic-panel"},h("h2",null,"Günlük klinik geliri"),h("p",{class:"muted small"},`Klinik inşa edildikten sonra ekipmanların net gelir üretir; bakım giderleri otomatik düşülür. Gelir en fazla ${idCapH()} saat birikir. Günlük tahsilat sınırı ${fmt(EKO.sinir.taban)} jeton + o gün oyunlardan kazandığın jetonun ${EKO.sinir.oyun} katı + kliniğin ${EKO.sinir.saat} saatlik geliridir; yani klinik, sen çalıştıkça büyür. Çok ekipman gelirini artırır ama azalan verimle.`),
             h("div",{class:"clinic-income"},h("div",null,h("span",{class:"small"},"Şu an tahsil edilebilir"),h("br"),h("b",null,`🪙 ${fmt(pending)}`)),h("button",{class:"btn",disabled:pending<=0,onclick:()=>{const amount=collectClinicIncome();if(amount<=0){toast("Henüz tahsil edilecek gelir yok.");return;}save();pushBoard();toast(`Kliniğin +${fmt(amount)} jeton kazandırdı.`);draw();}},"Geliri tahsil et")),
-            h("p",{class:"note"},`Saatlik gelir: ${fmt(net)} jeton · 4 saatlik azami birikim: ${fmt(net*4)} · Bugün tahsil edilen: ${fmt(S.daily.clinicClaimed||0)} / ${fmt(clinicDailyCap())} jeton`+((()=>{ try{ const I=brCapInfo(); return I.flat? ` · ⚓ Mavi Liman şuben sınırı +${fmt(I.flat)} ve ×${String(1+I.mult).replace(".",",")} yaptı`+(brCruiseDay()?" (kruvaziyer günü)":"") : ""; }catch(e){ return ""; } })()))),
+            h("p",{class:"note"},`Saatlik gelir: ${fmt(net)} jeton · ${idCapH()} saatlik azami birikim: ${fmt(net*idCapH())} · Bugün tahsil edilen: ${fmt(S.daily.clinicClaimed||0)} / ${fmt(clinicDailyCap())} jeton`+((()=>{ try{ const I=brCapInfo(); return I.flat? ` · ⚓ Mavi Liman şuben sınırı +${fmt(I.flat)} ve ×${String(1+I.mult).replace(".",",")} yaptı`+(brCruiseDay()?" (kruvaziyer günü)":"") : ""; }catch(e){ return ""; } })()))),
           h("div",{class:"clinic-panel"},h("h2",null,"Klinik gelişim yolu"),
             next?h("p",{class:"muted small"},`Bir sonraki oyun seviyesine geçmek için ${fmt(xpNeed)} XP ve ${fmt(spendNeed)} jetonluk yatırım daha gerekiyor.`):h("p",{class:"muted small"},"Tüm klinik aşamalarını tamamladın."),
             h("div",{class:"small"},`Eğitim XP’si · ${fmt(S.xp)} / ${fmt(next?next.xp:CLINIC_RANKS[CLINIC_RANKS.length-1].xp)}`),h("div",{class:"clinic-meter"},h("i",{style:{width:xpPct+"%"}})),
@@ -7383,7 +7357,7 @@ function clinicMain(){
         h("aside",null,
           h("div",{class:"clinic-panel"},h("h2",null,"Günlük görevler"),h("p",{class:"muted small"},"Görevler her gün yerel saatle yenilenir."),taskRows),
           h("div",{class:"clinic-panel"},h("h2",null,"Ekonomi kuralları"),
-            h("ul",{class:"small muted rules-list"}, ["Önce arsa, sonra klinik inşaatı gerekir.","Uzmanlık sorularının ilk doğru yanıtı +3 alan puanı kazandırır.","Alan puanı ekipmanın kilidini açar; satın almak için jeton gerekir.","Bazı ileri ekipmanlarda ek genel XP şartı vardır.","Ekipman gelirinden bakım giderleri düşülür.","Gelir en fazla 4 saat birikir.","Günlük tahsilat sınırını ders oyunları artırır (oyundan kazandığın jetonun 2 katı).","Çok ekipmanın getirisi azalan verimle artar."].map(t=>h("li",null,t))),
+            h("ul",{class:"small muted rules-list"}, ["Önce arsa, sonra klinik inşaatı gerekir.","Uzmanlık sorularının ilk doğru yanıtı +3 alan puanı kazandırır.","Alan puanı ekipmanın kilidini açar; satın almak için jeton gerekir.","Bazı ileri ekipmanlarda ek genel XP şartı vardır.","Ekipman gelirinden bakım giderleri düşülür.",`Gelir en fazla ${idCapH()} saat birikir.`,`Günlük tahsilat sınırını oyunlar artırır (oyundan kazandığın jetonun ${EKO.sinir.oyun} katı).`,"Çok ekipmanın getirisi azalan verimle artar."].map(t=>h("li",null,t))),
             h("p",{class:"note"},"Bütün fiyatlar ve gelirler oyun içi denge değerleridir; gerçek klinik maliyeti veya kazancı değildir.")))),
       h("section",{class:"clinic-panel"},h("h2",null,"Ekipman pazarı"),h("p",{class:"muted small"},hasBuilding?"Uzmanlık alanında yeterli puanı topla; ekipmanın kilidi açılınca jetonla satın al. Bazı ileri cihazlar ayrıca genel XP ister.":"Ekipman pazarı, arsa satın alıp temel kliniği inşa ettiğinde açılır."),h("div",{class:"clinic-market"},marketCards))
     ].filter(Boolean));
@@ -7543,6 +7517,7 @@ const QUESTS=[
  {id:"q9",t:"Bir deneme sınavını bitir",r:120,ok:()=>!!(S.bests&&S.bests.exam!=null),go:"exam"},
  {id:"q10",t:"İnşaatta 2. aşamaya ulaş",r:150,ok:()=>S.clinic.buildTier>=2,go:"clinic"}
 ];
+QUESTS.forEach(q=>{ q.r*=EKO.yol; });
 function questCard(){
   S.quest=S.quest||{c:{}}; const i=QUESTS.findIndex(q=>!S.quest.c[q.id]); if(i<0) return null; const q=QUESTS[i], done=q.ok();
   return h("section",{class:"panel quest-card"+(done?" done":"")},
@@ -7555,14 +7530,14 @@ function questCard(){
       h("span",{class:"small muted"},`Ödül: 🪙 ${q.r}`)));
 }
 const SPIN=[
- {t:"40 jeton",ic:"🪙",w:30,c:"#ffe082",f:()=>{ S.coins+=40; }},
+ {t:40*EKO.cark+" jeton",ic:"🪙",w:30,c:"#ffe082",f:()=>{ S.coins+=40*EKO.cark; }},
  {t:"Bedava ipucu",ic:"💡",w:12,c:"#b3e5fc",f:()=>{ S.inv.hint=(S.inv.hint||0)+1; }},
- {t:"80 jeton",ic:"🪙",w:24,c:"#ffd54f",f:()=>{ S.coins+=80; }},
+ {t:80*EKO.cark+" jeton",ic:"🪙",w:24,c:"#ffd54f",f:()=>{ S.coins+=80*EKO.cark; }},
  {t:"Sürpriz dekor",ic:"🎁",w:10,c:"#f8bbd0",f:()=>{ const pool=Object.keys(DECOR).filter(k=>DECOR[k].rk<=clinicRank().i); const k=pool[Math.floor(Math.random()*pool.length)]; S.clinic.decorInv=S.clinic.decorInv||{}; S.clinic.decorInv[k]=(S.clinic.decorInv[k]||0)+1; return "Sürpriz dekor: "+DECOR[k].t; }},
- {t:"150 jeton",ic:"💰",w:10,c:"#ffca28",f:()=>{ S.coins+=150; }},
+ {t:150*EKO.cark+" jeton",ic:"💰",w:10,c:"#ffca28",f:()=>{ S.coins+=150*EKO.cark; }},
  {t:"+10 saniye",ic:"⏱️",w:8,c:"#c8e6c9",f:()=>{ S.inv.time=(S.inv.time||0)+1; }},
  {t:"Çift jeton (sonraki oyun)",ic:"✨",w:4,c:"#d1c4e9",f:()=>{ S.doubleNext=true; }},
- {t:"300 jeton",ic:"🏆",w:2,c:"#ff8a65",f:()=>{ S.coins+=300; }}
+ {t:300*EKO.cark+" jeton",ic:"🏆",w:2,c:"#ff8a65",f:()=>{ S.coins+=300*EKO.cark; }}
 ];
 function spinCard(){
   const today=new Date().toDateString(); const studied=studyToday()>=10; const can=S.spinDay!==today && studied; const R=46, seg=360/SPIN.length;
@@ -7664,7 +7639,7 @@ function studyTick(ok){
     S.daily.goalDone=true; const today=new Date().toDateString(), y=new Date(Date.now()-86400000).toDateString();
     S.streak=S.streak||{n:0,last:""}; S.streak.n = S.streak.last===y? S.streak.n+1 : (S.streak.last===today? S.streak.n : 1); S.streak.last=today;
     S.streak.best=Math.max(S.streak.best||0,S.streak.n);
-    const reward=50+10*Math.min(10,S.streak.n); S.coins+=reward;
+    const reward=(50+10*Math.min(10,S.streak.n))*EKO.hedef; S.coins+=reward;
     setTimeout(()=>{ try{ confetti(); toast(`📚 Günlük hedef tamam! 🔥 ${S.streak.n} günlük seri · +${reward} jeton`); }catch(e){} },400);
   }
 }
@@ -7785,7 +7760,7 @@ function applyRestored(cloud){
   S.owned=Object.assign({avatar:["🦷"],title:[""],theme:["nane"]},S.owned||{});
   SEL=new Set((S.sel||[]).filter(id=>MOD[id])); if(!SEL.size) MODS.forEach(m=>SEL.add(m.id));
   try{ applyTheme(); }catch(e){}
-  try{ brState(); brShare(); facSync(); idApplyDisc(); LV_LAST=levelOf(S.xp||0).i; }catch(e){ console.warn("geri yükleme",e); } }
+  try{ brState(); brShare(); insFarkKur(); facSync(); idApplyDisc(); LV_LAST=levelOf(S.xp||0).i; }catch(e){ console.warn("geri yükleme",e); } }
 /* Seçilmeyen kopya bu telefonda durur, Ayarlar > Gelişmiş'ten ona dönülebilir. Hesabı da yazılır: aynı telefonu kullanan başka öğrenci görmez. */
 function yedekYaz(s,acc){ try{ localStorage.setItem(KEY+".yedek",kayitMetni(s)); localStorage.setItem(KEY+".yedekB",JSON.stringify({acc:acc||null,t:Date.now()})); }catch(e){} }
 function yedekOku(){ if(DEMO) return null; try{ const b=JSON.parse(localStorage.getItem(KEY+".yedekB")||"null"), a=JSON.parse(localStorage.getItem("tepsi.acc")||"null"); if(!b||!a||!a.acc||b.acc!==a.acc) return null;
@@ -9430,7 +9405,7 @@ const STAFF_ROLES={
   temizlik:{ic:"🧹",t:"Temizlik görevlisi",d:"Koridorları ve odaları paspaslar: klinik daha yavaş kirlenir, biriken kir zamanla temizlenir.",base:600,grow:1.9,max:3,pay:5,dept:null,mod:"all"},
   cayci:{ic:"🫖",t:"Çaycı",d:"Bekleyen hastalara çay ve kahve ikram eder: hastalar daha sabırlı bekler, itibar ve gelir artar.",base:800,grow:2.0,max:2,pay:5,dept:null,mod:"all"}
 };
-const STAFF_DEPTS=[["op1","🪑","Muayene odası 1"],["op2","🪥","Muayene odası 2"],["endo","🌀","Endodonti"],["perio","🪒","Periodontoloji"],["surgery","🦴","Cerrahi"],["implant","🔩","İmplantoloji"],["lab","🧪","Protez laboratuvarı"]];
+const STAFF_DEPTS=[["op1","🪑","Muayene"],["endo","🌀","Endodonti"],["perio","🪒","Periodontoloji"],["surgery","🦴","Cerrahi"],["implant","🔩","İmplantoloji"],["lab","🧪","Protez laboratuvarı"]];
 const STAFF_DEPT_MOD={op1:["asistan","steril"],op2:["asistan","steril"],endo:"endo",perio:"perio",surgery:"cer",implant:"cer",lab:"tam"};
 const STAFF_NAMES=["Elif","Mert","Zeynep","Burak","Ayşe","Can","Derya","Emre","Selin","Kerem","Nur","Yusuf","Ece","Ali","Melis","Onur","İrem","Deniz","Sude","Kaan"];
 const STAFF_AV=["👩‍⚕️","👨‍⚕️","🧑‍⚕️","👩‍💼","👨‍💼","🧑‍💼"];
@@ -9444,14 +9419,16 @@ function staffPayPerHour(){ return staffList().reduce((s,p)=>s+Math.round(STAFF_
 function staffDeskMult(){ const n=staffOf("sekreter"); if(!n.length) return 1; return 1+n.reduce((s,p)=>s+STAFF_LV_MULT[p.lv]*.35,0); }
 function staffDeskLanes(){ return Math.min(3,1+Math.max(0,staffOf("sekreter").length-1)); }
 function staffSterilMult(){ return 1+staffOf("steril").reduce((s,p)=>s+STAFF_LV_MULT[p.lv]*.08,0); }
-function staffRoomMult(room){ let m=1;
-  staffList().forEach(p=>{ if(p.dept!==room) return; if(p.role==="hekim") m+=STAFF_LV_MULT[p.lv]*.45; if(p.role==="asistan") m+=STAFF_LV_MULT[p.lv]*.25; });
+/* birleşik Muayene'de kişi başı hız 4 koltuğa göre ayarlıydı: fazla koltukta aynı emek bölüşülür */
+function koltukPayi(room){ if(room!=="op1") return 1; const o=S.clinic.owned||{}, n=(Number(o.starter)||0)+(Number(o.unit)||0)+(Number(o.unit2)||0); return 4/Math.max(4,n); }
+function staffRoomMult(room){ let m=1; const pay=koltukPayi(room);
+  staffList().forEach(p=>{ if(p.dept!==room) return; if(p.role==="hekim") m+=STAFF_LV_MULT[p.lv]*.45*pay; if(p.role==="asistan") m+=STAFF_LV_MULT[p.lv]*.25*pay; });
   return m*staffSterilMult(); }
 function staffIncomeBonus(){ let b=0; staffList().forEach(p=>{ if(p.role==="hekim") b+=STAFF_LV_MULT[p.lv]*4; if(p.role==="asistan") b+=STAFF_LV_MULT[p.lv]*2; if(p.role==="sekreter") b+=STAFF_LV_MULT[p.lv]*2; if(p.role==="steril") b+=STAFF_LV_MULT[p.lv]*2; if(p.role==="cayci") b+=STAFF_LV_MULT[p.lv]*2.5; if(p.role==="temizlik") b+=STAFF_LV_MULT[p.lv]*1; }); return Math.round(b); }
 function staffRepBonus(){ return Math.min(15, staffOf("steril").reduce((s,p)=>s+p.lv,0)*2 + staffOf("cayci").reduce((s,p)=>s+p.lv,0) + staffList().filter(p=>p.lv>=3).length); }
 /* ---------- 🧼 HİJYEN: klinik zamanla kirlenir; temizlik görevlisi ya da elle temizlik ---------- */
 const DIRT_CAP_H=36;
-function dirtGrowth(){ let n=0; try{ n=getLayout().length; }catch(e){} return 3+.3*n; }
+function dirtGrowth(){ let n=0; try{ n=getLayout().length; }catch(e){} return 2+.15*n; }
 function dirtCleanPow(){ return staffOf("temizlik").reduce((s,p)=>s+STAFF_LV_MULT[p.lv]*3.5,0); }
 function dirtNet(){ return dirtGrowth()-dirtCleanPow(); }
 function clinicDirt(){ const c=S.clinic; if(!c || !(Number(c.buildTier)>=1)) return 0; if(c.dirtAt==null){ c.dirt=0; c.dirtAt=Date.now(); }
@@ -9462,7 +9439,7 @@ function dirtRepPen(){ const d=clinicDirt(); return d>50? Math.round((d-50)/10) 
 function dirtLabel(d){ return d<20?"Pırıl pırıl":d<40?"Temiz":d<60?"Biraz kirli":d<80?"Kirli":"Çok kirli"; }
 function dirtCleanQuiz(after){ const d=clinicDirt(); if(d<5){ toast("Klinik zaten pırıl pırıl ✨"); return; }
   const pool=P.mcq.filter(x=>x.m==="steril"); const q=pool[Math.floor(Math.random()*pool.length)]; if(!q){ dirtSet(0); save(); after&&after(); return; }
-  openCase({id:"c"+Date.now(), mod:q.m, qid:q.id, name:"Hijyen denetimi", complaint:`Klinik ${dirtLabel(d).toLowerCase()} (%${Math.round(d)}). Genel temizliği başlatmak için enfeksiyon kontrolü sorusunu doğru cevapla.`, clean:true, title:"Genel temizlik"}, after); }
+  openCase({id:"c"+Date.now(), mod:q.m, qid:q.id, name:"Genel temizlik", complaint:`Klinik ${dirtLabel(d).toLowerCase()} (%${Math.round(d)}). Genel temizliği başlatmak için enfeksiyon kontrolü sorusunu doğru cevapla.`, clean:true, title:"Genel temizlik"}, after); }
 function hygienePanel(redraw){ const d=clinicDirt(), net=dirtNet(), cl=staffOf("temizlik").length;
   return h("section",{class:"panel hyg-sec"}, h("h3",null,"🧼 Hijyen"),
     h("div",{class:"hyg-bar"}, h("i",{style:{width:Math.round(100-d)+"%",background:d<40?"#43a047":d<70?"#f9a825":"#e53935"}})),
@@ -9544,14 +9521,14 @@ function staffSection(redraw){
     h("h3",null,"👥 Personel"),
     h("p",{class:"small muted"},`${list.length} kişi · toplam maaş 🪙 ${fmt(pay)}/saat · gelir katkısı +%${staffIncomeBonus()}${staffRepBonus()?` · itibar +${staffRepBonus()}`:""}. Seviye atlatmak için personelin kendi konusundan soru çöz.`),
     (()=>{ const L=(()=>{ try{ return getLayout(); }catch(e){ return []; } })(), has=L.some(q=>q.id==="rest"), tierOk=Number(S.clinic.buildTier)>=((ROOM_DEF.rest||{}).tier||3);
-      return h("div",{class:"rest-note"+(has?" ok":"")}, h("b",null, has? "☕ Dinlenme odası açık" : "☕ Dinlenme odası yok"),
+      return h("div",{class:"rest-note"+(has?" ok":"")}, h("b",null, has? "☕ Ekip odası açık" : "☕ Ekip odası yok"),
         h("span",{class:"small"}, has? "Yorulan hekim ve asistanlar koltukları boşken molaya çıkar: kahve yapar, oturur, toparlanınca döner. Yorgun personel tedavileri biraz daha yavaş yapar; hasta gelirse moladan hemen döner."
-          : tierOk? "Personel yoruldukça yavaşlar. Oda düzeni → “＋ ☕ Personel dinlenme odası” ile ekleyebilirsin." : "İnşaatın 3. aşamasında (duvar · çatı) açılır.")); })(),
+          : tierOk? "Personel yoruldukça yavaşlar. Oda düzeni → “＋ ☕ Ekip odası” ile ekleyebilirsin." : "İnşaatın 3. aşamasında (duvar · çatı) açılır.")); })(),
     h("div",{class:"staff-groups"}, STAFF_GROUPS.map(group)));
 }
 
 /* ---------- 🤖 OTOMASYON: oda sorumluları ve kademeli yükseltmeler ---------- */
-const AUTO_ROOMS=[["reception","🛋️","Kabul ve bekleme"],["op1","🪑","Muayene odası 1"],["op2","🪥","Muayene odası 2"],["endo","🌀","Endodonti"],["perio","🪒","Periodontoloji"],["surgery","🦴","Cerrahi"],["implant","🔩","İmplantoloji"],["lab","🧪","Protez laboratuvarı"],["steri","♨️","Sterilizasyon"],["xray","🩻","Röntgen"]];
+const AUTO_ROOMS=[["reception","🛋️","Kabul ve bekleme"],["op1","🪑","Muayene"],["endo","🌀","Endodonti"],["perio","🪒","Periodontoloji"],["surgery","🦴","Cerrahi"],["implant","🔩","İmplantoloji"],["lab","🧪","Protez laboratuvarı"],["steri","♨️","Sterilizasyon"],["xray","🩻","Röntgen"]];
 const MGR_BASE=2600, MGR_GROW=1.55;
 const UP_DEF={spd:{ic:"⚡",t:"Hız",d:"Bu odadaki işlem süresini kısaltır.",base:900,grow:1.7,max:5,step:.14},
               qual:{ic:"✨",t:"Kalite",d:"Bu odanın gelirini artırır.",base:1200,grow:1.75,max:5,step:.06}};
@@ -9565,7 +9542,9 @@ function hasMgr(id){ return !!autoState().mgr[id]; }
 function upLv(id,k){ const c=autoState(); return (c.up[id]&&c.up[id][k])||0; }
 function upCost(id,k){ const D=UP_DEF[k]; return Math.round(D.base*Math.pow(D.grow,upLv(id,k))); }
 function roomSpeedUp(id){ return 1+upLv(id,"spd")*UP_DEF.spd.step; }
-function autoQualBonus(){ let s=0; openRooms().forEach(r=>{ s+=upLv(r[0],"qual")*UP_DEF.qual.step; }); return s/Math.max(1,openRooms().length); }
+function kaliteTop(){ return AUTO_ROOMS.reduce((n,r)=>n+upLv(r[0],"qual"),0); }
+/* birleşmeden önce Muayene 2 de ortalamaya giriyordu: C.odaKal onun payını tutar, net gelir birleşme anında değişmez. İlk kalite alımından sonra oyuncu için iyi olan geçerlidir */
+function autoQualBonus(){ const o=openRooms(), K=S.clinic.odaKal; let s=0; o.forEach(r=>{ s+=upLv(r[0],"qual"); }); const st=UP_DEF.qual.step, a=s*st/Math.max(1,o.length); if(!K) return a; const b=(s+(Number(K.q)||0))*st/(o.length+1); return kaliteTop()===K.t? b : Math.max(a,b); }
 function autoShare(){ const o=openRooms(); if(!o.length) return 0; return o.filter(r=>hasMgr(r[0])).length/o.length; }
 function mgrHire(id){
   const price=mgrCost();
@@ -9675,13 +9654,13 @@ const RES_NODES={
       {t:"Fizyodispenser",d:"İmplantolojide işlem %22 hızlanır.",rp:24,c:3600,e:{spd:{implant:.22}}},
       {t:"Kemik grefti protokolü",d:"Hasta ödemeleri +%8.",rp:38,c:5800,e:{pay:.08}},
       {t:"Cerrahi rehber (guided)",d:"VIP hasta oranı artar, gelir +%6.",rp:55,c:9500,e:{inc:.06,vip:6}}],
- prot:[{t:"Dijital ölçü (tarayıcı)",d:"Protez laboratuvarı %25 hızlanır.",rp:12,c:1800,e:{spd:{lab:.25}}},
+ prot:[{t:"Dijital ölçü (tarayıcı)",d:"Protez ve implant işlemleri yaklaşık %12 hızlanır.",rp:12,c:1800,e:{spd:{lab:.25}}},
       {t:"CAD-CAM frezeleme",d:"Gelir +%5.",rp:24,c:3400,e:{inc:.05}},
       {t:"3B baskı",d:"Hasta ödemeleri +%6.",rp:36,c:5400,e:{pay:.06}},
       {t:"Tam ağız rehabilitasyon",d:"Yeni tedavi: tam ağız. VIP oranı artar.",rp:52,c:9000,e:{vip:5,cpl:["Tam ağız rehabilitasyonu","👑",["lab","implant","op1"]]}}],
  ster:[{t:"Ön temizlik protokolü",d:"Bütün odalarda işlem %8 hızlanır.",rp:10,c:1500,e:{spdAll:.08}},
       {t:"Ultrasonik yıkayıcı",d:"İtibar +4.",rp:20,c:3000,e:{rep:4}},
-      {t:"Kapalı sistem otoklav",d:"Gelir +%5, sterilizasyon %20 hızlanır.",rp:32,c:5000,e:{inc:.05,spd:{steri:.2}}},
+      {t:"Kapalı sistem otoklav",d:"Gelir +%5, bütün tedaviler %4 hızlanır.",rp:32,c:5000,e:{inc:.05,spd:{steri:.2}}},
       {t:"Enfeksiyon kontrol sertifikası",d:"İtibar +6, hasta ödemeleri +%5.",rp:48,c:8000,e:{rep:6,pay:.05}}]};
 function resState(){ const c=S.clinic; if(!c.res) c.res={}; if(!c.rp) c.rp={}; return c; }
 function resRP(b){ return Math.floor((resState().rp[b]||0)); }
@@ -9875,7 +9854,7 @@ function miniReward(key,score,max){
   if(g.n==null){ g.n=1; g.c=90; g.x=70; }
   g.n++; const first=g.n===1, tekrar=g.n<=6;
   const hc=Math.round(90*pct/100), hx=Math.round(70*pct/100);
-  const coins=Math.max(0,hc-(g.c||0),!first&&tekrar?Math.round(25*pct/100):0), xp=Math.max(0,hx-(g.x||0),!first&&tekrar?Math.round(20*pct/100):0);
+  const coins=EKO.mini*Math.max(0,hc-(g.c||0),!first&&tekrar?Math.round(25*pct/100):0), xp=Math.max(0,hx-(g.x||0),!first&&tekrar?Math.round(20*pct/100):0);
   g.c=Math.max(g.c||0,hc); g.x=Math.max(g.x||0,hx);
   if(coins>0){ S.coins+=coins; } if(xp>0){ S.xp+=xp; }
   if(pct>=80){ try{ bumpRep(2); }catch(e){} }
@@ -10214,25 +10193,23 @@ function themeSection(redraw){
 
 /* ---------- 🌦 YAŞAYAN DÜNYA: rastgele olaylar ---------- */
 const EVENTS={
-  elektrik:{ic:"⚡",t:"Elektrik kesintisi",d:"Ünitelerin çoğu durdu; tedaviler çok yavaş. Jeneratörü çalıştırmak için 3 sorudan 2'sini bil.",dur:6,quiz:{mods:["steril","asistan"],n:3,need:2}},
-  grip:{ic:"🤧",t:"Grip salgını",d:"Kliniğe her zamankinden çok hasta geliyor; ödemeler %20 daha yüksek.",dur:10},
-  denetim:{ic:"📋",t:"Bakanlık denetimi",d:"Müfettiş sterilizasyon kurallarını soruyor. 5 sorudan en az 4'ünü doğru cevapla.",dur:8,quiz:{mods:["steril"],n:5,need:4}},
-  unlu:{ic:"🌟",t:"Ünlü hasta",d:"Ünlü bir hasta randevu aldı! Tedavi edilirse büyük ödeme ve itibar getirir.",dur:8},
-  okul:{ic:"🏫",t:"Okul tarama günü",d:"Yakındaki okuldan öğrenciler diş taramasına geldi; çocuk hastalar çoğunlukta.",dur:5}
+  grip:{ic:"🤧",t:"Grip salgını",d:"Kliniğe her zamankinden çok hasta geliyor; ödemeler %20 daha yüksek.",dur:10,quiz:{mods:["steril","asistan"],n:3,need:2}},
+  unlu:{ic:"🌟",t:"Ünlü hasta",d:"Ünlü bir hasta randevu aldı! Tedavi edilirse büyük ödeme ve itibar getirir.",dur:8,quiz:{mods:null,n:3,need:2}},
+  okul:{ic:"🏫",t:"Okul tarama günü",d:"Yakındaki okuldan öğrenciler diş taramasına geldi; çocuk hastalar çoğunlukta.",dur:5,quiz:{mods:["pedo"],n:3,need:2}}
 };
-function evState(){ const c=S.clinic; if(!c.ev) c.ev={cur:null,until:0,next:Date.now()+3*60000,log:[]}; return c.ev; }
+function evState(){ const c=S.clinic; if(!c.ev) c.ev={cur:null,until:0,next:Date.now()+3*60000,log:[]};
+  /* kaldırılan ya da başka sürümden gelen olay cezasız silinir */
+  if(c.ev.cur&&!Object.prototype.hasOwnProperty.call(EVENTS,c.ev.cur)) Object.assign(c.ev,{cur:null,until:0,solved:false,next:Date.now()+3*60000}); return c.ev; }
 function evCur(){ const E=evState(); if(E.cur && Date.now()>E.until){ evEnd(false); } return E.cur? E : null; }
 function evStart(id){
   const E=evState(), D=EVENTS[id]; if(!D) return;
-  if(id==="elektrik"){ try{ if(facLv("enerji")>0){ toast("⚡ Elektrik kesildi ama güneş santralin kliniği besledi!"); E.next=Date.now()+6*60000; save(); return; } }catch(e){} }
-  E.bannerDismissed=false; E.cur=id; E.until=Date.now()+D.dur*60000; E.solved=false;
-  try{ sfx(id==="elektrik"||id==="denetim"?"bad":"up"); }catch(e){}
+  E.bannerDismissed=false; E.cur=id; E.until=Date.now()+D.dur*60000; E.solved=false; E.uz=0; E.od=0;
+  try{ sfx("up"); }catch(e){}
   toast(`${D.ic} ${D.t}!`); save();
 }
 function evEnd(win){
-  const E=evState(); if(!E.cur) return; const D=EVENTS[E.cur];
-  if(E.cur==="denetim" && !E.solved && !win){ try{ bumpRep(-3); }catch(e){} toast("📋 Denetim tamamlanamadı; itibar düştü."); }
-  E.log=[{id:E.cur,at:Date.now(),win:!!win}].concat(E.log||[]).slice(0,10);
+  const E=evState(); if(!E.cur) return;
+  E.log=[{id:E.cur,at:Date.now(),win:!!(win||E.solved)}].concat(E.log||[]).slice(0,10);
   E.cur=null; E.until=0; E.next=Date.now()+(5+Math.random()*6)*60000; save();
 }
 function evTick(draw){
@@ -10245,14 +10222,15 @@ function evTick(draw){
 function clinicHasBuilding(){ return Number(S.clinic.buildTier)>=1 && Number(S.clinic.landTier)>=0; }
 let EV_T=null;
 function evLoop(draw){ if(EV_T) clearInterval(EV_T); EV_T=setInterval(()=>{ if(!document.querySelector(".iso-wrap")){ clearInterval(EV_T); EV_T=null; return; } evTick(draw); },30000); cleanups.push(()=>{ if(EV_T){ clearInterval(EV_T); EV_T=null; } }); }
+function evUzat(E){ if(E.uz) return; E.uz=1; E.until=Math.max(E.until,Date.now()+3*60000); }
 function evQuiz(draw){
   const E=evState(), id=E.cur, D=EVENTS[id]; if(!D||!D.quiz) return;
-  E.until=Math.max(E.until,Date.now()+3*60000);
+  evUzat(E);
   const qs=olaySorulari(D);
   if(qs.length<D.quiz.n){ toast("Bu olay için yeterli soru yok."); return; }
   let i=0, ok=0; const body=h("div",{class:"mini-body"});
   const show=()=>{ if(i>=qs.length){
-      const {win,gec}=olaySonuc(id,D,ok), msg= gec? "Olay sona erdi." : id==="elektrik"? (win? "Jeneratör çalıştı, klinik normale döndü!" : "Jeneratör çalışmadı; kesinti sürüyor.") : win? "Denetimden tam not! +250 🪙, itibar arttı." : "Eksikler bulundu; itibar düştü.";
+      const {win,gec,coins}=olaySonuc(id,D,ok), msg= gec? "Olay sona erdi." : win? "Olay tamamlandı!"+(coins?` +${coins} 🪙`:"") : "Bu kez olmadı; olay sürerken yeniden deneyebilirsin.";
       try{ win? (confetti(50),sfx("up")) : sfx("bad"); }catch(e){}
       body.replaceChildren(h("div",{class:"mini-res"}, h("div",{class:"mini-score"+(win?" good":" bad")},`${ok}/${qs.length}`), h("p",null,msg)));
       draw&&draw(); return; }
@@ -10269,7 +10247,7 @@ function evBanner(draw){
     h("span",{class:"ev-copy"},h("b",null,D.t),h("span",{class:"small"},D.d)),
     h("span",{class:"ev-time"},`⏱ ${left} dk`));
   if(D.quiz) return h("section",{class:"panel ev-card ev-"+id}, info,
-    !E.solved? h("button",{class:"btn",onclick:()=>evQuiz(draw)}, id==="elektrik"? "⚡ Jeneratörü çalıştır" : "📋 Denetime başla") : null);
+    !E.solved? h("button",{class:"btn",onclick:()=>evQuiz(draw)}, D.quiz.n+" soruyu çöz") : null);
   info.append(h("span",{"aria-hidden":"true",class:"ev-close"},"×"));
   return h("button",{type:"button",class:"panel ev-card ev-dismiss ev-"+id,
     "aria-label":D.t+". "+D.d+" Bildirimi kapat.",
@@ -10290,7 +10268,7 @@ function seasonReward(n){
   if(n%10===0){ const ay=Number(String((S.prog&&S.prog.season&&S.prog.season.id)||seasonId()).slice(5))||1; return {k:"title",v:TITLES[((ay-1)%3)*3+Math.min(2,Math.floor(n/10)-1)],ic:"🎖",t:"Unvan"}; }   /* üç ayda bir dönen unvan üçlüsü */
   if(n%5===0){ const rare=["akvaryum","heykel","gulkemer","vitrin","golet","cardak"]; const d=rare[(n/5-1)%rare.length]; return {k:"decor",v:d,ic:"🎁",t:"Nadir dekor"}; }
   if(n%3===0) return {k:"xp",v:120+n*10,ic:"⭐",t:"XP"};
-  return {k:"coins",v:150+n*25,ic:"🪙",t:"Jeton"};
+  return {k:"coins",v:(150+n*25)*EKO.sezon,ic:"🪙",t:"Jeton"};
 }
 function seasonId(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
 function weekIdP(){ const d=new Date(); const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1)); return t.getUTCFullYear()+"-H"+Math.ceil(((t-y0)/86400000+1)/7); }
@@ -10298,14 +10276,15 @@ const WEEKLY=[
   {k:"correct",ic:"✅",t:"150 doğru cevap ver",goal:150,coins:400},
   {k:"patient",ic:"🦷",t:"60 hasta tedavi et",goal:60,coins:350},
   {k:"mini",ic:"🧰",t:"6 mini oyun oyna",goal:6,coins:300},
-  {k:"event",ic:"🎲",t:"2 olayı başarıyla çöz",goal:2,coins:300},
+  {k:"event",ic:"🎲",t:"2 konsültasyon ya da olay tamamla",goal:2,coins:300},
   {k:"research",ic:"🔬",t:"1 araştırma tamamla",goal:1,coins:250},
   {k:"foreign",ic:"🌍",t:"Mavi Liman'da 15 yabancı hasta tedavi et",goal:15,coins:500,req:"liman"}];
+WEEKLY.forEach(q=>{ q.coins*=EKO.hafta; });
 const ACHS=[
   {id:"p100",ic:"🦷",t:"İlk 100 hasta",k:"patient",goal:100},{id:"p500",ic:"🦷",t:"500 hasta",k:"patient",goal:500},{id:"p2000",ic:"👑",t:"2.000 hasta",k:"patient",goal:2000},
   {id:"c500",ic:"✅",t:"500 doğru cevap",k:"correct",goal:500},{id:"c2000",ic:"🧠",t:"2.000 doğru cevap",k:"correct",goal:2000},
   {id:"m20",ic:"🧰",t:"20 mini oyun",k:"mini",goal:20},{id:"m80",ic:"🎯",t:"10 kez %80 üstü",k:"mini80",goal:10},
-  {id:"e5",ic:"🎲",t:"5 olay çöz",k:"event",goal:5},{id:"r6",ic:"🔬",t:"6 araştırma",k:"research",goal:6},{id:"r24",ic:"🏛",t:"Tüm araştırma ağacı",k:"research",goal:24},
+  {id:"e5",ic:"🎲",t:"5 konsültasyon ya da olay tamamla",k:"event",goal:5},{id:"r6",ic:"🔬",t:"6 araştırma",k:"research",goal:6},{id:"r24",ic:"🏛",t:"Tüm araştırma ağacı",k:"research",goal:24},
   {id:"h5",ic:"👥",t:"5 personel al",k:"hire",goal:5},{id:"br1",ic:"⚓",t:"İlk şubeni aç",k:"branch",goal:1},{id:"f50",ic:"🌍",t:"50 yabancı hasta",k:"foreign",goal:50},{id:"f300",ic:"🛳️",t:"300 yabancı hasta",k:"foreign",goal:300},{id:"s10",ic:"🏅",t:"Sezonda 10. kademe",k:"tier",goal:10},{id:"s30",ic:"🏆",t:"Sezonu tamamla",k:"tier",goal:30}];
 function prog(){ if(!S.prog) S.prog={tot:{},season:{id:seasonId(),sp:0,claimed:{}},week:{id:weekIdP(),c:{},claimed:{}},day:{id:"",pat:0},ach:{}};
   const P2=S.prog;
@@ -10364,7 +10343,7 @@ function seasonSection(redraw){
     h("div",{class:"ss-head"}, h("span",{class:"ss-big"},SN[0]), h("div",null, h("h3",null,SN[1]), h("p",{class:"small muted"},`Kademe ${tier}/${SEASON_TIERS} · ${fmt(sp)} sezon puanı · ${daysLeft} gün kaldı`)),
       unclaimed.length? h("button",{class:"btn sm",onclick:()=>{ unclaimed.forEach(n=>seasonClaim(n)); redraw&&redraw(); }},`🎁 ${unclaimed.length} ödülü al`) : null),
     h("div",{class:"ss-prog"},h("i",{style:{width:pct+"%"}})),
-    h("p",{class:"small muted"},"Sezon puanı: doğru cevap 2 · tedavi edilen hasta 1 (günde en çok 120) · mini oyun 15 (+10 %80 üstü) · çözülen olay 25 · araştırma 30 · personel 10 · haftalık görev 60."),
+    h("p",{class:"small muted"},"Sezon puanı: doğru cevap 2 · tedavi edilen hasta 1 (günde en çok 120) · mini oyun 15 (+10 %80 üstü) · konsültasyon ya da klinik olayı 25 (günde en çok 4) · araştırma 30 · personel 10 · haftalık görev 60."),
     track,
     S.title? h("p",{class:"small"},`🎖 Unvanın: ${S.title}`) : null,
     h("details",{class:"ss-acc",open:true}, h("summary",null,"📋 Haftalık görevler"), h("div",{class:"wq-list"},wk)),
@@ -10402,7 +10381,7 @@ const CAREER=[
  {rank:"Kıdemli asistan",t:"Cerrahi ve implant",ic:"🦴",
   intro:"Cerrahide steril alan bozulursa her şey baştan başlar. Beklenmedik durumlara da hazırlıklı ol; klinikte her gün bir sürpriz çıkar.",
   outro:"Soğukkanlılığın etkileyici! Protez laboratuvarı seni bekliyor.",
-  obj:[{k:"mod",mods:["cer"],n:20,t:"Cerrahiden 20 doğru cevap"},{k:"tot",key:"event",n:1,t:"1 klinik olayını başarıyla çöz"}],
+  obj:[{k:"mod",mods:["cer"],n:20,t:"Cerrahiden 20 doğru cevap"},{k:"tot",key:"event",n:1,t:"1 konsültasyon ya da klinik olayı tamamla"}],
   exam:{mods:["cer"],n:6}},
  {rank:"Kıdemli asistan",t:"Protez ve ölçü",ic:"🧪",
   intro:"Ölçü ne kadar iyiyse protez o kadar iyi oturur. Bu arada kliniğin büyüdü; hastalarına iyi bakmaya devam et.",
@@ -10428,7 +10407,7 @@ function objDone(o){ return objVal(o)>=objGoal(o); }
 function careerGo(o){
   if(o.k==="mod"){ document.querySelectorAll(".mini-modal").forEach(m=>m.remove()); start("quiz",{mods:o.mods}); return; }
   if(o.k==="mini"){ const g=(MINI_GAMES.find(x=>x.k===o.game)||{}).fn; if(g){ document.querySelectorAll(".mini-modal").forEach(m=>m.remove()); g(); } return; }
-  const hint={hire:"Klinik ekranındaki 👥 Personel bölümünden personel alabilirsin.",research:"Klinikteki 📈 Gelişim bölümünün Araştırma kısmından bir araştırma tamamla.",event:"Klinik ekranı açıkken rastgele olaylar çıkar; olay kartındaki soruları çöz.",patient:"Kliniğin açıkken hastalar kendiliğinden tedavi olur."};
+  const hint={hire:"Klinik ekranındaki 👥 Personel bölümünden personel alabilirsin.",research:"Klinikteki 📈 Gelişim bölümünün Araştırma kısmından bir araştırma tamamla.",event:"Klinikte konsültasyonu en az 2 doğruyla bitir ya da çıkan bir olayın sorularını çöz.",patient:"Kliniğin açıkken hastalar kendiliğinden tedavi olur."};
   toast(o.k==="tier"? "Sezon puanı topla: soru çöz, mini oyun oyna." : (hint[o.key]||"Klinikte devam et."));
 }
 function careerExam(redraw){
@@ -10691,7 +10670,7 @@ function openSettings(){
         DEMO? h("button",{class:"btn soft sm",onclick:exitDemo},"Demodan çık") : h("button",{class:"btn soft sm",onclick:()=>{ try{localStorage.setItem("tepsi.mode","demo");}catch(e){} location.reload(); }},"🧪 Demo modunu aç")),
 
       h("div",{class:"row",style:{justifyContent:"space-between",marginTop:"16px"}},
-        h("button",{class:"btn ghost",onclick:()=>{ close(); ask("İlerleme sıfırlansın mı?","Puan, jeton, satın alınanlar, rozetler ve tekrar listen bu cihazdan silinir; sınıf tablosundaki satırın da kaldırılır. Takma adın kalır.","Sıfırla",()=>{ const keepNick=S.nick; S=freshProfile(); S.nick=keepNick; SEL=new Set(S.sel); save(); applyTheme(); removeFromBoard(); home(); }); }},"İlerlemeyi sıfırla"),
+        h("button",{class:"btn ghost",onclick:()=>{ close(); ask("İlerleme sıfırlansın mı?","Puan, jeton, satın alınanlar, rozetler ve tekrar listen bu cihazdan silinir; sınıf tablosundaki satırın da kaldırılır. Takma adın kalır.","Sıfırla",()=>{ const keepNick=S.nick; S=freshProfile(); S.nick=keepNick; insFarkKur(); SEL=new Set(S.sel); save(); applyTheme(); removeFromBoard(); home(); }); }},"İlerlemeyi sıfırla"),
         h("button",{class:"btn",onclick:()=>{ const was=S.onBoard; const nn=inp.value.trim().slice(0,24);
           if(FB.want && accSaved() && nn && nn!==S.nick){ S.onBoard=chk.checked; save(); close(); renameAccount(nn); return; }
           if(!(FB.want && accSaved())) S.nick=nn; S.onBoard=chk.checked; save(); if(was && !S.onBoard) removeFromBoard(); else pushBoard(); close(); home(); }},"Kaydet"))));
@@ -11115,17 +11094,17 @@ function finish(g){
   cleanup();
   const score = Math.max(0, Math.round(g.score));
   const before = levelOf(S.xp);
-  let coins = score>0 ? Math.max(1, Math.round(score/20)) : 0; const doubled = S.doubleNext && coins>0;
+  let coins = score>0 ? Math.max(1, Math.round(score*EKO.oyun/20)) : 0; const doubled = S.doubleNext && coins>0;
   if(doubled){ coins*=2; S.doubleNext=false; }
   S.xp += score; S.games++; S.coins += coins; resetDaily(); S.daily.gameCoins=(S.daily.gameCoins||0)+coins; leagueAdd(score/10);
   const after = levelOf(S.xp);
   const lvUp = after.i>before.i;
-  const levelBonus = lvUp ? 25 + after.i*5 : 0;
+  const levelBonus = lvUp ? (25 + after.i*5)*EKO.oyun : 0;
   if(levelBonus) S.coins += levelBonus;
   addDailyProgress(g);
   resetDaily();
   S.daily.contestScore=(S.daily.contestScore||0)+Math.round(score*1.25); S.daily.contestGames=(S.daily.contestGames||0)+1;
-  const contestBonus=score>0?Math.max(0,Math.min(40,Math.round(score/40),150-(S.daily.contestCoins||0))):0;
+  const contestBonus=score>0?Math.max(0,Math.min(40*EKO.oyun,Math.round(score*EKO.oyun/40),150*EKO.oyun-(S.daily.contestCoins||0))):0;
   if(contestBonus){S.coins+=contestBonus;S.daily.contestCoins=(S.daily.contestCoins||0)+contestBonus;}
   const bkey = g.weak||g.yarim ? null : g.mode;   // yarıda bırakılan oyun rekor sayılmaz
   const isBest = bkey && score>0 && (S.bests[bkey]==null || score>S.bests[bkey]);
@@ -11336,13 +11315,13 @@ finish=function(g){
 
 /* ---------- Aşama 2 · 7 günlük giriş takvimi ---------- */
 const ID_LOGIN=[
-  {ic:"🪙",t:"50",f:()=>{ S.coins+=50; return "50 jeton"; }},
+  {ic:"🪙",t:String(50*EKO.giris),f:()=>{ S.coins+=50*EKO.giris; return 50*EKO.giris+" jeton"; }},
   {ic:"💡",t:"2 ipucu",f:()=>{ S.inv.hint=(S.inv.hint||0)+2; return "2 bedava ipucu"; }},
-  {ic:"🪙",t:"100",f:()=>{ S.coins+=100; return "100 jeton"; }},
-  {ic:"🃏",t:"2 kart",f:()=>{ S.coins+=40; return "40 jeton"+idGiftCards(2); }},
-  {ic:"💰",t:"150",f:()=>{ S.coins+=150; return "150 jeton"; }},
+  {ic:"🪙",t:String(100*EKO.giris),f:()=>{ S.coins+=100*EKO.giris; return 100*EKO.giris+" jeton"; }},
+  {ic:"🃏",t:"2 kart",f:()=>{ S.coins+=40*EKO.giris; return 40*EKO.giris+" jeton"+idGiftCards(2); }},
+  {ic:"💰",t:String(150*EKO.giris),f:()=>{ S.coins+=150*EKO.giris; return 150*EKO.giris+" jeton"; }},
   {ic:"🛡️",t:"Kalkan",f:()=>{ S.inv.shield=(S.inv.shield||0)+1; S.inv.half=(S.inv.half||0)+1; return "seri kalkanı + yarı yarıya"; }},
-  {ic:"🎁",t:"Büyük",f:()=>{ S.coins+=300; return "300 jeton"+idGiftCards(3); }}
+  {ic:"🎁",t:"Büyük",f:()=>{ S.coins+=300*EKO.giris; return 300*EKO.giris+" jeton"+idGiftCards(3); }}
 ];
 function idLoginInfo(){
   const L=idS().login, today=idDayStr(0), y=idDayStr(-1);
@@ -11434,8 +11413,8 @@ profileScreen=function(){
 
 /* ==================== IDLE+ · lig, ekonomi, görsel soru tipleri ==================== */
 
-/* ---------- Ekonomi: günlük tahsilat sınırı klinikle büyür (3 saatlik net gelir kadar) ---------- */
-const ID_CAP_HOURS=3;
+/* ---------- Ekonomi: günlük tahsilat sınırı klinikle büyür (EKO.sinir.saat saatlik net gelir kadar) ---------- */
+const ID_CAP_HOURS=EKO.sinir.saat;
 const _idCap2=clinicDailyCap;
 clinicDailyCap=function(){ let extra=0; try{ if(clinicHasBuilding()) extra=Math.floor(ID_CAP_HOURS*Math.max(0,clinicNetPerHour())); }catch(e){} return _idCap2()+extra; };
 
@@ -11706,6 +11685,7 @@ const ID_CH=[
   {t:"Gümüş sandık",c:"#c9d3da",d:"#5f6f7a",min:60, coins:[100,180],cards:2},
   {t:"Altın sandık",c:"#f6c945",d:"#a87608",min:180,coins:[250,400],cards:3}
 ];
+ID_CH.forEach(c=>{ c.coins=c.coins.map(n=>n*EKO.sandik); });
 const ID_CH_SLOTS=4, ID_CH_MODES=new Set(["quiz","gorsel","exam"]);
 (function(){ const css=`
 .id-chests{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
@@ -12042,6 +12022,7 @@ refreshBoard=function(){ const r=_idRbBoss.apply(this,arguments); try{ const el=
    ★ %20 · ★★ %45 · ★★★ %75. Yıldız başına bir kerelik jeton + kalıcı +%1 klinik geliri.
    ================================================================================== */
 const ID_MT=[{p:.20,t:"Bronz",c:"#c98a4b",r:100},{p:.45,t:"Gümüş",c:"#8d9ba5",r:250},{p:.75,t:"Altın",c:"#e0a800",r:600}];
+ID_MT.forEach(T=>{ T.r*=EKO.ustalik; });
 BADGES.push({id:"master",t:"Konu ustası",d:"Bir bölümde altın ustalığa (%75) ulaş"});
 const ID_MT_POOL={};
 SECTIONS.forEach(sc=>{ const set=new Set(sc.mods); ID_MT_POOL[sc.id]=P.mcq.filter(x=>set.has(x.m)).map(x=>x.id).concat(P.img.filter(x=>set.has(x.m)).map(x=>x.id)); });
@@ -12147,7 +12128,7 @@ setTimeout(()=>{ try{ idMtCheck(true); }catch(e){} },1500);
 
 /* ==================== IDLE+ · Aşama 8: maskot Dişçik ====================
    Ruh hali: bugünkü çalışma + seri. Evrim: toplam doğru (0 / 100 / 400 / 1000).
-   Her gün: "Biliyor muydun?" bilgisi, sevme (+5 jeton), günün sorusu (+25 jeton).
+   Her gün: "Biliyor muydun?" bilgisi, sevme (+5 jeton), günün sorusu.
    ======================================================================== */
 const ID_PET_ST=[{n:"Bebek Dişçik",at:0},{n:"Öğrenci Dişçik",at:100},{n:"Asistan Dişçik",at:400},{n:"Usta Dişçik",at:1000}];
 function idPet(){ const I=idS(); const P0=I.pet||(I.pet={}); const d=idDayStr(0); if(P0.day!==d){ P0.day=d; P0.petted=false; P0.dq=null; P0.tip=0; } return P0; }
@@ -12260,7 +12241,7 @@ function idPetRow(){
     h("div",{class:"nm"}, h("b",null,S0.n), nx? h("span",{class:"id-pet-bar",title:`${nx.n} için ${fmt(nx.at-(S.correct||0))} doğru`}, h("i",{style:{width:pct+"%"}})) : h("span",null,"👑 son aşama"), nx? h("span",null,`${nx.n}: ${fmt(Math.max(0,nx.at-(S.correct||0)))} doğru`) : null),
     bub,
     h("div",{class:"id-pet-btns"},
-      h("button",{class:"btn sm"+(dqDone?" ghost":""),disabled:dqDone,onclick:()=>idDailyQ(idRefresh)}, dqDone? (P0.dq.ok?"✅ Günün sorusu":"☑️ Günün sorusu") : "📅 Günün sorusu (+25)"),
+      h("button",{class:"btn sm"+(dqDone?" ghost":""),disabled:dqDone,onclick:()=>idDailyQ(idRefresh)}, dqDone? (P0.dq.ok?"✅ Günün sorusu":"☑️ Günün sorusu") : `📅 Günün sorusu (+${25*EKO.durak})`),
       petBtn)));
 }
 /* evrim kutlaması */
@@ -12529,6 +12510,13 @@ function brSheet(after){
 /* klinik ekranına konum düğmesi */
 function brChip(){ const C=brCity(); return h("button",{class:"br-chip",title:"Şubeler",onclick:()=>brSheet()}, `${C.ic} ${C.t} ▾`); }
 try{ brState(); if(S.clinic && !S.clinic.city) S.clinic.city=brCur(); limanIce(S); brShare(); }catch(e){}
+/* İNŞAAT FARKI: aşamaları eski fiyattan alan oyuncuya fark bir kez geri verilir. İşaret S kökündedir: jetonla birlikte bulutta taşınır, prestij silmez.
+   Devirle ("Hazır şube") bedava gelen aşamalar düşülür. {n:0} = hakkı yok ya da aldı, bekle:1 = penceresi açılacak */
+function insFarkHesap(){ if(DEMO) return 0; const B=brState(), P2=S.prestige||{}, bedava=P2.count>1? 2*(((P2.perks||{}).start)||0) : 0; let n=0;
+  Object.keys(CITIES).forEach(id=>{ const c=brClinicOf(id); if(!c) return; const son=Math.min(CLINIC_BUILDS.length,Number(c.buildTier)||0); for(let i=id==="ana"?Math.max(1,bedava):1;i<son;i++){ const t=CLINIC_BUILDS[i]; n+=Math.max(0,(t.eski||t.price)-t.price); } }); return n; }
+function insFarkKur(){ if(S.insFark&&typeof S.insFark==="object") return; let n=0; try{ n=insFarkHesap(); }catch(e){} S.insFark=n>0?{n,bekle:1}:{n:0}; }
+function insFarkAl(){ const f=S.insFark; if(!f||!f.bekle) return 0; delete f.bekle; f.t=Date.now(); S.coins+=f.n; save(); try{ pushBoard(); }catch(e){} return f.n; }
+insFarkKur();
 function facSync(){ try{ const cur=brCur(); if(!S.facCity){ S.facCity="ana"; } if(S.facCity!==cur){ const old=brState().store[S.facCity]; if(old && !old._fac){ old._fac=S.fac||{}; old._facExp=!!S.facExp; } S.fac={}; S.facExp=false; S.facCity=cur; } facApply(cur); }catch(e){ console.warn(e); } }
 facSync();
 
@@ -13207,7 +13195,7 @@ const API={
 Object.assign(API,{ CITY, CITIES, CITY_MODELS, GIFT:{bedel:GIFT_COST,giden:GIFT_GET,gunde:GIFT_SEND_DAY} }); Object.defineProperty(API,"iskeleyeGit",{get:()=>k52VisitPier,set:v=>{k52VisitPier=!!v;}});
 /*KOPRU:klinik*/
 Object.assign(KOPRU_FN,{ clinicMain:[()=>clinicMain,f=>{clinicMain=f;}], renderClinicIso:[()=>renderClinicIso,f=>{renderClinicIso=f;}], evTick:[()=>evTick,f=>{evTick=f;}], evLoop:[()=>evLoop,f=>{evLoop=f;}], evQuiz:[()=>evQuiz,f=>{evQuiz=f;}],
-  openCase:[()=>openCase,f=>{openCase=f;}], openConsultCase:[()=>openConsultCase,f=>{openConsultCase=f;}], openLimanTourCase:[()=>openLimanTourCase,f=>{openLimanTourCase=f;}], openClinicAudit:[()=>openClinicAudit,f=>{openClinicAudit=f;}], openChairAssist:[()=>openChairAssist,f=>{openChairAssist=f;}],
+  openCase:[()=>openCase,f=>{openCase=f;}], openConsultCase:[()=>openConsultCase,f=>{openConsultCase=f;}], openLimanTourCase:[()=>openLimanTourCase,f=>{openLimanTourCase=f;}], openChairAssist:[()=>openChairAssist,f=>{openChairAssist=f;}],
   itemGuideQuiz:[()=>itemGuideQuiz,f=>{itemGuideQuiz=f;}], dirtCleanQuiz:[()=>dirtCleanQuiz,f=>{dirtCleanQuiz=f;}], staffHire:[()=>staffHire,f=>{staffHire=f;}], staffTrain:[()=>staffTrain,f=>{staffTrain=f;}], staffFire:[()=>staffFire,f=>{staffFire=f;}],
   mgrHire:[()=>mgrHire,f=>{mgrHire=f;}], upBuy:[()=>upBuy,f=>{upBuy=f;}], resBuy:[()=>resBuy,f=>{resBuy=f;}], themeBuy:[()=>themeBuy,f=>{themeBuy=f;}], themeClear:[()=>themeClear,f=>{themeClear=f;}],
   facilityAction:[()=>facilityAction,f=>{facilityAction=f;}], facilityModal:[()=>facilityModal,f=>{facilityModal=f;}], expandModal:[()=>expandModal,f=>{expandModal=f;}], prestigeDo:[()=>prestigeDo,f=>{prestigeDo=f;}], prestigeAsk:[()=>prestigeAsk,f=>{prestigeAsk=f;}],
@@ -13221,8 +13209,8 @@ Object.entries({ clinicRawPerHour:()=>clinicRawPerHour, autoIncomeMult:()=>autoI
   themeState:()=>themeState, avatarLook:()=>avatarLook, evState:()=>evState, evCur:()=>evCur, evEnd:()=>evEnd, facState:()=>facState, facLv:()=>facLv, facS:()=>facS, facStatusText:()=>facStatusText, facNeedRk:()=>facNeedRk, facProdAmount:()=>facProdAmount, facCityInfo:()=>facCityInfo, facMaintOk:()=>facMaintOk, facIncomeBonus:()=>facIncomeBonus,
   caseMaxQ:()=>caseMaxQ, caseDay:()=>caseDay, techGuideFor:()=>techGuideFor, recUpAmb:()=>recUpAmb, idPrQ:()=>idPrQ, progTrack:()=>progTrack, brCity:()=>brCity, brCruiseDay:()=>brCruiseDay, clinicRepair:()=>clinicRepair, bumpRep:()=>bumpRep,
 }).forEach(([ad,al])=>{ if(!(ad in KOPRU_FN)) Object.defineProperty(API,ad,{configurable:true,enumerable:true,get:al,set(){}}); });   // başka bir modül aynı adı yazılabilir olarak eklerse onunki geçerli olur
-Object.assign(API,{ ISO, ISO_ROOMS, ROOM_DEF, ROOM_MIN, ROOM_MAX, ISO_ITEM, ITEM_LV_NAMES, ITEM_LV_COST, ITEM_LV_RANK, ITEM_LV_MULT, CLINIC_SKILLS, CLINIC_SKILL_BY_MODULE, REC_UP, REC_BY, FAC, FAC_BY, FAC_W, FAC_D, FAC_MAINT_H, FAC_PROD_CAP_H, ROOM_COLORS, CAMPUS_AREA,
-  STAFF_ROLES, STAFF_DEPTS, STAFF_DEPT_MOD, STAFF_GROUPS, STAFF_LV_NAMES, STAFF_LV_MULT, STAFF_NAMES, AUTO_ROOMS, UP_DEF, RES_BRANCHES, RES_NODES, THEMES, FLOOR_STYLES, AV_TOPS, AV_HAIR, EVENTS, ID_PERKS, ID_PR_BUILD, ID_PR_INV, ID_PR_Q, CONSULT_CASES, LIMAN_TOUR_CASES, CASE_EVERY });
+Object.assign(API,{ ISO, ISO_ROOMS, ODA_LISTE, ODA_BIRLES, ROOM_DEF, ROOM_MIN, ROOM_MAX, ISO_ITEM, ITEM_LV_NAMES, ITEM_LV_COST, ITEM_LV_RANK, ITEM_LV_MULT, CLINIC_SKILLS, CLINIC_SKILL_BY_MODULE, REC_UP, REC_BY, FAC, FAC_BY, FAC_W, FAC_D, FAC_MAINT_H, FAC_PROD_CAP_H, ROOM_COLORS, CAMPUS_AREA,
+  STAFF_ROLES, STAFF_DEPTS, STAFF_DEPT_MOD, STAFF_GROUPS, STAFF_LV_NAMES, STAFF_LV_MULT, STAFF_NAMES, AUTO_ROOMS, UP_DEF, RES_BRANCHES, RES_NODES, THEMES, FLOOR_STYLES, AV_TOPS, AV_HAIR, EVENTS, ID_PERKS, ID_PR_BUILD, ID_PR_INV, ID_PR_Q, CONSULT_CASES, LIMAN_TOUR_CASES, CASE_EVERY, EKO });
 /*KOPRU:sinif*/ Object.assign(KOPRU_FN,{ visitClinic:[()=>visitClinic,f=>{visitClinic=f;}], botSnap:[()=>botSnap,f=>{botSnap=f;}], teacherScreen:[()=>teacherScreen,f=>{teacherScreen=f;}], openTeacherBoardQ:[()=>openTeacherBoardQ,f=>{openTeacherBoardQ=f;}],
   fbTeacherFetch:[()=>fbTeacherFetch,f=>{fbTeacherFetch=f;}], fbBoot:[()=>fbBoot,f=>{fbBoot=f;}], fbLogout:[()=>fbLogout,f=>{fbLogout=f;}],
   socialState:[()=>socialState,f=>{socialState=f;}], socialSend:[()=>socialSend,f=>{socialSend=f;}], socialScan:[()=>socialScan,f=>{socialScan=f;}] });
@@ -13232,10 +13220,10 @@ Object.assign(API,{ SOSYAL:{bedel:GIFT_COST,deger:GIFT_GET,gunde:GIFT_SEND_DAY,a
   /* seçilmeyen kopya: özeti ve ona dönme */
   yedekBilgi(){ const s=yedekOku(); return s? kayitOzet(s) : null; }, yedekDon:()=>yedekDon(),
   /* bulut durumu yalnız okunur */
-  bulutDurum(){ let a=null; try{ a=JSON.parse(localStorage.getItem("tepsi.acc")||"null"); }catch(e){} return {istek:!!FB.want,hazir:!!FB.ready,hata:FB.err||null,son:FB.lastPush||0,ad:a&&a.nick||null,satir:fbRowsAt||0}; },
+  bulutDurum(){ let a=null; try{ a=JSON.parse(localStorage.getItem("tepsi.acc")||"null"); }catch(e){} return {istek:!!FB.want,hazir:!!FB.ready,hata:FB.err||null,son:FB.lastPush||0,esit:!!FB.acc,ad:a&&a.nick||null,satir:fbRowsAt||0}; },
   /* eski "İlerlemeyi sıfırla" düğmesinin yaptığı işin aynısı */
-  sifirla(){ const keepNick=S.nick; S=freshProfile(); S.nick=keepNick; SEL=new Set(S.sel); save(); applyTheme(); removeFromBoard(); } });
-/*KOPRU:minioyun*/ Object.assign(KOPRU_FN,{miniState:[()=>miniState,f=>{miniState=f;}],miniReward:[()=>miniReward,f=>{miniReward=f;}],miniResult:[()=>miniResult,f=>{miniResult=f;}],miniSection:[()=>miniSection,f=>{miniSection=f;}],openCase:[()=>openCase,f=>{openCase=f;}],openClinicAudit:[()=>openClinicAudit,f=>{openClinicAudit=f;}],openChairAssist:[()=>openChairAssist,f=>{openChairAssist=f;}],openConsultCase:[()=>openConsultCase,f=>{openConsultCase=f;}],openLimanTourCase:[()=>openLimanTourCase,f=>{openLimanTourCase=f;}],guestInternQuiz:[()=>guestInternQuiz,f=>{guestInternQuiz=f;}],itemGuideQuiz:[()=>itemGuideQuiz,f=>{itemGuideQuiz=f;}],evState:[()=>evState,f=>{evState=f;}],evCur:[()=>evCur,f=>{evCur=f;}],evStart:[()=>evStart,f=>{evStart=f;}],evEnd:[()=>evEnd,f=>{evEnd=f;}],evTick:[()=>evTick,f=>{evTick=f;}],evQuiz:[()=>evQuiz,f=>{evQuiz=f;}],evBanner:[()=>evBanner,f=>{evBanner=f;}],k52Main:[()=>k52Main,f=>{k52Main=f;}],k52Today:[()=>k52Today,f=>{k52Today=f;}],k52Quote:[()=>k52Quote,f=>{k52Quote=f;}],k52Send:[()=>k52Send,f=>{k52Send=f;}],k52Collect:[()=>k52Collect,f=>{k52Collect=f;}],k52Upgrade:[()=>k52Upgrade,f=>{k52Upgrade=f;}],k52Claim:[()=>k52Claim,f=>{k52Claim=f;}],k52Win:[()=>k52Win,f=>{k52Win=f;}],k52Shift:[()=>k52Shift,f=>{k52Shift=f;}],k52SeaStatus:[()=>k52SeaStatus,f=>{k52SeaStatus=f;}],k52CityTier:[()=>k52CityTier,f=>{k52CityTier=f;}],k52Duration:[()=>k52Duration,f=>{k52Duration=f;}],k52Icon:[()=>k52Icon,f=>{k52Icon=f;}],k52Artwork:[()=>k52Artwork,f=>{k52Artwork=f;}],socialSend:[()=>socialSend,f=>{socialSend=f;}],progTrack:[()=>progTrack,f=>{progTrack=f;}],bumpRep:[()=>bumpRep,f=>{bumpRep=f;}],leagueAdd:[()=>leagueAdd,f=>{leagueAdd=f;}],clinicActivity:[()=>clinicActivity,f=>{clinicActivity=f;}],dirtSet:[()=>dirtSet,f=>{dirtSet=f;}],careerSnap:[()=>careerSnap,f=>{careerSnap=f;}],checkBadges:[()=>checkBadges,f=>{checkBadges=f;}],facLv:[()=>facLv,f=>{facLv=f;}],caseIcon:[()=>caseIcon,f=>{caseIcon=f;}],newCase:[()=>newCase,f=>{newCase=f;}],clinicRepBase_:[()=>clinicRepBase_,f=>{clinicRepBase_=f;}],webglOK:[()=>webglOK,f=>{webglOK=f;}]}); Object.assign(API,{EVENTS,MINI_TRAY,MINI_STER,MINI_HAND,MINI_MIX,MINI_WASTE,FDI_NAMES_ADULT,FDI_NAMES_KID,FDI_QUAD,CLINIC_AUDITS,CHAIR_ASSISTS,CONSULT_CASES,LIMAN_TOUR_CASES,K52_ROUTES,K52_UP,K52_TOWN,IMG_BY_LABEL,DIFF_COIN,FAC_BY,FAC_MAINT_H,PNAMES_F,k52IskeleyeBak:()=>{ k52VisitPier=true; }, denetimSonuc,asistSonuc,cihazSorulari,cihazSonuc,konsulBasla,konsulSonuc,turSonuc,stajSoru,stajSonuc,vakaSonuc,olaySorulari,olaySonuc,kariyerSorulari,kariyerSonuc,receteSorulari,receteSonuc,gunSorusu,gunSonuc,idSorulari,odaEksik,odaDestek,recSenaryo,PNAMES_F,CLINIC_ITEM_ART,k52ShiftHome:()=>shiftHome()});
+  sifirla(){ const keepNick=S.nick; S=freshProfile(); S.nick=keepNick; insFarkKur(); SEL=new Set(S.sel); save(); applyTheme(); removeFromBoard(); }, insFarkAl });
+/*KOPRU:minioyun*/ Object.assign(KOPRU_FN,{miniState:[()=>miniState,f=>{miniState=f;}],miniReward:[()=>miniReward,f=>{miniReward=f;}],miniResult:[()=>miniResult,f=>{miniResult=f;}],miniSection:[()=>miniSection,f=>{miniSection=f;}],openCase:[()=>openCase,f=>{openCase=f;}],openChairAssist:[()=>openChairAssist,f=>{openChairAssist=f;}],openConsultCase:[()=>openConsultCase,f=>{openConsultCase=f;}],openLimanTourCase:[()=>openLimanTourCase,f=>{openLimanTourCase=f;}],guestInternQuiz:[()=>guestInternQuiz,f=>{guestInternQuiz=f;}],itemGuideQuiz:[()=>itemGuideQuiz,f=>{itemGuideQuiz=f;}],evState:[()=>evState,f=>{evState=f;}],evCur:[()=>evCur,f=>{evCur=f;}],evStart:[()=>evStart,f=>{evStart=f;}],evEnd:[()=>evEnd,f=>{evEnd=f;}],evTick:[()=>evTick,f=>{evTick=f;}],evQuiz:[()=>evQuiz,f=>{evQuiz=f;}],evBanner:[()=>evBanner,f=>{evBanner=f;}],k52Main:[()=>k52Main,f=>{k52Main=f;}],k52Today:[()=>k52Today,f=>{k52Today=f;}],k52Quote:[()=>k52Quote,f=>{k52Quote=f;}],k52Send:[()=>k52Send,f=>{k52Send=f;}],k52Collect:[()=>k52Collect,f=>{k52Collect=f;}],k52Upgrade:[()=>k52Upgrade,f=>{k52Upgrade=f;}],k52Claim:[()=>k52Claim,f=>{k52Claim=f;}],k52Win:[()=>k52Win,f=>{k52Win=f;}],k52Shift:[()=>k52Shift,f=>{k52Shift=f;}],k52SeaStatus:[()=>k52SeaStatus,f=>{k52SeaStatus=f;}],k52CityTier:[()=>k52CityTier,f=>{k52CityTier=f;}],k52Duration:[()=>k52Duration,f=>{k52Duration=f;}],k52Icon:[()=>k52Icon,f=>{k52Icon=f;}],k52Artwork:[()=>k52Artwork,f=>{k52Artwork=f;}],socialSend:[()=>socialSend,f=>{socialSend=f;}],progTrack:[()=>progTrack,f=>{progTrack=f;}],bumpRep:[()=>bumpRep,f=>{bumpRep=f;}],leagueAdd:[()=>leagueAdd,f=>{leagueAdd=f;}],clinicActivity:[()=>clinicActivity,f=>{clinicActivity=f;}],dirtSet:[()=>dirtSet,f=>{dirtSet=f;}],careerSnap:[()=>careerSnap,f=>{careerSnap=f;}],checkBadges:[()=>checkBadges,f=>{checkBadges=f;}],facLv:[()=>facLv,f=>{facLv=f;}],caseIcon:[()=>caseIcon,f=>{caseIcon=f;}],newCase:[()=>newCase,f=>{newCase=f;}],clinicRepBase_:[()=>clinicRepBase_,f=>{clinicRepBase_=f;}],webglOK:[()=>webglOK,f=>{webglOK=f;}]}); Object.assign(API,{EVENTS,MINI_TRAY,MINI_STER,MINI_HAND,MINI_MIX,MINI_WASTE,FDI_NAMES_ADULT,FDI_NAMES_KID,FDI_QUAD,CHAIR_ASSISTS,CONSULT_CASES,LIMAN_TOUR_CASES,K52_ROUTES,K52_UP,K52_TOWN,IMG_BY_LABEL,DIFF_COIN,FAC_BY,FAC_MAINT_H,PNAMES_F,k52IskeleyeBak:()=>{ k52VisitPier=true; }, asistSonuc,olayJetonu,cihazSorulari,cihazSonuc,konsulBasla,konsulSonuc,turSonuc,stajSoru,stajSonuc,vakaSonuc,evUzat,olaySorulari,olaySonuc,kariyerSorulari,kariyerSonuc,receteSorulari,receteSonuc,gunSorusu,gunSonuc,idSorulari,odaEksik,odaDestek,recSenaryo,PNAMES_F,CLINIC_ITEM_ART,k52ShiftHome:()=>shiftHome()});
 /*KOPRU:kitaplik*/ Object.assign(KOPRU_FN,{ checkBadges:[()=>checkBadges,f=>{checkBadges=f;}] });
 Object.keys(KOPRU_FN).forEach(ad=>Object.defineProperty(API,ad,{enumerable:true,get:KOPRU_FN[ad][0],set:KOPRU_FN[ad][1]}));
 Object.defineProperties(API,{

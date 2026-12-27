@@ -6,7 +6,7 @@
    3) Çizimler         aletler, atıklar, eldivenli el, yüzler
    4) Yedi oyun        hands · waste · tray · fdi · xray · mix · steril
    5) Uygulama sayfası TEPSI_UI.uygulama = { gunun(), liste(), ac(k), bolum() }
-   6) Küçük sorular    tek bileşen: denetim, asistanlık, vaka, sınav, reçete ...
+   6) Küçük sorular    tek bileşen: asistanlık, vaka, sınav, reçete ...
    7) Hasta akışı      k52Shift · 8) Gezici klinik  k52Hub
    Ödül ve kayıt kuralları oyun.js'tedir; burası onları çağırır.
    Dosya yüklenmezse ya da bir ekran hata verirse eski pencereler çalışır.
@@ -941,13 +941,6 @@ function bayrak(ad){ const B=BAYRAK_B[ad]; let s=""; if(B) s=B.slice(1).map((r,i
   else if(ad==="İngiltere") s='<rect width="27" height="18" fill="#22408E"/><path d="M0 0l27 18M27 0 0 18" stroke="#fff" stroke-width="4"/><path d="M0 0l27 18M27 0 0 18" stroke="#D0202E" stroke-width="1.400"/><path d="M13.500 0v18M0 9h27" stroke="#fff" stroke-width="6"/><path d="M13.500 0v18M0 9h27" stroke="#D0202E" stroke-width="3.400"/>'; else return null;
   return cizim("0 0 27 18",s,{b:24,g:16,sinif:"ks-bayrak"}); }
 
-/* 1 · klinik denetimi (3B sahnedeki işaret) */
-const DENET_FON={radyo:"klinik",steril:"steril",olcu:"lab"};
-function denetimAc(sc,onDone){
-  dene(()=>A.resetDaily()); const n=A.S.daily.audits||0;
-  return kucukSoru({ad:"Klinik denetimi: "+sc.tag,renk:"tea",fon:DENET_FON[sc.mod],yer:"Klinik denetimi",isim:sc.tag,hak:Math.min(6,n)+"/6",portre:kisi({ad:"Denetçi",g:"m",yas:47,rol:"mufettis",ten:"#EDB88A",sac:"#4B3024",stil:"yan"}),balon:sc.desc,sozler:[["Böyle daha güvenli, eline sağlık.","İşte doğru uygulama bu."],["Bunu notlarıma eklemem gerekiyor.","Bir dahaki denetime düzelmiş görmek isterim."]],
-    soru:()=>hazirla(sc), cevap:({ok})=>({baslik:ok?"Kusur giderildi!":"Olmadı",odul:haplar(A.denetimSonuc(sc,ok))}), kapandi:({ok})=>onDone&&onDone(ok) });
-}
 /* 2 · hekim çağırıyor: 18 saniye, üç seçenek */
 function asistAc(oda,islem,onDone){
   const L=A.CHAIR_ASSISTS.filter(a=>a.rooms.indexOf(oda)>=0), sc=sec1(L.length?L:A.CHAIR_ASSISTS);
@@ -1006,13 +999,16 @@ function odaAc(){
     cevap:()=>{ verildi=A.odaDestek(); dene(()=>A.sfx("up")); return {baslik:"Muayene sondası!",ek:"Kuruluş desteğin hazır.",odul:haplar({coins:verildi}),dugme:"Odayı aç"}; },
     kapandi:({neden,cevap})=>{ if(!cevap) return; if(neden==="tamam") A.shiftBuild(); else dene(()=>U.lobiTazele&&U.lobiTazele()); } });
 }
-/* 9 · klinik olayları: elektrik kesintisi ve bakanlık denetimi */
+/* 9 · klinik olayları: grip salgını, ünlü hasta, okul taraması */
+const OLAY_K={ grip:{renk:"mavi",yer:"Grip salgını",isim:"Kalabalık bekleme salonu",p:HEKIM_K,iyi:["Salgın kontrol altında!","Hastalar güvende, klinik tıkır tıkır işliyor."]},
+  unlu:{renk:"sari",yer:"Ünlü hasta",isim:"Ekibini hazırla",p:HEKIM_K,iyi:["Ekip hazır!","Ünlü hasta kliniğinden çok memnun kalacak."]},
+  okul:{renk:"yesil",yer:"Okul taraması",isim:"Elif, 8",p:hastaKisi("Elif",8,"f"),iyi:["Tarama tamam!","Bütün çocuklar güler yüzle okula döndü."]} };
 function olayAc(ciz){
-  const E=A.evState(), id=E.cur, D=A.EVENTS[id]; if(!D||!D.quiz) return null; E.until=Math.max(E.until,Date.now()+3*60000);
-  const L=A.olaySorulari(D).map(q=>hazirla(q)), el=id==="elektrik"; if(L.length<D.quiz.n){ A.toast("Bu olay için yeterli soru yok."); return {bos:true}; }
-  return kucukSoru({ad:emojisiz(D.t),renk:el?"gece":"mercan",fon:el?"gece":"steril",yer:emojisiz(D.t),isim:el?"Jeneratörü çalıştır":"Bakanlık müfettişi",durum:D.quiz.n+" sorudan "+D.quiz.need+" doğru yeter.",portre:el?kisi({ad:"Teknik",g:"m",yas:36,rol:"teknik",sac:"#4B3024",stil:"kisa"}):kisi({ad:"Müfettiş",g:"f",yas:49,rol:"mufettis",stil:"kut",sac:"#4B3024"}),ruh:el?"endise":"notr",kotuRuh:"endise",sonKotu:"uzgun",
-    n:L.length,soru:i=>L[i],cikis:{baslik:el?"Jeneratör kapalı kalsın mı?":"Denetimden çık?",metin:"Olay sürerken yeniden deneyebilirsin."},cevap:({ok,q})=>{ A.rec(q.asil,ok); return {}; },
-    son:({ok})=>{ const R=A.olaySonuc(id,D,ok); return R.gec?{iyi:0,baslik:"Olay sona erdi",metin:"Bu kez süre yetmedi."}:el?{iyi:R.win,baslik:R.win?"Işıklar geldi!":"Jeneratör çalışmadı",metin:R.win?"Klinik normale döndü.":"Kesinti sürüyor, yeniden deneyebilirsin."}:{iyi:R.win,baslik:R.win?"Denetim tertemiz!":"Eksikler bulundu",metin:R.win?"Müfettiş kliniğine tam not verdi.":"İtibarın biraz düştü. Sterilizasyon konusunu tekrar et.",odul:haplar(R)}; },
+  const E=A.evState(), id=E.cur, D=A.EVENTS[id]; if(!D||!D.quiz||E.solved) return null; A.evUzat(E);
+  const L=A.olaySorulari(D).map(q=>hazirla(q)), O=OLAY_K[id]||{renk:"tea",yer:emojisiz(D.t),isim:"Klinik olayı",p:HEKIM_K,iyi:["Olay tamamlandı!",""]}; if(L.length<D.quiz.n){ A.toast("Bu olay için yeterli soru yok."); return {bos:true}; }
+  return kucukSoru({ad:O.yer,renk:O.renk,fon:"klinik",yer:O.yer,isim:O.isim,durum:D.quiz.n+" sorudan "+D.quiz.need+" doğru yeter.",portre:O.p,ruh:"notr",kotuRuh:"endise",sonKotu:"uzgun",
+    n:L.length,soru:i=>L[i],cikis:{baslik:"Olaydan çıkılsın mı?",metin:"Olay sürerken yeniden deneyebilirsin."},cevap:({ok,q})=>{ A.rec(q.asil,ok); return {}; },
+    son:({ok})=>{ const R=A.olaySonuc(id,D,ok); return R.gec?{iyi:0,baslik:"Olay sona erdi",metin:"Bu kez süre yetmedi."}:{iyi:R.win,baslik:R.win?O.iyi[0]:"Bu kez olmadı",metin:R.win?O.iyi[1]:"Açıklamaları hatırla; olay sürerken yeniden deneyebilirsin.",odul:haplar(R)}; },
     kapandi:({bitti})=>{ if(bitti) ciz&&ciz(); } });
 }
 /* 10 · Defne Hoca'nın bölüm sınavı */
@@ -1040,7 +1036,7 @@ function receteAc(after){
 /* 13 · Dişçik'in günün sorusu */
 function gununSorusu(after){
   const q0=A.gunSorusu(); if(!q0){ A.toast("Günün sorusunu çözdün, yarın yenisi gelecek."); return {bos:true}; } const q=hazirla(q0);
-  return kucukSoru({ad:"Günün sorusu",renk:"tea",yer:kucukAd(q0.m),isim:"Günün sorusu",durum:"Doğru cevaba 25 jeton.",portre:DISCIK_K,soru:()=>q,cevap:({ok})=>({baslik:ok?"Doğru!":"Olsun, denedin!",odul:haplar(A.gunSonuc(q0,ok))}),kapandi:({cevap})=>{ if(cevap) after&&after(); } });
+  return kucukSoru({ad:"Günün sorusu",renk:"tea",yer:kucukAd(q0.m),isim:"Günün sorusu",durum:"Doğru cevaba "+25*A.EKO.durak+" jeton.",portre:DISCIK_K,soru:()=>q,cevap:({ok})=>({baslik:ok?"Doğru!":"Olsun, denedin!",odul:haplar(A.gunSonuc(q0,ok))}),kapandi:({cevap})=>{ if(cevap) after&&after(); } });
 }
 
 /* ------------------------------------------------------------------ */
@@ -1048,7 +1044,7 @@ function gununSorusu(after){
 /* ------------------------------------------------------------------ */
 function baglaSorular(){
   const sar=(ad,f)=>dene(()=>A.sar(ad,eski=>function(){ let r=null; try{ r=f.apply(this,arguments); }catch(e){ console.warn("minioyun "+ad,e); if(KS) KS.kapat("hata"); } return r?(r.bos?undefined:r):eski.apply(this,arguments); }));
-  sar("openClinicAudit",denetimAc); sar("openChairAssist",asistAc); sar("itemGuideQuiz",cihazAc); sar("openConsultCase",konsulAc); sar("openLimanTourCase",turAc); sar("guestInternQuiz",konukAc); sar("openCase",vakaAc);
+  sar("openChairAssist",asistAc); sar("itemGuideQuiz",cihazAc); sar("openConsultCase",konsulAc); sar("openLimanTourCase",turAc); sar("guestInternQuiz",konukAc); sar("openCase",vakaAc);
   sar("roomCase",()=>{ const c=A.S.clinic; return c.landTier<0||c.buildTier>=1||A.S.roomGrant?null:odaAc(); });
   sar("evQuiz",olayAc); sar("careerExam",sinavAc); sar("idQuiz",kisaAc); sar("openCoachRx",receteAc); sar("idDailyQ",gununSorusu);
 }

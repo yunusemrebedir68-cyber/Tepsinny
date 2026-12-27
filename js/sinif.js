@@ -264,7 +264,7 @@ function bossSatiri(){
 }
 /* günün yarışması: tek kart */
 function yarismaKarti(V){
-  dene(()=>A.resetDaily()); const D=A.S.daily||{}, puan=Number(D.contestScore)||0, bonus=Math.min(150,Number(D.contestCoins)||0), n=Number(D.contestGames)||0, bug=V.R.filter(r=>r.bugun>0).sort((a,b)=>b.bugun-a.bugun).slice(0,3);
+  dene(()=>A.resetDaily()); const D=A.S.daily||{}, puan=Number(D.contestScore)||0, bonus=Math.min(150*A.EKO.oyun,Number(D.contestCoins)||0), n=Number(D.contestGames)||0, bug=V.R.filter(r=>r.bugun>0).sort((a,b)=>b.bugun-a.bugun).slice(0,3);
   return h("section",{class:"kart sf-yaris","aria-label":"Günün yarışması"}, h("div",{class:"satir"}, h("span",{class:"ikon-kare r-mor"},ik("simsek",26)), h("div",{class:"orta"}, h("h2",{class:"bas2"},"Günün yarışması"), h("p",{class:"soluk minik"},n?`${n} oyun oynadın`:"Bugün henüz oynamadın")), h("div",{class:"sf-yaris-p"}, h("b",null,sayi(puan)), h("small",null,"puan"))),
     h("div",{class:"sf-bonus"}, resim("jeton",30,"jeton"), h("div",{class:"orta"}, h("p",null,bonus>=150?"Bugünkü bonusun tamam":"Oyun bitir, bonus jeton al"), cubuk(bonus/150,"sari")), h("b",null,`${bonus}/150`)),
     bug.length?h("div",{class:"sf-bugun"}, h("small",null,"Bugün en çok soru çözenler"), h("div",null,bug.map((r,i)=>h("button",{type:"button",class:r.me?"ben":"",onclick:()=>{ if(!r.me) arkadasKart(r); },"aria-label":`${i+1}. ${r.ad}, ${r.bugun} soru`}, avatar(r.av,34,{evre:r.evre}), h("span",null,h("b",null,r.me?"Sen":r.ad),h("small",null,`${r.bugun} soru`)))))):null);
@@ -339,7 +339,7 @@ const ROZ={
   star5:["yildiz","sari",()=>[dene(()=>A.clinicRep(),0),90]], champ:["tac","sari"], boss:["canavar","mercan"], master:["hoca","mor"],
   p100:["dis","tea"], p500:["dis","mavi"], p2000:["dis","sari"], c500:["tik","yesil"], c2000:["tik","sari"], m20:["oyun","mor"], m80:["hedef","mor"], e5:["cark","mercan"], r6:["ampul","mavi"], r24:["ampul","sari"], h5:["insanlar","tea"], br1:["bayrak","mavi"], f50:["harita","yesil"], f300:["harita","sari"], s10:["takvim","mor"], s30:["kupa","sari"]
 };
-const BAS={ patient:n=>`Kliniğinde ${sayi(n)} hasta tedavi et`, correct:n=>`Toplam ${sayi(n)} soruyu doğru cevapla`, mini:n=>`${n} mini oyun bitir`, mini80:n=>`Mini oyunlarda ${n} kez %80 ve üzeri yap`, event:n=>`Kliniğinde ${n} olayı başarıyla çöz`, research:n=>`${n} araştırma tamamla`, hire:n=>`${n} personel işe al`, branch:()=>"İlk şubeni aç", foreign:n=>`Mavi Liman'da ${n} yabancı hasta tedavi et`, tier:n=>`Bir sezonda ${n}. kademeye ulaş` };
+const BAS={ patient:n=>`Kliniğinde ${sayi(n)} hasta tedavi et`, correct:n=>`Toplam ${sayi(n)} soruyu doğru cevapla`, mini:n=>`${n} mini oyun bitir`, mini80:n=>`Mini oyunlarda ${n} kez %80 ve üzeri yap`, event:n=>`${n} konsültasyon ya da klinik olayı tamamla`, research:n=>`${n} araştırma tamamla`, hire:n=>`${n} personel işe al`, branch:()=>"İlk şubeni aç", foreign:n=>`Mavi Liman'da ${n} yabancı hasta tedavi et`, tier:n=>`Bir sezonda ${n}. kademeye ulaş` };
 function rozetler(){
   const S=A.S, P=A.prog(), B=S.badges||{};
   const L=A.BADGES.map(b=>{ const r=ROZ[b.id]||["yildiz","sari"], p=r[2]?dene(()=>r[2](S),null):null; return {id:b.id,t:b.t,d:b.d,ik:r[0],renk:r[1],var:!!B[b.id],an:Number(B[b.id])||0,p}; })

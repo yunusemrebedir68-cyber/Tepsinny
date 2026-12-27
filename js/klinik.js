@@ -62,13 +62,13 @@ Object.assign(U.CIZGI,{
 const ODA_IK={op1:"dis",op2:"dis",steri:"saat",xray:"galeri",lab:"kl-ar",reception:"insanlar",endo:"dis",perio:"dis",surgery:"stetoskop",implant:"dis",academy:"kl-okul",rest:"kalp"};
 const ODA_RENK={op1:"tea",op2:"mavi",steri:"sari",xray:"mavi",lab:"mercan",reception:"tea",endo:"mavi",perio:"yesil",surgery:"mercan",implant:"mor",academy:"mavi",rest:"sari"};
 const odaAdi=id=>(A.ROOM_DEF[id]||{}).t||id;
-const odaKisa=id=>({op1:"Muayene 1",op2:"Muayene 2",lab:"Protez lab.",reception:"Kabul salonu",academy:"Eğitim birimi",rest:"Dinlenme odası"})[id]||odaAdi(id);
+const odaKisa=id=>({lab:"Protez lab.",reception:"Kabul salonu"})[id]||odaAdi(id);
 const odalar=()=>dene(()=>A.getLayout().filter(q=>A.ROOM_DEF[q.id]),[])||[];
 const odaVar=id=>odalar().some(q=>q.id===id)&&kat()>=(A.ROOM_DEF[id]||{tier:0}).tier;
 const esyaOda=id=>(A.ISO_ITEM[id]||[])[0]||null;
 const odaEsya=oda=>A.CLINIC_ITEMS.filter(it=>it.id!=="starter"&&it.id!=="assistant"&&esyaOda(it.id)===oda);
 /* oda adıyla karışan ekipmanların görünen adı; kimlikler ve kayıt aynı kalır */
-const ESYA_AD={unit2:"İkinci ünit",waiting:"Bekleme koltukları",surgery:"Cerrahi ünit",lab:"Protez tezgâhı",academy:"Eğitim donanımı"}, esyaAd=it=>ESYA_AD[it.id]||it.t;
+const ESYA_AD={unit2:"Ek tedavi koltukları",waiting:"Bekleme koltukları",surgery:"Cerrahi ünit",lab:"Protez tezgâhı",academy:"Eğitim köşesi"}, esyaAd=it=>ESYA_AD[it.id]||it.t;
 const adet=id=>Number((C_().owned||{})[id])||0;
 /* geçici bir değişikliğin saatlik net kazanca etkisi: durum geri alınır, kayda dokunulmaz */
 let NET0=null;                                      // toplu hesapta bugünkü net bir kez alınır
@@ -95,7 +95,7 @@ const puan=skill=>Number(((C_().skill)||{})[skill])||0;
 const sahne=()=>{ const K=A.sahne3D; return K&&!K.stage._bitti&&K.stage.isConnected&&K.stage._api||null; };
 const SEC={ yeniKabuk:true,
   onOda:(id,esya,p)=>dene(()=>sahneDokun(id,esya,p)), onFacility:id=>dene(()=>tesisSayfa(id)), onExpand:()=>dene(()=>gelistir("tesis")),
-  balonYaz:(b,tur)=>{ b.className="c3d-bub kl-bal "+tur; b.replaceChildren(h("i",null,ik(tur==="assist"?"kl-el":"kl-denetim",22)),h("b",null,tur==="assist"?"Hekim çağırıyor":"Denetim")); },
+  balonYaz:(b,tur)=>{ b.className="c3d-bub kl-bal "+tur; b.replaceChildren(h("i",null,ik("kl-el",22)),h("b",null,"Hekim çağırıyor")); },
   onFacilityAction:id=>dene(()=>{ titres("sec"); tesisIs(id); }),
   tesisBalon:(b,id,st)=>{ const R={coin:["sari","jeton",1,fmt(st.amount||0)],maint:["mercan","aletler",0,"Bakım"],scan:["mor","hedef",0,`${st.n} çekim`],vip:["mavi","yildiz",0,"Özel hasta"]}[st.ready]; if(!R) return; b.className="c3d-bub kl-tb r-"+R[0]; b.replaceChildren(h("i",null,R[2]?ikR(R[1],22):ik(R[1],20)),h("b",null,R[3])); b.setAttribute("aria-label",(A.FAC_BY[id]||{t:"Tesis"}).t+": "+R[3]); },
   hazir:K=>dene(()=>sahneHazir(K)), redraw:()=>dene(()=>ciz()), rozet:hastaRozeti, kameraTut:()=>kameraTut(),
@@ -114,9 +114,12 @@ function ciz(){ if(!ekranda()) return; const K0=sahne(), w=A.renderClinicIso(sah
 /* canlı bir değişiklikten sonra: sahneye işlendiyse imza yenilenir, işlenemediyse sahne kurulur */
 function sahneIsle(oldu){ if(oldu) dene(()=>A.sahneImzaYenile()); else ciz(); }
 
+/* iki muayene odası birleşti: şube başına bir kez kısa bilgi, varsa iade tutarı */
+function birlesHaber(K){ if(!ekranda()||sahne()!==K||MOD) return; const B=A.S.odaIade, m=B&&B[A.brCur()==="liman"?"liman":"ana"]; if(!m||m.haber==null) return; const n=m.haber; delete m.haber; A.save(); bildir(n>0?`Muayene odaları birleşti. ${fmt(n)} jeton geri ödendi.`:"Muayene odaların tek büyük odada birleşti.",{im:n>0?"jeton":"tik",sure:5200}); }
 let ILK=true, SINE=null;
 function sahneHazir(K){
   setTimeout(()=>{ coz(); HAZIRDA.splice(0).forEach(f=>dene(f)); },760);
+  setTimeout(()=>dene(()=>birlesHaber(K)),2600);
   jestKur(K); bosluk(); const st=K.cam3d, H0=evGorus(K);
   K.stage._gizle=etiketGizle; K.stage._kare=kare;
   /* açılış süzülüşü: yüksekten ve yandan gelip kliniği ortalar */
@@ -134,12 +137,12 @@ function cerceve(K,L,o){
     /* önce ortala, sonra ölçekle */
     const dx=((x0+x1)/2-w/2)*2*tn*c.dist/y, dz=((y0+y1)/2-(ust+alt)/2)*2*tn*c.dist/y/sp; c.tx+=dx*cy+dz*sy; c.tz+=-dx*sy+dz*cy; c.dist=kis(c.dist*Math.max((x1-x0)/gen,(y1-y0)/bos),o.enAz||30,108); }
   return c; }
-/* kliniğin genel görünümü: açık odalar; hepsi sığmıyorsa uzaktaki eğitim ve dinlenme binaları dışarıda kalır.
+/* kliniğin genel görünümü: açık odalar; hepsi sığmıyorsa uzaktaki Ekip odası dışarıda kalır.
    Arsa var ama bina yoksa vinç ve ilk kurulacak iki oda. */
 function evGorus(K){
   const H0=K.HOME, dk=q=>[q.x,q.y,q.w,q.d]; if(K.kiyi) return {tx:H0.tx,tz:H0.tz,dist:H0.dist,yaw:H0.yaw,pitch:H0.pitch};   /* Liman: iskele ve rıhtım da kadrajda (R.liman.kampus · home) */ if(arsaNo()<0) return {tx:H0.tx,tz:H0.tz,dist:kis(H0.dist*.8,16,104),yaw:H0.yaw,pitch:H0.pitch};
   if(!binaVar()) return cerceve(K,odalar().filter(q=>q.id==="op1"||q.id==="reception").map(q=>[q.x-1,q.y-1,q.w+2,q.d+2]),{enAz:40});
-  const hepsi=K.rooms.filter(r=>r.ok), ana=hepsi.filter(r=>r.id!=="academy"&&r.id!=="rest"), o={yuk:K.cati?3.4:1.3}, c=cerceve(K,hepsi.map(dk),o); return c.dist>=107&&ana.length<hepsi.length? cerceve(K,ana.map(dk),o) : c; }
+  const hepsi=K.rooms.filter(r=>r.ok), ana=hepsi.filter(r=>r.id!=="rest"), o={yuk:K.cati?3.4:1.3}, c=cerceve(K,hepsi.map(dk),o); return c.dist>=107&&ana.length<hepsi.length? cerceve(K,ana.map(dk),o) : c; }
 function bosluk(){ if(!E) return; const hd=document.querySelector(".g-hud:not([hidden])"), k=E.kasa.getBoundingClientRect(), sg=E.sag.getBoundingClientRect(); E.ustPx=Math.max(48,hd?hd.getBoundingClientRect().bottom:64); const K=A.sahne3D; if(!K) return;
   const r=K.stage.getBoundingClientRect(), a=(MOD?E.modCubuk:E.alt).getBoundingClientRect(); K.stage._bosluk={ust:Math.max(E.ustPx,MOD?0:k.height?k.bottom:0)-r.top+4,alt:Math.max(40,r.bottom-(a.height?a.top:r.bottom)+6),sagAlt:MOD?0:sg.bottom-r.top,sag:MOD?6:66}; }
 /* etiketler: uzaktan bakınca yalnız gerekli olan; aynı anda en çok bir çağrı balonu */
@@ -297,15 +300,15 @@ function kasaSayfa(){
 }
 
 /* ------------------------------------------------------------------ */
-/* ŞİMDİ İLGİLEN: hekim çağrısı > acil hasta > denetim > olay           */
+/* ŞİMDİ İLGİLEN: hekim çağrısı > acil hasta > olay                     */
 /* ------------------------------------------------------------------ */
-const OLAY={ elektrik:{ik:"simsek",renk:"sari",t:"Elektrik kesildi",d:"Jeneratörü çalıştırmak için soruları çöz.",dg:"Jeneratörü çalıştır"}, denetim:{ik:"kl-denetim",renk:"mor",t:"Denetçi geldi",d:"Soruları doğru yanıtla: jeton ve itibar kazan.",dg:"Denetime başla"},
-  grip:{ik:"insanlar",renk:"mavi",t:"Hasta yoğunluğu var"}, unlu:{ik:"yildiz",renk:"sari",t:"Ünlü bir hasta geldi"}, okul:{ik:"kl-okul",renk:"yesil",t:"Okul taraması günü"} };
+const OLAY={ grip:{ik:"insanlar",renk:"mavi",t:"Grip salgını",d:"Klinik kalabalık, ödemeler %20 daha yüksek. Bulaşmayı önlemek için soruları çöz."},
+  unlu:{ik:"yildiz",renk:"sari",t:"Ünlü bir hasta geldi",d:"Tedavisi büyük ödeme ve itibar getirir. Ekibini hazırlamak için soruları çöz."},
+  okul:{ik:"kl-okul",renk:"yesil",t:"Okul tarama günü",d:"Yakındaki okuldan çocuklar geldi. Taramayı yönetmek için soruları çöz."} };
 function simdiBul(){
   if(!binaVar()||MOD) return null; const K=sahne(), L=(K&&K.c3dLive)||{}, q=dene(()=>A.casesState().q,[])||[];
   if(L.assist) return {k:"assist",balon:"assist",renk:"tea",ik:"kl-el",t:"Hekim yardım istiyor",yer:[L.assist.x,2.05,L.assist.z],git:()=>{ if(K.stage._cagri) K.stage._cagri(); }};
   const ac=q.find(c=>c.urgent); if(ac) return {k:"acil"+ac.id,renk:"mercan",ik:"kalp",t:"Acil hasta: "+ac.name,git:()=>vakaAc(ac)};
-  if(L.audit) return {k:"audit",balon:"audit",renk:"mor",ik:"kl-denetim",t:"Oda denetimi bekliyor",yer:[L.audit.pos[0],1.45,L.audit.pos[1]],git:()=>{ if(K.stage._denetim) K.stage._denetim(); }};
   const ev=dene(()=>A.evCur(),null); if(ev&&!ev.bannerDismissed&&!(ev.solved)){ const O=OLAY[ev.cur]||{ik:"bilgi",renk:"mavi",t:temiz((A.EVENTS[ev.cur]||{}).t)}; return {k:"olay"+ev.cur,renk:O.renk,ik:O.ik,t:O.t,git:()=>olayAc()}; }
   const kir=A.clinicDirt(); if(kir>=60) return {k:"kir",renk:"sari",ik:"kl-supurge",t:"Klinik kirlendi",git:()=>temizlik()};
   if(A.S.facExp){ const f=A.FAC.map(F=>[F,dene(()=>A.facState(F.id),{})||{}]), o=f.find(q=>q[1].ready==="vip")||f.find(q=>q[1].ready==="scan")||f.find(q=>q[1].ready==="maint"); if(o){ const [F,st]=o, y=tesisYeri(K||{},F.id); return {k:"tes"+F.id+st.ready,balon:y?"tesis":null,renk:st.ready==="vip"?"mavi":st.ready==="scan"?"mor":"mercan",ik:st.ready==="vip"?"yildiz":st.ready==="scan"?"hedef":"aletler",t:st.ready==="vip"?"Özel hasta kapıda":st.ready==="scan"?`${st.n} kişi çekim bekliyor`:"Tesis bakım istiyor",yer:y?[y.x,2.7,y.z]:null,git:()=>tesisIs(F.id)}; } }
@@ -316,10 +319,10 @@ function simdiCiz(){ const s=simdiTur=simdiBul(), b=E.simdi; const K=sahne(); if
   let gorunur=false; if(s&&s.balon&&K&&!SAYFA_ODA){ const p=K.proj(s.yer[0],s.yer[1],s.yer[2]), B=K.stage._bosluk; gorunur=(s.balon!=="tesis"||K.cam3d.dist<=96)&&p[2]<1&&p[0]>30&&p[0]<innerWidth-30&&p[1]>B.ust&&p[1]<K.stage.clientHeight-B.alt; }
   const g=s&&!gorunur&&!SINE&&!SAYFA_ODA; if(!g){ if(!b.hidden){ b.hidden=true; E.simdiK=null; } return; }
   if(E.simdiK!==s.k){ E.simdiK=s.k; b.className="kl-simdi r-"+s.renk; b.replaceChildren(h("span",{class:"kl-simdi-ik"},ik(s.ik,22)),h("b",null,s.t),ik("ileri",18)); b.setAttribute("aria-label",s.t); } b.hidden=false; }
-function olayAc(){ const ev=A.evCur(); if(!ev) return; const D=A.EVENTS[ev.cur], O=OLAY[ev.cur]||{ik:"bilgi",renk:"mavi",t:temiz(D.t)}, dk=Math.max(1,Math.round((ev.until-Date.now())/60000));
+function olayAc(){ const ev=A.evCur(); if(!ev) return; const D=A.EVENTS[ev.cur]; if(!D) return; const O=OLAY[ev.cur]||{ik:"bilgi",renk:"mavi",t:temiz(D.t)}, jt=dene(()=>A.olayJetonu(),0), dk=Math.max(1,Math.round((ev.until-Date.now())/60000));
   const gor=()=>{ const c=A.evState(); if(c.cur===ev.cur&&c.until===ev.until){ c.bannerDismissed=true; A.save(); } tazele(); };
-  const dg=D.quiz&&!ev.solved? [{t:O.dg||"Başla",renk:"sari",tikla:()=>A.evQuiz(()=>canliTazele())},{t:"Sonra",renk:"beyaz"}] : [{t:"Tamam",renk:"sari",tikla:gor}];
-  kutu({im:h("div",{style:{display:"grid",placeItems:"center",marginBottom:"8px"}},h("span",{class:"ikon-kare r-"+O.renk,style:{width:"76px",height:"76px",borderRadius:"26px"}},ik(O.ik,42))),kapanir:true,baslik:O.t,metin:(O.d||temiz(D.d))+` ${dk} dakika kaldı.`,dugmeler:dg}); }
+  const dg=D.quiz&&!ev.solved? [{t:O.dg||"Soruları çöz",renk:"sari",tikla:()=>A.evQuiz(()=>canliTazele())},{t:"Şimdi değil",renk:"beyaz",tikla:gor}] : [{t:"Tamam",renk:"sari",tikla:gor}];
+  kutu({im:h("div",{style:{display:"grid",placeItems:"center",marginBottom:"8px"}},h("span",{class:"ikon-kare r-"+O.renk,style:{width:"76px",height:"76px",borderRadius:"26px"}},ik(O.ik,42))),kapanir:true,baslik:O.t,metin:(O.d||temiz(D.d))+(D.quiz&&!ev.solved?` ${D.quiz.n} sorudan ${D.quiz.need} doğru yeter${jt?`, ödülü ${fmt(jt)} jeton`:""}.`:"")+` ${dk} dakika kaldı.`,dugmeler:dg}); }
 
 /* ------------------------------------------------------------------ */
 /* DÖRTLÜ MENÜ VE ŞUBE                                                  */
@@ -333,13 +336,14 @@ function karsila(){ if(A.S.ui2&&A.S.ui2.klGor) return; A.S.ui2=A.S.ui2||{}; A.S.
 /* ------------------------------------------------------------------ */
 /* YATIRIMLAR: alınabilecek her şey tek listede                         */
 /* ------------------------------------------------------------------ */
-const KADEME=["","İlk muayene odan","Zemin ve temel","Duvarlar ve çatı","Sterilizasyon odası","Röntgen odası","Endodonti ve periodontoloji","Cerrahi ve implant","Protez laboratuvarı","Büyük açılış","Eğitim birimi ve ek kat","Ağız ve diş sağlığı merkezi"];
-const KADEME_KISA=["","İlk odan","Sağlam bina","Dinlenme odası","Sterilizasyon","Röntgen","Üç yeni oda","İki yeni oda","Laboratuvar","Daha çok itibar","Eğitim birimi","En üst seviye"];
-const KADEME_AC=["","Hastaların gelmeye başlar","Bina sağlamlaşır, gelir artar","Dinlenme odası, tesis arazisi ve iç dekor açılır","Alet döngüsü hızlanır","Görüntüleme cihazları açılır","2. muayene, kanal ve diş eti tedavileri açılır","Çekim ve implant tedavileri açılır","Protez cihazları açılır","İtibarın ve gelirin yükselir","Eğitim ve araştırma birimi açılır","En üst seviye: tam donanımlı merkez"];
+const KADEME=["","İlk muayene odan","Zemin ve temel","Duvarlar ve çatı","Sterilizasyon odası","Röntgen odası","Endodonti ve periodontoloji","Cerrahi ve implant","Protez laboratuvarı","Büyük açılış","İleri klinik ve ek kat","Ağız ve diş sağlığı merkezi"];
+const KADEME_KISA=["","İlk odan","Sağlam bina","Ekip odası","Sterilizasyon","Röntgen","İki yeni oda","İki yeni oda","Laboratuvar","Daha çok itibar","Ek kat","En üst seviye"];
+const KADEME_AC=["","Hastaların gelmeye başlar","Bina sağlamlaşır, gelir artar","Ekip odası, tesis arazisi ve iç dekor açılır","Alet döngüsü hızlanır","Görüntüleme cihazları açılır","Kanal ve diş eti tedavileri açılır","Çekim ve implant tedavileri açılır","Protez cihazları açılır","İtibarın ve gelirin yükselir","Bina büyür, gelir artar","En üst seviye: tam donanımlı merkez"];
 const ARSA_AD=()=>dene(()=>A.brCur()==="liman",false)? ["Sahil koyu parseli","Marina kordonu parseli","Palmiyeli sahil bulvarı","Denizcilik kampüsü yanı","Kruvaziyer limanı bölgesi","Mavi Liman prestij burnu"] : A.CLINIC_LANDS.map(l=>l.t);
 const para=()=>A.S.coins+(binaVar()?A.clinicPending():0);
 /* eski işlevlerin emojili bildirimlerini susturur: geri bildirimi yeni ekran verir */
 function sessizce(is){ const t=A.toast, f=A.fxText, c=A.confetti; let son=null; A.toast=m=>{ son=m; }; A.fxText=()=>{}; A.confetti=()=>{}; try{ const r=is(); return {r,son:temiz(son)}; } finally{ A.toast=t; A.fxText=f; A.confetti=c; } }
+const YAN_HIZ={steri:"Bütün tedaviler biraz hızlanır",lab:"Protez ve implant işleri hızlanır"};
 let ADAY=null, ADAYT=0, ADAYI="";
 /* listeyi değiştirebilecek her şey; jeton burada yok, yeterlilik çizerken bakılır */
 const adayImza=()=>{ const c=C_(), S=A.S; return JSON.stringify([c.landTier,c.buildTier,c.owned,c.lv,c.up,c.mgr,c.res,c.rp,c.recUp,c.skill,(c.staff||[]).map(p=>[p.role,p.lv,p.dept]),S.facExp,S.fac&&Object.keys(S.fac).map(q=>[q,S.fac[q].lv]),S.xp,A.studyToday(),(S.prestige||{}).stars,c.theme&&c.theme.cur]); };
@@ -352,7 +356,7 @@ function adaylar(){
       if(!D.dolu) L.push({k:"al:"+it.id,tur:"esya",it,D,oda:D.oda,t:esyaAd(it),sevAd:D.n?"+1 adet":"Yeni",alt:odaKisa(D.oda),im:"esya:"+it.id+":"+D.lv,bedel:D.bedel,xp:D.xp,uzman:D.uzman,skill:it.skill,odaYok:D.odaYok,tier:D.tier,kazanc:alKazanci(it),yap:()=>esyaAl(it)});
       if(D.sev) L.push({k:"sv:"+it.id,tur:"seviye",it,D,oda:D.oda,t:esyaAd(it),sevAd:A.ITEM_LV_NAMES[D.sev.lv],alt:`${A.ITEM_LV_NAMES[D.sev.lv]} seviye`,im:"esya:"+it.id+":"+D.sev.lv,bedel:D.sev.bedel,rk:D.sev.acik?null:D.sev.rk,kazanc:seviyeKazanci(it,D.sev.lv),yap:()=>esyaYukselt(it)}); });
     A.openRooms().forEach(([id])=>{ if(A.upLv(id,"qual")<A.UP_DEF.qual.max) L.push({k:"ql:"+id,tur:"kalite",oda:id,t:`${odaKisa(id)} kalitesi`,alt:"Bu odanın geliri artar",im:"oda:"+id,bedel:A.upCost(id,"qual"),kazanc:netFark(()=>{ const u=c.up=c.up||{}, v=u[id], w=(v&&v.qual)||0; u[id]=Object.assign({},v,{qual:w+1}); return ()=>{ if(v) u[id]=v; else delete u[id]; }; }),yap:()=>odaYukselt(id,"qual")});
-      if(A.upLv(id,"spd")<A.UP_DEF.spd.max) L.push({k:"hz:"+id,tur:"hiz",oda:id,t:`${odaKisa(id)} hızı`,alt:"Hastalar %14 daha çabuk çıkar",im:"oda:"+id,bedel:A.upCost(id,"spd"),kazanc:0,yap:()=>odaYukselt(id,"spd")});
+      if(A.upLv(id,"spd")<A.UP_DEF.spd.max) L.push({k:"hz:"+id,tur:"hiz",oda:id,t:`${odaKisa(id)} hızı`,alt:YAN_HIZ[id]||"Hastalar %14 daha çabuk çıkar",im:"oda:"+id,bedel:A.upCost(id,"spd"),kazanc:0,yap:()=>odaYukselt(id,"spd")});
       if(!A.hasMgr(id)) L.push({k:"so:"+id,tur:"sorumlu",oda:id,t:`${odaKisa(id)} sorumlusu`,alt:"Odanın gelirini kendi toplar",im:"kisi:sorumlu:"+id.length,bedel:A.mgrCost(),kazanc:0,yap:()=>sorumluAta(id)}); });
     Object.keys(A.STAFF_ROLES).forEach(r=>{ const R=A.STAFF_ROLES[r]; if(A.staffOf(r).length>=R.max) return; L.push({k:"is:"+r,tur:"personel",rol:r,t:R.t,alt:"Ekibe katılsın",im:"kisi:"+r+":"+(A.staffOf(r).length+1),bedel:A.staffCost(r),kazanc:personelKazanci(r),yap:()=>iseAl(r)}); });
     A.RES_BRANCHES.forEach(B=>{ const n=A.resNext(B.id); if(n) L.push({k:"ar:"+B.id,tur:"arastirma",dal:B.id,t:n.t,alt:temiz(n.d),im:"kl:arastirma",bedel:n.c,rp:A.resRP(B.id)<n.rp?n.rp-A.resRP(B.id):0,mods:B.mods,kazanc:n.e&&n.e.inc?netFark(()=>{ const r=c.res=c.res||{}, v=r[B.id]||0; r[B.id]=v+1; return ()=>{ r[B.id]=v; }; }):0,yap:()=>arastir(B.id)}); });
@@ -384,7 +388,7 @@ function adimBul(){
   if(arsaNo()<0||kat()<1){ const arsa=arsaNo()<0, b=arsa?A.CLINIC_LANDS[0].price:A.CLINIC_BUILDS[0].price, a={k:arsa?"arsa":"insaat",tur:arsa?"arsa":"insaat",t:arsa?"İlk arsanı al":KADEME[1],alt:arsa?"Kliniğin burada yükselecek":KADEME_AC[1],im:arsa?"klinik:0":"klinik:1",bedel:b,acik:true,kazanc:0,yap:()=>arsa?arsaAl(0):insaatYap()};
     if(pr<b&&!arsa&&!S.roomGrant) a.destek=true; return a; }
   /* şubede odalar elle yerleştirilir: yeri seçilmemiş oda varsa önce o */
-  const yersiz=A.ISO_ROOMS.filter(r=>kat()>=r.tier&&r.id!=="rest"&&r.id!=="academy"&&!odalar().some(q=>q.id===r.id)&&(r.id==="op1"||dene(()=>A.brCur()!=="ana",false)))[0]; if(yersiz) return {k:"yer"+yersiz.id,tur:"duzen",t:`${odaKisa(yersiz.id)} için yer seç`,alt:"Boş arsada yerini sen belirle",im:"kl:arazi",bedel:0,kazanc:0,acik:true,duzen:true};
+  const yersiz=A.ODA_LISTE.filter(r=>kat()>=r.tier&&r.id!=="rest"&&!odalar().some(q=>q.id===r.id)&&(r.id==="op1"||dene(()=>A.brCur()!=="ana",false)))[0]; if(yersiz) return {k:"yer"+yersiz.id,tur:"duzen",t:`${odaKisa(yersiz.id)} için yer seç`,alt:"Boş arsada yerini sen belirle",im:"kl:arazi",bedel:0,kazanc:0,acik:true,duzen:true};
   const L=adaylar().filter(a=>a.acik), ins=L.find(a=>a.tur==="insaat"), al=degerSira(L.filter(a=>a.bedel<=pr),pr);
   if(ins&&ins.bedel<=pr) return ins;
   const iyi=al.find(a=>a.tur!=="hiz"&&a.tur!=="bekleme")||al[0];
@@ -524,7 +528,7 @@ function rehberSayfa(it){ const R=A.techGuideFor(it), bugun=!!((A.S.daily||{}).d
 /* odanın saatlik geliri: ekipmanı geçici olarak yok sayıp farkına bakar */
 function odaGelir(id){ return Math.max(0,-netFark(()=>{ const o=C_().owned, Y=[]; Object.keys(o).forEach(k=>{ if(esyaOda(k)===id&&o[k]>0){ Y.push([k,o[k]]); o[k]=0; } }); return ()=>Y.forEach(([k,v])=>{ o[k]=v; }); })); }
 const odaKisi=id=>A.staffList().filter(p=>p.dept===id||(id==="steri"&&p.role==="steril")||(id==="reception"&&(p.role==="sekreter"||p.role==="cayci"||p.role==="temizlik")));
-const ODA_ACIK={op1:"Muayene ve dolgu tedavileri burada yapılır.",op2:"İkinci koltuk: aynı anda daha çok hasta.",steri:"Aletler burada temizlenir. Hızlanınca bütün odalar hızlanır.",xray:"Filmler burada çekilir.",lab:"Protezler burada hazırlanır.",reception:"Hastalar burada karşılanır, bekler ve ödeme yapar.",endo:"Kanal tedavileri burada yapılır.",perio:"Diş eti tedavileri burada yapılır.",surgery:"Çekim ve cerrahi işlemler burada yapılır.",implant:"İmplant tedavileri burada yapılır.",academy:"Öğrenciler burada eğitim alır, araştırma yapılır.",rest:"Yorulan ekip burada dinlenir, sonra daha hızlı çalışır."};
+const ODA_ACIK={op1:"Muayene, dolgu ve ölçü işlemleri burada yapılır.",steri:"Aletler burada temizlenir. Hızlanınca bütün odalar hızlanır.",xray:"Filmler burada çekilir.",lab:"Protezler burada hazırlanır. Hızlanınca protez ve implant işleri çabuk biter.",reception:"Hastalar burada karşılanır, bekler ve ödeme yapar.",endo:"Kanal tedavileri burada yapılır.",perio:"Diş eti tedavileri burada yapılır.",surgery:"Çekim ve cerrahi işlemler burada yapılır.",implant:"İmplant tedavileri burada yapılır.",rest:"Yorulan ekip burada dinlenir, sonra daha hızlı çalışır. Eğitim de burada verilir."};
 function odaSayfa(id,esya){
   if(MOD||!ekranda()) return; if(!odaVar(id)){ titres("yanlis"); bildir(`${odaAdi(id)}, ${(A.ROOM_DEF[id]||{}).tier}. inşaat kademesinde açılır`,{im:"kilit"}); return; }
   if(SAYFA_ODA){ if(SAYFA_ODA.id!==id) SAYFA_ODA.git(id); if(esya) SAYFA_ODA.vurgu(esya); return; } if(SINE) sinemaDur();
@@ -549,10 +553,14 @@ function odaIc(id){
   if(E1.length||ek.length) X.push(bolumBas("Ekipman",h("span",{class:"soluk"},`${E1.filter(q=>q.D.n).length+(ek.length?Object.keys(c.recUp||{}).length:0)} / ${E1.length+ek.length}`)), serit("esya",...E1.map(kart),...ek));
   /* oda gücü: hız, kalite, sorumlu */
   if(otm){ const g=(k,ikon,renk,ad,acikl)=>{ const l=A.upLv(id,k), en=A.UP_DEF[k].max, a=L.find(q=>q.k===(k==="spd"?"hz:":"ql:")+id); return h("div",{class:"kl-guc r-"+renk}, h("span",{class:"ikon-kare"},ik(ikon,24)), h("b",null,ad), seviyeNok(l,en), h("small",null,l>=en?"En üst seviye":a&&a.kazanc>0?`+${fmt(a.kazanc)}/saat`:acikl), l>=en?h("span",{class:"kl-tam"},ik("tik",16),"Tamam"):fiyatTb(A.upCost(id,k),{ad:`${ad} yükselt`,tikla:()=>odaYukselt(id,k)})); };
-    const m=A.hasMgr(id); X.push(bolumBas("Odanın gücü"), h("div",{class:"kl-gucler"}, g("spd","kl-hiz","mavi","Hız","Tedavi süresi kısalır"), g("qual","yildiz","sari","Kalite","Gelir artar"), h("div",{class:"kl-guc r-mor"}, h("span",{class:"ikon-kare"},ik("kl-sorumlu",24)), h("b",null,"Sorumlu"), h("small",null,m?"Geliri kendi topluyor":"Geliri kendi toplar"), m?h("span",{class:"kl-tam"},ik("tik",16),"Görevde"):fiyatTb(A.mgrCost(),{ad:"Sorumlu ata",tikla:()=>sorumluAta(id)})))); }
+    const m=A.hasMgr(id); X.push(bolumBas("Odanın gücü"), h("div",{class:"kl-gucler"}, g("spd","kl-hiz","mavi","Hız",YAN_HIZ[id]||"Tedavi süresi kısalır"), g("qual","yildiz","sari","Kalite","Gelir artar"), h("div",{class:"kl-guc r-mor"}, h("span",{class:"ikon-kare"},ik("kl-sorumlu",24)), h("b",null,"Sorumlu"), h("small",null,m?"Geliri kendi topluyor":"Geliri kendi toplar"), m?h("span",{class:"kl-tam"},ik("tik",16),"Görevde"):fiyatTb(A.mgrCost(),{ad:"Sorumlu ata",tikla:()=>sorumluAta(id)})))); }
   /* ekip */
   const gorev=id==="steri"?["steril"]:id==="reception"?["sekreter","cayci","temizlik"]:A.STAFF_DEPTS.some(d=>d[0]===id)?["hekim","asistan"]:[]; const ac=gorev.find(r=>A.staffOf(r).length<A.STAFF_ROLES[r].max&&!kisi.some(p=>p.role===r))||null;
   if(kisi.length||ac) X.push(bolumBas("Ekip"), h("div",{class:"kl-yuzler"}, kisi.map(p=>h("button",{type:"button",class:"kl-yuz",onclick:()=>{ titres("sec"); kisiKutu(p.id); }}, kisiYuz(p,58), h("b",null,p.name.split(" ")[0]), seviyeNok(p.lv))), ac?h("button",{type:"button",class:"kl-yuz ekle",onclick:()=>{ titres("sec"); iseAlKutu(ac,id); }}, h("span",{class:"kl-arti"},ik("arti",26)), h("b",null,A.STAFF_ROLES[ac].t), h("small",null,"İşe al")):null));
+  /* Ekip odası: personel eğitimi buradan da açılır */
+  if(id==="rest"){ const T=A.staffList().slice().sort((a,b)=>(a.lv>=5)-(b.lv>=5)||(b.q||0)/(A.staffTrainNeed(b)||1)-(a.q||0)/(A.staffTrainNeed(a)||1)||a.lv-b.lv); X.push(bolumBas("Personel eğitimi",T.length?h("span",{class:"soluk"},`${T.filter(p=>p.lv>=5).length} / ${T.length} usta`):null));
+    X.push(T.length? h("div",{class:"kl-kisiler"},T.map(p=>{ const need=A.staffTrainNeed(p), n=p.q||0, son=p.lv>=5; return h("div",{class:"kl-kisi","data-egit":p.id}, h("button",{type:"button",class:"kl-kisi-u",onclick:()=>{ titres("sec"); kisiKutu(p.id); }}, kisiYuz(p,64), h("span",{class:"orta"},h("b",null,p.name),h("small",null,A.STAFF_ROLES[p.role].t+(p.dept?` · ${bolumAdi(p.dept)}`:"")))), son? h("span",{class:"kl-egit tam"},halka({boy:52,kalin:5,oran:1,renk:"var(--t-sari)",ic:ik("yildiz",22)}),h("small",null,"Usta")) : h("button",{type:"button",class:"kl-egit","aria-label":`${p.name}, eğitim ${n}/${need}`,onclick:()=>egit(p.id)}, halka({boy:52,kalin:5,oran:need?n/need:0,renk:"var(--t-mor)",ic:ik("kitap",22)}), h("small",null,`${n}/${need}`)), h("span",{class:"kl-kisi-n"},seviyeNok(p.lv))); }))
+      : h("p",{class:"soluk kl-bos"},"Henüz çalışanın yok. İşe aldığın kişiler burada eğitim alır.")); }
   /* görünüm: duvar rengi ve zemin */
   const rk=(c.roomColors||{})[id]||null, zm=(c.floorStyle||{})[id]||(id==="reception"||id==="rest"?"parke":"karo");
   X.push(bolumBas("Görünüm",h("span",{class:"soluk kl-jt"},res("jeton",18,"jeton"),"50")), h("div",{class:"kl-renkler"}, h("button",{type:"button",class:"kl-renk oz"+(rk?"":" on"),"aria-label":"Varsayılan renk",onclick:()=>odaRenk(id,null)},ik("yeniden",20)), A.ROOM_COLORS.map(q=>h("button",{type:"button",class:"kl-renk"+(rk===q[1]?" on":""),style:{background:q[1]},"aria-label":q[0],title:q[0],onclick:()=>odaRenk(id,q[1])},rk===q[1]?ik("tik",20):null))),
@@ -757,7 +765,7 @@ function duzenAc(){
     birak(){ if(!tut) return; const t=tut, q=bul(SEC1); tut=null; if(q){ const H=hata(); if(H){ q.ref.x=t.x0; q.ref.y=t.y0; titres("yanlis"); bildir(H,{im:"uyari"}); } else if(q.x!==t.x0||q.y!==t.y0){ degisti=true; titres("orta"); } } kutuKur(); boya(); cizMod(); },
     dokun(x,y){ const p=K.zeminde(x,y); if(!p) return; const q=hepsi().find(r=>p.x>=r.x&&p.x<r.x+r.w&&p.z>=r.y&&p.z<r.y+r.d); SEC1=q?q.id:null; if(q) titres("sec"); kutuKur(); boya(); cizMod(); },
     bit(sessiz){ const kaydetMi=degisti&&!sessiz&&!hata(); K.scene.remove(grup); KUT.forEach(k=>{ k.el.remove(); const i=K.tags.indexOf(k.tg); if(i>=0) K.tags.splice(i,1); k.m.geometry.dispose(); k.m.material.dispose(); k.e.geometry.dispose(); k.e.material.dispose(); }); K.cati=eskiCati; modKapat(m); if(kaydetMi){ C_().layout=L.map(q=>Object.assign({},q)); if(F.otopark&&F0.otopark&&(F.otopark.x!==F0.otopark.x||F.otopark.y!==F0.otopark.y)) C_().facYol=9; if(!K.kiyi) C_().facPos=F; kaydet(); yenidenKur("Klinik düzenleniyor",()=>{ A.ISO_STATE.klKam=null; },()=>{ tazele(); bildir("Yeni düzen hazır",{im:"tik"}); }); } else if(!sessiz) K.flyTo(KAM,700); } };
-  const cizMod=()=>{ const q=SEC1&&bul(SEC1), oda=q&&!q.fid, ek=A.ISO_ROOMS.filter(r=>!L.some(z=>z.id===r.id)&&kat()>=r.tier); const kucuk=(ikon,ad,fn)=>yd(ikon,ad,fn,{b:22,sinif:"kl-dz-b"});
+  const cizMod=()=>{ const q=SEC1&&bul(SEC1), oda=q&&!q.fid, ek=A.ODA_LISTE.filter(r=>!L.some(z=>z.id===r.id)&&kat()>=r.tier); const kucuk=(ikon,ad,fn)=>yd(ikon,ad,fn,{b:22,sinif:"kl-dz-b"});
     E.modCubuk.replaceChildren(h("div",{class:"kl-mod-u"}, h("b",{class:"kl-dz-ad"},q?q.ad:"Oda düzeni"), tb({t:"Bitti",ik:"tik",ib:20,boy:"k",renk:degisti?"sari":"",tikla:()=>m.bit()})),
       q? h("div",{class:"kl-dz-a"}, oda?h("span",{class:"kl-dz-g"},h("small",null,"Genişlik"),kucuk("eksi","Daralt",()=>oynat(o=>{ o.w--; })),h("b",null,q.w),kucuk("arti","Genişlet",()=>oynat(o=>{ o.w++; }))):null, oda?h("span",{class:"kl-dz-g"},h("small",null,"Derinlik"),kucuk("eksi","Kısalt",()=>oynat(o=>{ o.d--; })),h("b",null,q.d),kucuk("arti","Uzat",()=>oynat(o=>{ o.d++; }))):null, oda?h("span",{class:"kl-dz-g"},h("small",null,"Çevir"),kucuk("dondur","Çevir",()=>oynat(o=>{ const w=o.w; o.w=o.d; o.d=w; }))):h("p",{class:"soluk"},"Tesisi sürükleyerek taşı.")) : h("p",{class:"soluk kl-dz-n"},"Bir odaya dokun, sonra sürükleyerek taşı. Odalar arasında yol kalmalı."),
       h("div",{class:"kl-dz-e"}, ek.map(r=>tb({t:odaKisa(r.id)+" ekle",ik:"arti",ib:18,boy:"k",renk:"beyaz",tikla:()=>{ const b=A.ROOM_MIN[r.id]||[2,3], kb=L.find(q=>q.id==="reception")||{x:AL.W/2,y:AL.D/2,w:0,d:0}, Y=[]; for(let y=0;y+b[1]<=AL.D;y++) for(let x=0;x+b[0]<=AL.W;x++) Y.push([Math.hypot(x+b[0]/2-kb.x-kb.w/2,y+b[1]/2-kb.y-kb.d/2),x,y]);
@@ -769,7 +777,7 @@ function duzenAc(){
 /* DEVİR: ne kalır, ne sıfırlanır, ne kazanılır                         */
 /* ------------------------------------------------------------------ */
 const SEMT={merkez:["Şehir merkezi","İş insanları gelir, özel hasta çoktur","sehir","mavi"],sahil:["Sahil","Tatilciler gelir, acil ve özel hasta artar","gunes","sari"],kampus:["Kampüs","Genç hastalar, hızlı akış","kl-okul","mor"],mahalle:["Mahalle","Aileler gelir, çocuk ve yaşlı hasta çoktur","ev","yesil"]};
-const GUC={loyal:["Sadık hastalar","kalp","mercan",l=>`Gelir kalıcı +%${5*l}`],cap:["Büyük kasa","kl-kasa","sari",l=>`Kasa ${4+l} saat biriktirir`],disc:["Toptancı","sepet","tea",l=>`Ekipman %${5*l} ucuz`],start:["Hazır klinik","sehir","mavi",l=>`Yeni klinik ${2*l}. kademeden başlar`],boost:["Uzun takviye","simsek","mor",l=>`Takviye ${30+10*l} dakika sürer`]};
+const GUC={loyal:["Sadık hastalar","kalp","mercan",l=>`Gelir kalıcı +%${5*l}`],cap:["Büyük kasa","kl-kasa","sari",l=>`Kasa ${A.EKO.kasaSaat+l} saat biriktirir`],disc:["Toptancı","sepet","tea",l=>`Ekipman %${5*l} ucuz`],start:["Hazır klinik","sehir","mavi",l=>`Yeni klinik ${2*l}. kademeden başlar`],boost:["Uzun takviye","simsek","mor",l=>`Takviye ${30+10*l} dakika sürer`]};
 const kati=n=>"×"+n.toFixed(2).replace(".",",");
 let DVR=null;
 function devir(){
@@ -821,7 +829,7 @@ function takipDur(){ const K=sahne(); if(K&&K.takipte){ K.stopFollow(); K.flyTo(
 function sinemaPlani(K){
   const H0=evGorus(K), R=K.rooms.filter(r=>r.ok), P=[], ac=id=>R.find(r=>r.id===id), or=r=>({tx:r.x+r.w/2,tz:r.y+r.d/2});
   P.push({s:9,a:Object.assign({},H0,{dist:H0.dist*1.02,yaw:H0.yaw-.35,pitch:.62}),b:Object.assign({},H0,{dist:H0.dist*.86,yaw:H0.yaw+.45,pitch:.74})});
-  const L=(K.chairs||[]).filter(c=>c.busy).map(c=>c.room), od=[...new Set(L.concat(["reception","op1","endo","surgery","lab","xray","implant","perio","op2"]))].map(ac).filter(Boolean).slice(0,5);
+  const L=(K.chairs||[]).filter(c=>c.busy).map(c=>c.room), od=[...new Set(L.concat(["reception","op1","endo","surgery","lab","xray","implant","perio","rest"]))].map(ac).filter(Boolean).slice(0,5);
   od.forEach((r,i)=>{ const o=or(r), b=K.binaBak(r), y=i%2?1:-1; P.push({s:7.5,a:Object.assign({},b,o,{dist:b.dist*1.06,yaw:.61+y*.34,pitch:.62}),b:Object.assign({},b,o,{dist:b.dist*.72,yaw:.61-y*.16,pitch:.50})}); });
   P.push({s:9,a:Object.assign({},H0,{dist:H0.dist*.72,yaw:H0.yaw+2.7,pitch:.5}),b:Object.assign({},H0,{dist:H0.dist*.98,yaw:H0.yaw+3.5,pitch:.66})}); return P;
 }
