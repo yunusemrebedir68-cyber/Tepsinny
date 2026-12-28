@@ -347,8 +347,13 @@ function den(ad){ const s=String(ad||"").trim(), k=s.toLocaleLowerCase("tr"), v=
 /* 5) DENİZ BAĞI: seferler, yanaşma olayı, kamera                       */
 /* ------------------------------------------------------------------ */
 const sahneApi=()=>{ const K=window.__c3d; return K&&K.stage&&K.stage.isConnected&&!K.stage._bitti?K:null; };
-const denizAl=()=>{ const K=sahneApi(); return K?dene(()=>K.deniz,null)||null:null; };
 const limanda=()=>dene(()=>A.brCur()==="liman",false);
+/* 3B açılamayan cihaz: seferler yine saatten hesaplanır, izlenecek sahne olmaz */
+let SAHNESIZ=null;
+const ucYok=()=>dene(()=>A.ISO_STATE.mode3d===false||!A.webglOK(),false);
+const sahnesiz=()=>{ const D=window.TEPSI_DENIZ; if(!D||!D.tarife||!limanda()) return null; const kr=kruvazGunu(); if(!SAHNESIZ||SAHNESIZ.kr!==kr) SAHNESIZ={kr,D:D.tarife({kruvaziyer:kr})}; return SAHNESIZ.D; };
+const denizAl=()=>{ const K=sahneApi(); return K?dene(()=>K.deniz,null)||(K.kiyi?sahnesiz():null):ucYok()?sahnesiz():null; };
+const izlenir=()=>{ const K=sahneApi(); return !!(K&&K.flyTo); };
 /* varışa göre sıralı sefer listesi; deniz bölümü yoksa ya da boşsa [] */
 function seferler(n){ const D=denizAl(); if(!D||typeof D.seferler!=="function") return []; const L=dene(()=>D.seferler(n||14),null); if(!Array.isArray(L)) return []; return L.filter(s=>s&&s.id!=null&&isFinite(s.varis)).sort((a,b)=>a.varis-b.varis); }
 const durumu=s=>s.durum||(Date.now()<s.varis?"yolda":Date.now()<(s.kalkis||Infinity)?"iskelede":"ayriliyor");
@@ -400,21 +405,21 @@ function tarife(){
   const s=sayfa({baslik:"Gemi tarifesi",im:"lm2-gemi",renk:"mavi",sinif:"lm2-s",kapaninca:()=>{ clearInterval(z); TAR=null; }});
   const heroY=h("div",{class:"lm2-kahraman"}), liste=h("div",{class:"lm2-liste",role:"list"}), listeB=h("h3",{class:"lm2-ara"},"Sonraki seferler"), limanY=h("div",{class:"lm2-limanda"}), alt=h("p",{class:"lm2-dip"});
   s.doldur(heroY,listeB,liste,limanY,alt);
-  const izleKapat=q=>{ s.kapat(); setTimeout(()=>izle(q),az()?0:160); };
+  const iz=izlenir(), izleKapat=q=>{ s.kapat(); setTimeout(()=>izle(q),az()?0:160); };
   function hero(q,L){ const b=karsilanir(q), id=q.id+"|"+b; if(heroId!==id){ heroId=id; const yol=h("i",{class:"lm2-tekne"},tekneResmi(q,92)), say=h("b",{class:"lm2-say"}), ne=h("small",null), saat=h("span",null), d=h("span",{class:"cip"}); HE={yol,say,ne,saat,d};
-      const g=dene(()=>sahneApi().gece,false), ak=dene(()=>sahneApi().aksam,false);
+      const g=!!(sahneApi()||{}).gece, ak=!!(sahneApi()||{}).aksam;
       heroY.replaceChildren(h("div",{class:"lm2-yol"+(g?" gece":ak?" aksam":"")}, h("i",{class:"lm2-yg"}), h("i",{class:"lm2-kiyi a"},cizim("-6 14 140 62",YOL_ADA,{sigdir:"xMinYMax meet"})), h("i",{class:"lm2-kiyi b"},cizim("0 14 96 66",YOL_LIMAN,{sigdir:"xMaxYMax meet"})), h("i",{class:"lm2-cizgi"}), h("i",{class:"lm2-su a"}), yol, h("i",{class:"lm2-su b"}), h("div",{class:"lm2-yaz"},h("span",{class:"lm2-ad"},h("b",null,q.ad),d),h("span",{class:"lm2-kal"},ne,say))),
         h("div",{class:"lm2-bilgi"}, h("span",null,ik("saat",20),saat), h("span",null,ik("insanlar",20),h("b",null,q.yolcu+" yolcu")), h("span",null,ik("lm2-capa",20),h("b",null,q.nereden||"Açık deniz")))); }
     const n=Date.now(), du=durumu(q), k=du==="iskelede"?1:kis(1-(q.varis-n)/150000,0,.97); HE.yol.style.left=(17+k*50).toFixed(1)+"%"; HE.yol.classList.toggle("durdu",k===1); const t=sayim(du==="iskelede"?(q.kalkis||n)-n:q.varis-n); if(HE.say.textContent!==t) HE.say.textContent=t; const nt=du==="iskelede"?"Kalkışa":"Yanaşmasına"; if(HE.ne.textContent!==nt) HE.ne.textContent=nt;
     const st=saatYaz(q.varis); if(HE.saat.textContent!==st) HE.saat.replaceChildren(h("b",null,st)); const dt=du==="iskelede"?"İskelede":du==="yanasiyor"?"Yanaşıyor":"Yolda"; if(HE.d.textContent!==dt){ HE.d.textContent=dt; HE.d.className="cip "+(du==="iskelede"?"yesil":du==="yanasiyor"?"sari":"mavi"); } }
-  function satirlar(L,q){ const G=L.filter(x=>x!==q&&x.tur!=="gemi"&&x.varis>Date.now()), f=G.find(yolculu), R=G.filter(x=>x!==f).slice(0,f?1:2).concat(f||[]).sort((x,y)=>x.varis-y.varis) /* sıradaki feribot hep görünür */, k=R.map(x=>x.id).join(); listeB.hidden=!R.length; if(k!==listeK){ listeK=k; liste.replaceChildren(...R.map(x=>h("div",{role:"listitem"},h("button",{type:"button",class:"secim lm2-sefer","data-id":x.id,onclick:()=>{ titres("sec"); izleKapat(x); }}, h("span",{class:"lm2-kare"},tekneResmi(x,46)), h("span",{class:"orta"},h("b",null,x.ad),h("small",null,(x.nereden?den(x.nereden)+" · ":"")+x.yolcu+" yolcu")), h("span",{class:"lm2-vakit"},h("b",null,saatYaz(x.varis)),h("small",null,"")))))); }
-    R.forEach(x=>{ const e=liste.querySelector('[data-id="'+String(x.id).replace(/["\\]/g,"")+'"]'); if(!e) return; const t=durumu(x)==="yanasiyor"?"yanaşıyor":kisaSure(x.varis-Date.now())+" sonra", m=e.querySelector(".lm2-vakit small"); if(m&&m.textContent!==t) m.textContent=t; e.setAttribute("aria-label",`${x.ad}, ${x.yolcu} yolcu, saat ${saatYaz(x.varis)}, ${t}. İzle`); }); }
+  function satirlar(L,q){ const G=L.filter(x=>x!==q&&x.tur!=="gemi"&&x.varis>Date.now()), f=G.find(yolculu), R=G.filter(x=>x!==f).slice(0,f?1:2).concat(f||[]).sort((x,y)=>x.varis-y.varis) /* sıradaki feribot hep görünür */, k=R.map(x=>x.id).join(); listeB.hidden=!R.length; if(k!==listeK){ listeK=k; liste.replaceChildren(...R.map(x=>h("div",{role:"listitem"},h(iz?"button":"div",Object.assign({class:"secim lm2-sefer","data-id":x.id},iz?{type:"button",onclick:()=>{ titres("sec"); izleKapat(x); }}:null), h("span",{class:"lm2-kare"},tekneResmi(x,46)), h("span",{class:"orta"},h("b",null,x.ad),h("small",null,(x.nereden?den(x.nereden)+" · ":"")+x.yolcu+" yolcu")), h("span",{class:"lm2-vakit"},h("b",null,saatYaz(x.varis)),h("small",null,"")))))); }
+    R.forEach(x=>{ const e=liste.querySelector('[data-id="'+String(x.id).replace(/["\\]/g,"")+'"]'); if(!e) return; const t=durumu(x)==="yanasiyor"?"yanaşıyor":kisaSure(x.varis-Date.now())+" sonra", m=e.querySelector(".lm2-vakit small"); if(m&&m.textContent!==t) m.textContent=t; e.setAttribute("aria-label",`${x.ad}, ${x.yolcu} yolcu, saat ${saatYaz(x.varis)}, ${t}${iz?". İzle":""}`); }); }
   function limanCiz(L){ const kr=kruvazGunu(), kal=kruvazKalan(), g=L.find(x=>x.tur==="gemi"), v=turVaka(), gk=g&&karsilanir(g);
-    limanY.replaceChildren(...[ h("section",{class:"lm2-kr"+(kr?" on":"")}, h("span",{class:"lm2-kr-r"},resim(kr?"lm2:gemi:b":"lm2:gemi",kr?104:72,"lm2-gemi")), h("div",{class:"orta"}, h("b",null,kr?"Kruvaziyer günü":"Kruvaziyer gemisi"), h("p",null,kr?`${g?g.ad+" bugün limanda":"Gemi bugün limanda"}. Yabancı hasta daha çok gelir.`:`${kal===1?"Yarın":kal+" gün sonra"} yanaşacak. O gün yabancı hasta artar.`), kr?h("span",{class:"lm2-kr-d"}, gk?tb({t:"Karşıla",boy:"k",ik:"insanlar",tikla:()=>oyunaGec(g)}):null, tb({t:"İzle",boy:"k",renk:"beyaz",ik:"goz",tikla:()=>izleKapat(g||{tur:"gemi"})})):null)),
+    limanY.replaceChildren(...[ h("section",{class:"lm2-kr"+(kr?" on":"")}, h("span",{class:"lm2-kr-r"},resim(kr?"lm2:gemi:b":"lm2:gemi",kr?104:72,"lm2-gemi")), h("div",{class:"orta"}, h("b",null,kr?"Kruvaziyer günü":"Kruvaziyer gemisi"), h("p",null,kr?`${g?g.ad+" bugün limanda":"Gemi bugün limanda"}. Yabancı hasta daha çok gelir.`:`${kal===1?"Yarın":kal+" gün sonra"} yanaşacak. O gün yabancı hasta artar.`), kr?h("span",{class:"lm2-kr-d"}, gk?tb({t:"Karşıla",boy:"k",ik:"insanlar",tikla:()=>oyunaGec(g)}):null, iz?tb({t:"İzle",boy:"k",renk:"beyaz",ik:"goz",tikla:()=>izleKapat(g||{tur:"gemi"})}):null):null)),
       v?h("button",{type:"button",class:"secim lm2-tur",onclick:()=>{ titres("sec"); s.kapat(); setTimeout(()=>dene(()=>turAc(v)),az()?0:180); }}, h("span",{class:"lm2-kare"},bayrak(v.ulke,40)), h("span",{class:"orta"},h("b",null,"Turist vakası"),h("small",null,`${v.p.name}, ${v.ulke}${v.kr?" · ödül 1,5 kat":""}`)), ik("ileri",22)):null ].filter(Boolean)); }
   function oyunaGec(q){ s.kapat(); setTimeout(()=>karsila(q),az()?0:170); }
   function ciz(ilk){ if(!s.acik) return; const L=seferler(), q=bekleyen(L.filter(x=>x.tur!=="gemi"))||siradaki(L)||L[0]; if(!q){ s.doldur(h("div",{class:"lm2-bos"},resim("lm2:yat",120,"lm2-gemi"),h("p",{class:"soluk"},"Şu an görünen sefer yok."))); s.son(); return; } hero(q,L); satirlar(L,q);
-    const kar=karsilanir(q), kalan=odulKalan(), kb=(kar?"k":"i")+q.id; if(sonB!==kb){ sonB=kb; s.son(...(kar?[h("div",{class:"lm2-iki"},tb({t:"İzle",renk:"beyaz",ik:"goz",ad:"İskeleyi izle",tikla:()=>izleKapat(q)}),tb({t:"Yolcuları karşıla",renk:"sari",boy:"b",gen:true,tikla:()=>oyunaGec(q)}))]:[tb({t:"İskeleyi izle",ik:"goz",renk:"sari",boy:"b",gen:true,tikla:()=>izleKapat(q)})])); }
+    const kar=karsilanir(q), kalan=odulKalan(), kb=(kar?"k":"i")+q.id; if(sonB!==kb){ sonB=kb; s.son(...(!iz?(kar?[tb({t:"Yolcuları karşıla",renk:"sari",boy:"b",gen:true,tikla:()=>oyunaGec(q)})]:[]):kar?[h("div",{class:"lm2-iki"},tb({t:"İzle",renk:"beyaz",ik:"goz",ad:"İskeleyi izle",tikla:()=>izleKapat(q)}),tb({t:"Yolcuları karşıla",renk:"sari",boy:"b",gen:true,tikla:()=>oyunaGec(q)}))]:[tb({t:"İskeleyi izle",ik:"goz",renk:"sari",boy:"b",gen:true,tikla:()=>izleKapat(q)})])); }
     if(ilk){ limanCiz(L); alt.textContent=kalan>0?`Bugün ${kalan} karşılamada daha bahşiş alabilirsin.`:"Bugünkü bahşişli karşılamaların bitti. İstersen alıştırma için karşılayabilirsin."; } }
   ciz(true); z=setInterval(()=>dene(()=>ciz(false)),500); return TAR={s,tazele:()=>dene(()=>ciz(true)),kapat:()=>s.kapat()};
 }
@@ -423,7 +428,7 @@ function tarife(){
 /* 7) YANAŞMA HABERİ: alttaki kartın üstünde duran küçük kart            */
 /* ------------------------------------------------------------------ */
 /* başka pencere, mod ya da takip açıkken çıkmaz */
-const mesgul=()=>document.hidden||!!document.querySelector(".modal,.perde:not(.git),.tut-ov,.lb-daire")||["kl-k-oda","kl-k-mod","kl-k-film"].some(c=>document.documentElement.classList.contains(c))||!!dene(()=>sahneApi().takipte,false);
+const mesgul=()=>document.hidden||!!document.querySelector(".modal,.perde:not(.git),.tut-ov,.lb-daire")||["kl-k-oda","kl-k-mod","kl-k-film"].some(c=>document.documentElement.classList.contains(c))||!!(sahneApi()||{}).takipte;
 let PASLA=0;                                      // üst üste üç kart yanıtsız kalırsa bu oturumda susar; hap yine gösterir
 /* gun: kruvaziyer gününün günde bir çıkan kartı */
 function haber(s,gun){ if(!EK||!EK.kok.isConnected||!karsilanir(s)||kayit().k||odulKalan()<=0||PASLA>=3||mesgul()) return false; if(EK.haber&&seferler().some(q=>String(q.id)===EK.haber.id&&karsilanir(q))) return false; /* açık kart parmağın ya da odağın altından değişmez; yenisi hapta görünür */ haberKapat("yeni"); const SN=12000;
@@ -508,12 +513,12 @@ const ADA='<path d="M196 100C214 66 246 44 284 44c30 0 40 18 62 22 24 4 40 14 62
 
 let OYUN=null;
 /* küçük bahşiş: en çok 6 jeton, günlük tahsilat sınırının içinden (oyun.js bahsis saatlik gelirle büyür, burada kısılır) */
-const bahsisAl=()=>dene(()=>{ const K=sahneApi(), net=Number(A.clinicNetPerHour())||0; return K?K.bahsis(net>200?200/net:1):0; },0)||0;
+const bahsisAl=()=>dene(()=>{ const K=sahneApi(), net=Number(A.clinicNetPerHour())||0; const k=net>200?200/net:1; return K?K.bahsis(k):A.bahsisVer(k); },0)||0;
 const TESEKKUR=["Çok teşekkür ederim!","Harika, hemen gidiyorum!","Ne güzel karşıladınız!","Tam aradığım yer, sağ olun!"], OLSUN=["Söylediğiniz iyi oldu, teşekkürler.","Tamam, o bölüme gidiyorum.","Anladım, yolu biliyorum artık."];
 function karsila(sefer){
   if(OYUN) return OYUN; if(!sefer) return null; const Y=dene(()=>yolcular(sefer),null); if(!Y||!Y.length) return null; haberKapat("oyun");
   const odullu=odulKalan()>0&&!karsilandi(sefer.id), LOG=[], zl=[]; let acik=true, i=-1, bekler=false, jeton=0, sayildi=false, bitti=false, V=null, geriSil=null, C=null, GB=null, sinirDoldu=false;
-  const g=dene(()=>sahneApi().gece,false), ak=dene(()=>sahneApi().aksam,false), sonra=(ms,f)=>{ const z=setTimeout(()=>{ if(acik) dene(f); },ms); zl.push(z); return z; };
+  const g=!!(sahneApi()||{}).gece, ak=!!(sahneApi()||{}).aksam, sonra=(ms,f)=>{ const z=setTimeout(()=>{ if(acik) dene(f); },ms); zl.push(z); return z; };
   const sahneK=h("div",{class:"lm2-sahne"}), vit=h("div",{class:"lm2-vit mk-kap","aria-hidden":"true"}), ada=h("i",{class:"lm2-ada","aria-hidden":"true"},cizim("0 40 400 60",ADA,{sigdir:"xMaxYMax slice"})), kim=h("div",{class:"lm2-kim"}), soz=h("p",null,""), balon=h("div",{class:"lm2-balon",role:"status","aria-live":"polite",hidden:true},kim,soz);
   sahneK.append(h("i",{class:"lm2-gunes"}),h("i",{class:"lm2-bulut b1"}),h("i",{class:"lm2-bulut b2"}),ada,h("i",{class:"lm2-deniz"}),vit,balon);
   const jy=h("b",null,"0"), jh=h("span",{class:"lm2-jet",hidden:!odullu,"aria-label":"Bahşiş"},ikR("jeton",24),jy), adim=h("div",{class:"lm2-adim",role:"img"}), ust=h("header",{class:"lm2-ust"},yd("kapat","Kapat",()=>kapat(),{b:24}),h("div",{class:"lm2-bas"},h("b",null,sefer.ad),adim),jh), panel=h("section",{class:"lm2-panel"});
@@ -576,7 +581,7 @@ function gezi(zorla){
 /* ------------------------------------------------------------------ */
 let geziBek=0;
 /* saniyede bir: deniz bağı, hap, bekleyen tanıtım */
-function tik(){ if(!EK||!EK.kok.isConnected||document.hidden) return; if(!sahneApi()) return; dene(denizBagla); dene(hapCiz); if(EK.haber&&mesgul()) haberKapat("ekran"); if(!kayit().t&&!GEZI){ geziBek=mesgul()||dene(()=>sahneApi().tween,null)?0:geziBek+1; if(geziBek>=3) dene(()=>gezi()); } else if(!GEZI) dene(gemiGunu); }
+function tik(){ if(!EK||!EK.kok.isConnected||document.hidden) return; const D=denizAl(); if(!D) return; dene(denizBagla); if(D.yokla) dene(()=>D.yokla()); dene(hapCiz); if(EK.haber&&mesgul()) haberKapat("ekran"); if(!kayit().t&&!GEZI&&izlenir()){ geziBek=mesgul()||dene(()=>sahneApi().tween,null)?0:geziBek+1; if(geziBek>=3) dene(()=>gezi()); } else if(!GEZI) dene(gemiGunu); }
 function ekran(d){ EK=null; geziBek=0; if(GEZI) GEZI.bitir(); if(TAR) TAR.kapat(); const kok=d&&d.root; if(!d||d.sekme!=="clinic"||!kok||!kok.classList||!kok.classList.contains("kl")||!limanda()) return; if(!hapKur(kok)) return; A.every(1000,tik); A.temizle(()=>{ haberKapat("ekran"); if(TAR) TAR.kapat(); if(GEZI) GEZI.bitir(); if(OYUN) OYUN.kapat(); EK=null; bagliD=null; }); tik(); }
 (window.TEPSI_EK=window.TEPSI_EK||[]).push(function(api){
   A=api; h=api.h; if(!A.brCur||!A.olay) return; dene(resimKayit); dene(yolcuResim);

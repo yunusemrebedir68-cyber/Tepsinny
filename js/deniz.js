@@ -72,21 +72,23 @@ function oyuncu(o){ const g=o.git, k=o.gel, y=o.yer, Tg=g?(o.ada?g.sure:Math.min
 
 /* ---- liman çevresi: rotalar yer planından türetilir (px iskelenin ekseni). Açık denizde dört ada, batıda dalgakıran ve fener var:
         iki geçit (batı -15, doğu +18) ve doğuya açılan kıyı şeridi kullanılır. kr: kruvaziyer günü (gemi iskele başında) ---- */
+/* TARİFE ZAMANLARI (sn): per döngü, faz yanaşma anı, dur bağlı kalınan süre. Hem 3B yollar hem sahnesiz tarife buradan okur */
+const ZAMAN={feribot:{per:150,faz:0,dur:60},taksi:{per:75,faz:24,dur:22},yat:{per:450,faz:[217,337,412],dur:[300,225,300]}};
 function limanYol(P,O){ const px=P.px, F=P.yanas.feribot, X=P.yanas.taksi, S=P.yanas.gemi, kr=!!O.kruvaziyer, L=[], k=(a,b)=>[px+a,b];   /* k: iskele eksenine göre nokta */
   /* feribot: batı geçidinden iner; gemi günü kıçını dolaşır, öteki günler boş gemi yerinden geçer */
   const boga=[k(-48,-215),k(-33,-160),k(-24,-116),k(-26,-85),k(-25.4,-67)], cikis=[k(9.6,-62),k(9.6,-73.5),k(4.4,-85),k(0,-98),k(3,-112),k(15,-121),k(40,-127),k(90,-133)];
-  L.push(oyuncu({ad:"feribot",boy:F.boy,en:F.en,per:150,faz:0,dur:60,yer:F,
+  L.push(oyuncu({ad:"feribot",boy:F.boy,en:F.en,per:ZAMAN.feribot.per,faz:ZAMAN.feribot.faz,dur:ZAMAN.feribot.dur,yer:F,
     gel:gelis({yon:F.yon,v:5.2,td:24,p:2.2,d1:17,d2:2.3,sure:45,yol:boga.concat(kr? [k(-17,-54),k(-5,-46),k(6.5,-34.5),k(11.4,-26.5),k(12.7,-20.5),k(12.6,-15.8)] : [k(-20,-54),k(-14,-46.4),k(-4,-32.8),k(3,-23.9),k(7.2,-18.7),k(9.3,-15.3)]).concat([kr?k(10.3,-12.9):k(9.5,-12.8),[F.x+.6,F.z-2.3],[F.x,F.z]])}),
     git:gidis({yon:F.yon,v:5,td:13,p:2,d:6,sure:45,geri:{yol:kr? [[F.x,F.z],[F.x+.5,F.z-1.3],[F.x+2.3,F.z-3.5],[F.x+3.4,F.z-5]] : [[F.x,F.z],[F.x+.3,F.z-1.4],[F.x+1.3,F.z-3.6],[F.x+1.8,F.z-5.1]],sure:9,bekle:.4,don:kr?-1.45:-.74},
       yol:(kr? [[F.x+3.4,F.z-5],[F.x+3.1,F.z-8],[F.x+2.6,F.z-14],k(10.4,-34),k(9.2,-48)] : [[F.x+1.8,F.z-5.1],[F.x-.2,F.z-7.6],[F.x-3.6,F.z-12.6],[F.x-7.4,F.z-21],k(-1,-41),k(3.6,-52)]).concat(cikis)})}));
   /* su taksisi: karşı adayla iskele arasında mekik; hiç gözden kaybolmaz. İskelede kendi çevresinde döner, geri geri yanaşır. 75 sn'de bir: feribotla karşılaşmaz */
   const ada=O.ada||[3.4,-60.6];
-  L.push(oyuncu({ad:"taksi",boy:X.boy,en:X.en,per:75,faz:24,dur:22,yer:X,ada:{x:ada[0],z:ada[1]},
+  L.push(oyuncu({ad:"taksi",boy:X.boy,en:X.en,per:ZAMAN.taksi.per,faz:ZAMAN.taksi.faz,dur:ZAMAN.taksi.dur,yer:X,ada:{x:ada[0],z:ada[1]},
     gel:gelis({yon:X.yon,donus:PI*.5,v:6.4,td:13,p:2.1,d1:kr?10:12,d2:kr?1.8:2.4,kalk:{td:4.5},yol:[ada,[ada[0]-3.6,ada[1]+.2],[ada[0]-7.4,ada[1]+3],[ada[0]-9,ada[1]+8.2]].concat(kr? [k(-11.6,-45),k(-3.4,-38.6),k(5.8,-31),k(9,-22.4),k(8.2,-17.1)] : [k(-12.4,-44),k(-7.6,-35.6),k(-2.6,-27.8),k(2.8,-20.8),k(5.2,-17)]).concat([k(5.3,-14.9),[X.x+.75,X.z-1.75],[X.x,X.z]])}),
     git:gidis({yon:X.yon,v:6.4,td:7,p:2,d:4.6,var:{td:5},yol:(kr? [[X.x,X.z],[X.x+.8,X.z-1.1],[X.x+2.3,X.z-2.4],[X.x+4.8,X.z-4],[X.x+7,X.z-7],[X.x+7.8,X.z-12],k(9.4,-35),k(5.4,-45)] : [[X.x,X.z],[X.x+.45,X.z-2.4],[X.x+.5,X.z-6],[X.x-.4,X.z-12],[X.x-2,X.z-20],[X.x-2.3,X.z-30]]).concat([[ada[0]+6.7,ada[1]+9.4],[ada[0]+6.5,ada[1]+5.2],[ada[0]+5,ada[1]+1.5],[ada[0]+2.7,ada[1]-.1],ada])})}));
   /* Marina: kıçtan yanaşır, burnu denize bakar. faz: yanaşma anı, dur: bağlı kaldığı süre (450 sn'lik ortak döngü, yaklaşık 37 sn'de bir tekne kıpırdar) */
   (O.yatYeri||yatYerleri(P)).slice(0,3).forEach((b,i)=>{ const c=b.x, z=b.z;
-    L.push(oyuncu({ad:"yat"+i,boy:b.boy,en:b.en,per:450,faz:[217,337,412][i],dur:[300,225,300][i],yer:{x:c,z,yon:PI/2},
+    L.push(oyuncu({ad:"yat"+i,boy:b.boy,en:b.en,per:ZAMAN.yat.per,faz:ZAMAN.yat.faz[i],dur:ZAMAN.yat.dur[i],yer:{x:c,z,yon:PI/2},
       gel:gelis({yon:PI/2,cev:-1,v:4.6,td:20,p:2,d1:25,d2:7.6,sure:72,yol:[[290,-112],[230,-92],[170,-72],[124,-57.5],[98,-48],[82,-42.5],[c+22,-37.5],[c+10,-30.5],[c+4,-24.8],[c+.9,-21.8],[c,-18.6],[c,z-4],[c,z]]}),
       git:gidis({yon:PI/2,v:4.6,td:14,p:2,d:4,sure:70,yol:[[c,z],[c,z-4.5],[c+.8,-19.5],[c+4.6,-26],[c+13,-31.5],[c+27,-34.5],[86,-38.5],[102,-43],[124,-50.5],[170,-64],[230,-82],[290,-100]]})})); });
   /* balıkçı koyu ve deniz ambulansı: iskele başının batısından çıkar, dalgakıranla iskele arasından doğuya açılır; dönüşte doğu geçidinden iner */
@@ -654,6 +656,22 @@ function uzakGemi(K,o){ const N=!!o.gece,g=Object.assign({sade:true,bant:[[-.3,.
 /* karşı kıyıdaki küçük taksi iskelesi (x,z: taksinin durduğu yer, tekne batıya bakar) */
 function adaIskele(K,x,z,y0){ yerel(K,x,-y0,z,0,1,()=>{ for(let i=0;i<9;i++) pah(K,i%2?"#d9a466":"#cf9655",1.5,.09,.4,.2,-.12,-1.1-i*.43,null,{pur:.8}); [[-.5,-1],[.9,-1],[-.5,-2.7],[.9,-2.7]].forEach(([a,b])=>{ cub(K,"#8d5f3f",.09,1.5,a,-1.1,b,null,{n:6}); cub(K,"#ffffff",.1,.08,a,.38,b,null,{n:6}); }); cub(K,"#ffffff",.04,1.5,.9,-.05,-4.4,null,{n:5}); pah(K,ALTIN,.9,.36,.07,.62,1.2,-4.4,null,{dip:true}); dama2(K,.32,1.27,-4.36); }); }
 
+/* SEFER HESABI: üç boyuttan bağımsız, saatin saf işlevi. Sahne de sahnesiz tarife de bunu kullanır.
+   o: {L:[{ad,per,faz,dur,sf:SEFER kaydı,ix}], ana, gun, saat():sn, gercek(sn):ms, gemi():bugün kruvaziyer var mı, gosT():gösteri yanaşma anı|null} */
+function seferHesabi(o){ const {L,ana,gun,gercek}=o;
+  /* k. sefer: varış anı k*per+faz */
+  const seferNo=(b,t)=>Math.floor((t-b.faz)/b.per), sefer=(b,k,t)=>{ const f=b.sf, v=k*b.per+b.faz, s={id:(ana?"vapur":b.ad)+"-"+k,tur:f.tur,ad:f.ad(k,b.ix),nereden:f.yer(k,b.ix),varis:gercek(v),kalkis:gercek(v+b.dur),yolcu:f.yolcu(k,b.ix)}; s.durum=t<v-f.yan?"yolda":t<v?"yanasiyor":t<v+b.dur?"iskelede":"ayriliyor"; return s; };
+  const gemiSefer=t=>{ const v=gun*86400, gosT=o.gosT(); return {id:"gemi-"+gun,tur:"gemi",ad:KRUVAZ.ad,nereden:KRUVAZ.yer(gun),varis:gosT?gercek(gosT):v*1000,kalkis:(v+86400)*1000,yolcu:KRUVAZ.yolcu(gun),durum:gosT&&t<gosT?"yanasiyor":"iskelede"}; };
+  function seferler(n){ const t=o.saat(), S=[]; if(o.gemi()) S.push(gemiSefer(t)); L.forEach(b=>{ if(!b.sf) return; let k=seferNo(b,t); if(t-(k*b.per+b.faz)>b.dur+20) k++; for(let i=0;i<9;i++) S.push(sefer(b,k+i,t)); }); return S.sort((a,b)=>a.varis-b.varis).slice(0,n||8); }
+  return {seferNo,sefer,gemiSefer,seferler}; }
+/* 3B AÇILAMAYAN CİHAZ: aynı tarife, sahnesiz. o:{kruvaziyer} → {surum, sahnesiz:true, seferler(n), iskelede(), on(ad,f), yokla()}
+   Zamanlayıcısı yoktur: çağıran saniyede bir yokla() der, o arada yanaşanlar için "yanasti" olayı yayılır */
+function tarife(o){ const saat=()=>Date.now()/1000, gercek=t=>Math.round(t*1000), Z=ZAMAN, L=[Object.assign({ad:"feribot",sf:SEFER.feribot,ix:0},Z.feribot),Object.assign({ad:"taksi",sf:SEFER.taksi,ix:0},Z.taksi)].concat(Z.yat.faz.map((f,i)=>({ad:"yat"+i,sf:SEFER.yat,ix:i,per:Z.yat.per,faz:f,dur:Z.yat.dur[i]})));
+  const kr=!!(o&&o.kruvaziyer), H=()=>seferHesabi({L,ana:false,gun:Math.floor(Date.now()/864e5),saat,gercek,gemi:()=>kr,gosT:()=>null}), DN={}; let son=saat();
+  const seferler=n=>H().seferler(n);
+  return {surum:3,sahnesiz:true,seferler,iskelede:()=>seferler(40).filter(s=>s.durum==="iskelede"),on(ad,f){ (DN[ad]=DN[ad]||[]).push(f); return ()=>{ DN[ad]=(DN[ad]||[]).filter(x=>x!==f); }; },
+    yokla(){ const t=saat(), t0=son; son=t; if(t<=t0||t-t0>30) return; const h=H(); L.forEach(b=>{ const k=h.seferNo(b,t); if(k!==h.seferNo(b,t0)) (DN.yanasti||[]).slice().forEach(f=>{ try{ f({gemi:b.ad,id:b.ad+"-"+k,tur:b.sf.tur,sefer:h.sefer(b,k,t)}); }catch(e){ console.warn("tarife",e); } }); }); }}; }
+
 const GEO_BEL=[];   // aynı ölçüdeki filo sahne yeniden kurulunca baştan çizilmez
 function kur(C){ if(!ac()) return null; const {scene,P}=C, ana=C.sehir==="ana", kr=!!C.kruvaziyer&&!ana, gece=!!C.gece, aksam=!!C.aksam, kad=()=>{ try{ return C.kad?C.kad():2; }catch(e){ return 2; } }, k0=kad(), RM=!!C.RM, suY=P.suY==null?-.82:P.suY, gun=Math.floor(Date.now()/864e5), sade=k0<1;
   if(typeof WebGL2RenderingContext==="undefined"||C.renderer&&!C.renderer.capabilities.isWebGL2) return null;   /* kemikler ve izler float dokudan okunur */
@@ -702,11 +720,9 @@ function kur(C){ if(!ac()) return null; const {scene,P}=C, ana=C.sehir==="ana", 
   const DN={}, yay=(ad,e)=>(DN[ad]||[]).slice().forEach(f=>{ try{ f(e); }catch(x){ console.warn("deniz",ad,x); } });
   const bul=ad=>L.find(b=>b.ad===ad), sfOf=b=>b.sabit||b.uzak||b.tur==="gez"?null:ana?SEFER.vapur:b.ad==="feribot"?SEFER.feribot:b.ad==="taksi"?SEFER.taksi:b.ad.slice(0,3)==="yat"?SEFER.yat:null;
   L.forEach(b=>{ b.sf=sfOf(b); b.ix=b.sf===SEFER.yat?+b.ad.slice(3):0; });
-  /* k. sefer: varış anı k*per+faz */
-  const seferNo=(b,t)=>Math.floor((t-b.faz)/b.per), sefer=(b,k,t)=>{ const f=b.sf, v=k*b.per+b.faz, s={id:(ana?"vapur":b.ad)+"-"+k,tur:f.tur,ad:f.ad(k,b.ix),nereden:f.yer(k,b.ix),varis:gercek(v),kalkis:gercek(v+b.dur),yolcu:f.yolcu(k,b.ix)}; s.durum=t<v-f.yan?"yolda":t<v?"yanasiyor":t<v+b.dur?"iskelede":"ayriliyor"; return s; };
+  /* tarife hesabı sahneden ayrıdır (seferHesabi); burada sahnenin tekneleri, saati ve geliş gösterisi verilir */
+  const SH=seferHesabi({L,ana,gun,saat,gercek,gemi:()=>!!bul("gemi"),gosT:()=>gosT}), {seferNo,sefer,gemiSefer,seferler}=SH;
   const gemiB=bul("gemi"), gosteri=gemiB?gemiGelis(gemiB.yer):null; let gosT=null;   /* gosT: geliş gösterisinin yanaşma anı (saat) */
-  const gemiSefer=t=>{ const v=gun*86400; return {id:"gemi-"+gun,tur:"gemi",ad:KRUVAZ.ad,nereden:KRUVAZ.yer(gun),varis:gosT?gercek(gosT):v*1000,kalkis:(v+86400)*1000,yolcu:KRUVAZ.yolcu(gun),durum:gosT&&t<gosT?"yanasiyor":"iskelede"}; };
-  function seferler(n){ const t=saat(), S=[]; if(gemiB) S.push(gemiSefer(t)); L.forEach(b=>{ if(!b.sf) return; let k=seferNo(b,t); if(t-(k*b.per+b.faz)>b.dur+20) k++; for(let i=0;i<9;i++) S.push(sefer(b,k+i,t)); }); return S.sort((a,b)=>a.varis-b.varis).slice(0,n||8); }
   const yolu=b=>{ const y=P.yanas[b.ad], kp=y.kapi, kr2=y.kara; let e; if(ana) e=[[kp[0]+(kr2[0]-kp[0])*.18,kp[1],kp[2]],[kp[0]+(kr2[0]-kp[0])*.88,kr2[1],kr2[2]+.03]]; else if(b===gemiB) e=[[kp[0],-17.86,1.1],[kp[0],-16.2,.10]]; else if(b.ad==="taksi") e=[[px+2.02,kp[1],.16],[px+1.5,kr2[1],.08]]; else e=[[kp[0],-7.6,.5],[kp[0],-6.34,.09]]; return [kp.slice()].concat(e,[kr2.slice()]); };
   /* iskele başından rıhtıma: gemi ve taksi yolcusu tahta iskeleyi yürür */
   const rihtim=b=>ana||b.ad==="feribot"?[]:b===gemiB?[[px-1,-15.7,.05],[px-.1,-14.4,.05],[px+.2,-7.6,.05],[px+1.4,-5.4,.05]]:[[px+.4,-11.2,.05],[px+.3,-7.6,.05],[px+1.4,-5.4,.05]];
@@ -780,5 +796,5 @@ const M2={}; Object.keys(MODEL).forEach(k=>{ M2[k]=function(K,renk,o){ if(!ac())
 function maket(tur,o){ o=o||{}; if(o.T&&o.GX){ T=o.T; GX=o.GX; } else if(!ac()) return null; if(tur!=="gemi"&&tur!=="feribot") return null;
   const K=new GX.Kalem(false); MODEL[tur](K,o.renk||null,{gece:!!o.gece,sade:true,haric:tur==="gemi"&&!o.rampa?"rampa":null}); const m=K.bitir(false), g=m.geometry; g.computeBoundingBox(); const k=g.boundingBox;
   m.name="dz maket "+tur; m.userData.dyn=true; m.userData.olcu={boy:k.max.x-k.min.x,en:k.max.z-k.min.z,yuk:k.max.y}; return m; }
-window.TEPSI_DENIZ={surum:3,hesap:HESAP,modeller:M2,maket,kur};
+window.TEPSI_DENIZ={surum:3,hesap:HESAP,modeller:M2,maket,kur,tarife};
 })();
