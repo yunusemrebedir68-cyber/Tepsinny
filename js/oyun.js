@@ -815,7 +815,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 28.12-K56";
+const BUILD_ID="sürüm 28.12-K56b";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -3802,7 +3802,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     for(let y=.8;y<hh-.4;y+=1.1) for(let k=.6;k<w-.4;k+=1.1){ B(g,.55,.6,.02,(night&&((i+k+y)|0)%3)?GLOW("#ffd966",1.2):M("#a9d6f0",{roughness:.2,metalness:.3}),k,y,d+.01); }
     for(let y=.8;y<hh-.4;y+=1.1) for(let k=.6;k<d-.4;k+=1.1){ B(g,.02,.6,.55,(night&&((i+k*2+y)|0)%3)?GLOW("#ffd966",1.2):M("#8fc3de",{roughness:.2,metalness:.3}),w+.01,y,k); } });
   const FZONE=(snap.fac&&hasLand&&snap.fac.exp)? {x0:snap.fac.PW0+1-snap.BX, z0:-snap.BY, x1:snap.fac.PW0+1-snap.BX+17.5, z1:D+1.3} : null;
-  if(CITY&&(KIYI||!LIMAN)){ try{ CENV=CITY[LIMAN?"kampus":"clinicEnv"]({GX,CEV,cam,ses:ad=>amb(ad),kad:()=>KAD,sunset,mevsim:MEVSIM,kapi:LIMAN_KAPI,snap,RO:!!opts.readOnly,RM:reduceMotion(),MERGE,T,scene,W,D,marina:MAR,facZone:FZONE,person,lyingPatient,M,mk,GEO,G,B,Cy,Sp,tree,lamp,bench,car,GLOW,TM,texPave,texGrass,night,mob,Q3,NB,shade,label:(typeof label==="function"? (t,bg,fg)=>{ const o=label(t,bg,fg); return o&&o.isObject3D? o : null; } : null),onTick:f=>TICKS.push(f),
+  if(CITY&&(KIYI||!LIMAN)){ try{ CENV=CITY[LIMAN?"kampus":"clinicEnv"]({GX,CEV,cam,ses:ad=>amb(ad),kad:()=>KAD,sunset,mevsim:MEVSIM,kapi:LIMAN_KAPI,snap,RO:!!opts.readOnly,RM:false,MERGE,T,scene,W,D,marina:MAR,facZone:FZONE,person,lyingPatient,M,mk,GEO,G,B,Cy,Sp,tree,lamp,bench,car,GLOW,TM,texPave,texGrass,night,mob,Q3,NB,shade,label:(typeof label==="function"? (t,bg,fg)=>{ const o=label(t,bg,fg); return o&&o.isObject3D? o : null; } : null),onTick:f=>TICKS.push(f),
       addLight:(col,int,dist,x,y,z)=>{ if(PLN>=PLMAX) return null; PLN++; const pl=new T.PointLight(col,int,dist,2); pl.position.set(x,y,z); scene.add(pl); return pl; }}); }catch(e){ console.warn("Şehir çevresi kurulamadı",e); } }
   /* ⛴️ ana şehir: sağlık oteli kurulunca sahil iskelesine küçük hasta vapuru gelir (js/deniz.js) */
   const VAPUR=CAMPUS&&!LIMAN&&!opts.readOnly&&!!CEV&&built&&!!window.TEPSI_DENIZ&&!!snap.fac&&snap.fac.list.some(f=>f.id==="turizm"&&f.st&&f.st.built);
@@ -3820,7 +3820,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         if(!OPF.guney){ const yan=[[OPF.x-1,-1],[OPF.x+FAC_W,1]].map(([x,s])=>{ const p=[1,2].map(k=>acik(x,OPF.y+k)&&gridPath([ent.x,D-1],[x,OPF.y+k],acik)).find(Boolean); return p&&{p,s}; }).filter(Boolean).sort((a,b)=>a.p.length-b.p.length)[0];
           if(yan){ const p=yan.p.map(q=>[q[0]+.5,q[1]+.5]), s=p.filter((q,i)=>i===0||i===p.length-1||(q[0]-p[i-1][0])*(p[i+1][1]-q[1])!==(q[1]-p[i-1][1])*(p[i+1][0]-q[0])); s[s.length-1]=[s[s.length-1][0],OPF.y+2]; ic={yol:s,yan:yan.s}; } }
         if(yaya&&(OPF.guney||ic)) OPT=OPF; }
-      TRF=window.TEPSI_TRAFIK.kur({T,GX,CEV,scene,W,D,ent,op:OPT,ic,yaya,gece:night,mob,kad:()=>KAD,RM:reduceMotion(),onTick:f=>TICKS.push(f),indir:(w,yol)=>{ if(HASTA_INDIR) HASTA_INDIR(w,yol); }}); }catch(e){ console.warn("trafik",e); TRF=null; OPT=null; } }
+      TRF=window.TEPSI_TRAFIK.kur({T,GX,CEV,scene,W,D,ent,op:OPT,ic,yaya,gece:night,mob,kad:()=>KAD,RM:false,az:reduceMotion(),onTick:f=>TICKS.push(f),indir:(w,yol)=>{ if(HASTA_INDIR) HASTA_INDIR(w,yol); }}); }catch(e){ console.warn("trafik",e); TRF=null; OPT=null; } }
   let HASTA_INDIR=null; yolBoyu();
   let ambBeacon=null;
   if(hasLand && built && !TRF){ const ag=stage._ambulans=new T.Group(); ag.visible=snap.cases>0; ag.position.set(ent.x+3.4,0,D+3.3); ag.userData.dyn=true; scene.add(ag);
@@ -3835,7 +3835,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   /* 🏛 kampüs binası: dış duvarlar (kapalıyken yüksek, açıkken alçak kesit), renkli kırma çatı */
   const BLD={}, CAMPUS_OPEN={id:null}; let CAMPUS_PATH=null, BLD_FORCE=null;
   /* oda içleri (js/odalar.js ve js/oda-*.js): tanımı olan oda kendi duvarını, zeminini, cihazlarını ve hareketli işini çizer */
-  let ODAIC=null; if(CAMPUS&&built&&!snap.edit&&window.TEPSI_ODA){ try{ ODAIC=window.TEPSI_ODA.kur({T,GX,CEV,scene,M,mk,G,B,Cy,Sp,Co,GLOW,GLASS,GEO,GK,TM,RB,mkTex,shade,person,AN,label,dentalChair,plant,ISO_ITEM,get OCC(){ return OCC; },get pickable(){ return pickable; },MERGE,RM:reduceMotion(),RO:!!opts.readOnly,mob,gece:night,aksam:sunset,kiyi:KIYI,snap,
+  let ODAIC=null; if(CAMPUS&&built&&!snap.edit&&window.TEPSI_ODA){ try{ ODAIC=window.TEPSI_ODA.kur({T,GX,CEV,scene,M,mk,G,B,Cy,Sp,Co,GLOW,GLASS,GEO,GK,TM,RB,mkTex,shade,person,AN,label,dentalChair,plant,ISO_ITEM,get OCC(){ return OCC; },get pickable(){ return pickable; },MERGE,RM:false,RO:!!opts.readOnly,mob,gece:night,aksam:sunset,kiyi:KIYI,snap,
       kad:()=>KAD,adet:id=>(C.owned&&C.owned[id])||0,seviye:id=>Math.max(1,Math.min(5,(C.lv&&C.lv[id])||1)),acik:()=>CAMPUS_OPEN.id,istasyon:()=>STX,uzaklik:()=>st.dist,onTick:f=>TICKS.push(f),saydam:()=>M("#fff",{transparent:true,opacity:0}),
       icGorunur:id=>{ const b=BLD[id]; return !b||b.lift==null||b.lift>=.15; },icAglar:()=>{ const L=[]; Object.keys(BLD).forEach(id=>{ const b=BLD[id]; if(b&&b.inner) b.inner.traverse(o=>{ if(o.isMesh) L.push(o); }); if(ODAIC) ODAIC.gruplar(id).forEach(g=>g&&g.traverse(o=>{ if(o.isMesh) L.push(o); })); }); return L; },
       golge:()=>{ GOLGE=true; },odaSec:id=>{ if(opts.onOda) opts.onOda(id,null,null); else { const r=rooms.find(q=>q.id===id); if(r) openBuilding(r); } },kutla:(t,x,y,z,k)=>kutlaY(t,x,y,z,k),ses:ad=>{ try{ amb(ad); }catch(e){} }}); }catch(e){ console.warn("oda içleri",e); ODAIC=null; } }
@@ -4067,7 +4067,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   const BLOBS=[], POOLS=[]; let YASAM=null, BAHSIS=()=>0; const BANKLAR=[], CANLI=CAMPUS&&!!window.TEPSI_YASAM;   /* CANLI: bekleme sıralarındaki ve kaldırımdaki kişileri yaşam motoru çizer */
   const blobAt=(g,sx,sz,a)=>{ g.updateMatrixWorld(true); const p=new T.Vector3(); g.getWorldPosition(p); const q=new T.Quaternion(); g.getWorldQuaternion(q); const e=new T.Euler().setFromQuaternion(q,"YXZ"); BLOBS.push({x:p.x,z:p.z,sx,sz,r:e.y,a:a||1}); };
   const poolAt=(x,z,rad,col)=>POOLS.push({x,z,rad,col}); let GATES_EXPORT=new Set(); const BLOCK=new Set(); const LIVE=[]; const REC={}; let REST=null, restTick=null; const USED_STAFF={}, COUNTERS={}, ESYA=[], KALAN={}, DEKOR={}, KADRO={}; const kutuOf=o=>{ o.updateWorldMatrix(true,true); return new T.Box3().setFromObject(o); }; let STX=[], ANF=0, ANW=0; const OCC=new Set(); const ROOMBOX={}; FACR.forEach(q=>{ for(let x=q.x;x<q.x+q.w;x++) for(let y=q.y;y<q.y+q.d;y++){ BLOCK.add(x+","+y); OCC.add(x+","+y); } });
-  const RM=reduceMotion(); const RO=!!opts.readOnly; const ANIM=built && !snap.edit; const STREET=!snap.edit; const CH_SLOTS=[], SEATS=[]; let DESKP=null, XRP=null;
+  const RM=false, KRM=reduceMotion(); const RO=!!opts.readOnly; const ANIM=built && !snap.edit; const STREET=!snap.edit; const CH_SLOTS=[], SEATS=[]; let DESKP=null, XRP=null;
   if(OPT&&OPT.guney) for(let i=0;i<FAC_W;i++) BLOCK.add((OPT.x+i)+","+(D-1));   /* araç ağızlarının önünden yaya geçmez */
   const itemLv3=id=>Math.max(1,Math.min(5,(C.lv&&C.lv[id])||1));
   if(!built){
@@ -4901,7 +4901,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       if(!(wallN||wallW||wallS||wallE)) continue; if((x*7+y*3)%3!==0) continue;
       const [px,pz,ro]= wallN? [x+.5,y+.24,0] : wallW? [x+.24,y+.5,Math.PI/2] : wallS? [x+.5,y+.76,Math.PI] : [x+.76,y+.5,-Math.PI/2];
       { const opp= wallN? [x,y+1] : wallW? [x+1,y] : wallS? [x,y-1] : [x-1,y]; if(OCC.has(opp.join(","))) continue; }
-      const kind=nk%4; OCC.add(x+","+y); if(kind===3) nookItem(px,pz,ro,Math.floor(nk/4)%3); else seatRow(px,pz,ro,COLS[nk%COLS.length], ANIM&&nk%3===1? nk*11+5 : 0);
+      const kind=nk%4; OCC.add(x+","+y); if(kind===3) nookItem(px,pz,ro,Math.floor(nk/4)%3); else seatRow(px,pz,ro,COLS[nk%COLS.length], 0);
       nk++; }
   }
   function decorNew(t,x,z){ const inB= built && x>=0 && x<W && z>=0 && z<D; const g=G(x,z); g.position.y= inB? (KIYI&&!inRoom(Math.floor(x),Math.floor(z))? .02 : .12) : 0;
@@ -5157,7 +5157,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const pk=mk(GEO.box,M("#ffffff",{transparent:true,opacity:0}),3,1.8,1,sx,.9,sz,null,false); pk.userData.expand=true; pk.userData.keep=true; pickable.push(pk);
       const sg=label(F.sign||"🗺 Genişleme arazisi","#6d4c41"); sg.position.set(sx,2.1,sz); scene.add(sg); } }
   /* --- IDLE HASTA DÖNGÜSÜ: kabul → (röntgen) → bölüm → ödeme → çıkış; istasyon halkaları --- */
-  const walkers=[], passers=[];
+  const walkers=[], passers=[], HASTA_HIZ=1.9;
   const strideG=(g,now,seed)=>{ const L=g.userData.limbs; if(!L) return; const a=Math.sin(now/170+seed); L[0].rotation.x=a*.55; L[1].rotation.x=-a*.55; L[2].rotation.x=-a*.45; L[3].rotation.x=a*.45; };
   if(STREET && !ANIM){
     for(let i=0;i<(mob?4:7);i++){ const g=person(scene,0,0,0,"patient",i*7+3); g.userData.dyn=true; g.position.y=.04; const dir=i%2?1:-1; passers.push({g,dir,x:-14+Math.random()*(W+28),z:D+(dir>0?1.95:2.85),v:.9+Math.random()*.5,seed:i}); }
@@ -5214,13 +5214,13 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const CP=CAMPUS_PATH||new Set();
       const free=(x,y)=> x>=1&&y>=1&&x<W-1&&y<D-1 && !KAPIYOL(x,y) && !MEYDANDA(x,y) && !pad.has(KY(x,y)) && !BLOCK.has(KY(x,y)) && !OCC.has(KY(x,y)) && !CP.has(KY(x,y)) && !(Math.abs(x-ent.x)<=2 && y>=D-5);
       const nearPath=(x,y,w,d)=>{ for(let i=x-1;i<=x+w;i++) for(let j=y-1;j<=y+d;j++) if(CP.has(KY(i,j))) return true; return false; };
-      const TYPES=["fiskiye","kahve","cay","heykel","piknik","cay","bank","piknik","bank"], FP={fiskiye:[3,3],kahve:[3,3],cay:[3,3],heykel:[2,2],piknik:[3,2],bank:[2,1]};
+      const TYPES=["fiskiye","kahve","cay","heykel","bank"], FP={fiskiye:[3,3],kahve:[3,3],cay:[3,3],heykel:[2,2],piknik:[3,2],bank:[2,1]};
       const NS=Math.max(3,Math.min(TYPES.length,Math.floor(W*D/140))), spots=[];
       const yawTo=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
       const STONE=M(night?"#9e9a92":"#d8d2c4",{roughness:.9}), WAT=M(night?"#2e6f9e":"#4fc3f7",{roughness:.1,metalness:.1,transparent:true,opacity:.85});
       const ckTex=(()=>{ const cv=document.createElement("canvas"); cv.width=cv.height=32; const x=cv.getContext("2d"); for(let i=0;i<4;i++) for(let j=0;j<4;j++){ x.fillStyle=(i+j)%2?"#ffffff":"#e63946"; x.fillRect(i*8,j*8,8,8); } const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.magFilter=T.NearestFilter; return t; })();
       const anim=f=>{ if(!RM) TICKS.push(f); };
-      function buildSpot(ty,x,y,fw,fd){ const cx=x+fw/2, cz=y+fd/2, S={ty,cx,cz,slots:[],emo:[]}; const sl=(sx,sz,pose,act,hy,yaw)=>S.slots.push({x:sx,z:sz,pose,act,hy:hy||.42,yaw:yaw!=null?yaw:yawTo(sx,sz,cx,cz),who:null});
+      function buildSpot(ty,x,y,fw,fd){ const cx=x+fw/2, cz=y+fd/2, S={ty,cx,cz,slots:[],emo:[]}; const sl=(sx,sz,pose,act,hy,yaw)=>pose!=="stand"? 0 : S.slots.push({x:sx,z:sz,pose,act,hy:hy||.42,yaw:yaw!=null?yaw:yawTo(sx,sz,cx,cz),who:null});
         if(ty==="fiskiye"){ Cy(scene,1.05,.32,STONE,cx,0,cz); const w=Cy(scene,.94,.04,WAT,cx,.27,cz); w.castShadow=false; Cy(scene,.16,.75,STONE,cx,0,cz); Cy(scene,.46,.08,STONE,cx,.75,cz); const w2=Cy(scene,.4,.03,WAT,cx,.82,cz); w2.castShadow=false;
           const jet=Cy(scene,.05,.35,WAT,cx,.82,cz); jet.castShadow=false; jet.userData.dyn=true; const drops=[]; for(let i=0;i<8;i++){ const d=Sp(scene,.05,WAT,cx,1,cz); d.castShadow=false; d.userData.dyn=true; drops.push(d); }
           anim((dt,now)=>{ const t=now/1000; jet.scale.y=.3+Math.sin(t*6)*.04; drops.forEach((d,i)=>{ const a=i/8*Math.PI*2, k=(t*.9+i*.37)%1, r=.12+k*.55; d.position.set(cx+Math.cos(a)*r,1.12+k*.55-k*k*.85,cz+Math.sin(a)*r); }); });
@@ -5257,10 +5257,10 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       if(!spots.length) return;
       window.__c3dLife=()=>({spots:spots.map(s=>[s.ty,s.cx,s.cz,s.slots.filter(q=>q.who).length]),agents:AG.map(a=>[a.st,+a.g.position.x.toFixed(1),+a.g.position.z.toFixed(1)])});
       // insanlar
-      const NSL=spots.reduce((n,s)=>n+s.slots.length,0), NA=Math.min(NSL-1, mob? 5 : 11), AG=[];
+      const NSL=spots.reduce((n,s)=>n+s.slots.length,0), NA=Math.max(0,Math.min(NSL-2, mob? 3 : 5)), AG=[];
       const approach=(sx,sz)=>{ let best=null, bd=1e9; for(let dy=-3;dy<=3;dy++) for(let dx=-3;dx<=3;dx++){ const x=Math.floor(sx)+dx, y=Math.floor(sz)+dy; if(!walk(x,y)) continue; const d=Math.hypot(x+.5-sx,y+.5-sz); if(d<bd){ bd=d; best=[x,y]; } } return best; };
       const freeSlot=a=>{ const S=spots.filter(s=>s!==a.spot&&s.slots.some(q=>!q.who)); if(!S.length) return null; const s=S[Math.floor(Math.random()*S.length)]; const f=s.slots.filter(q=>!q.who); return [s,f[Math.floor(Math.random()*f.length)]]; };
-      const seat=(a,s,q)=>{ q.who=a; a.spot=s; a.slot=q; a.g.position.set(q.x,0,q.z); a.g.rotation.y=q.yaw; a.st="do"; a.t=0; a.dur=10+Math.random()*18; };
+      const seat=(a,s,q)=>{ q.who=a; a.spot=s; a.slot=q; a.g.position.set(q.x,0,q.z); a.g.rotation.y=q.yaw; a.st="do"; a.t=0; a.dur=4+Math.random()*5; };
       const goTo=(a)=>{ const fs=freeSlot(a); if(!fs){ if(a.g.position.z>D){ a.g.visible=false; a.st="wait"; a.t=-6; } else leave(a); return; } const [s,q]=fs; q.who=a; a.spot=s; a.slot=q; const ap=approach(q.x,q.z);
         a.path=(ap? tp(here(a),ap) : []).concat([[q.x,q.z]]); a.path.unshift([a.g.position.x,a.g.position.z]); a.k=0; a.p=0; a.st="go"; };
       const leave=a=>{ a.path=[[a.g.position.x,a.g.position.z]].concat(tp(here(a),[ent.x,D])).concat([[ent.x+.5,D+2.2]]); a.k=0; a.p=0; a.st="out"; };
@@ -5268,15 +5268,15 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       for(let i=0;i<NA;i++){ const g=person(scene,ent.x+.5,D+1.5,0,KINDS[i%4],40+i*7); const a={g,c:g.userData.char,seed:i*1.7,ph:0,st:"wait",t:0,tile:[ent.x,D]}; AG.push(a);
         if(i<Math.ceil(NA*.7)){ const fs=freeSlot(a); if(fs) seat(a,fs[0],fs[1]); else { g.visible=false; a.t=-Math.random()*6; } } else { g.visible=false; a.t=-i*2.5; } }
       const release=a=>{ if(a.slot){ a.slot.who=null; a.slot=null; } };
-      const step=(a,dt)=>{ const P=a.path; if(!P||a.k>=P.length-1) return true; const A=P[a.k], Bq=P[a.k+1]; const L=Math.hypot(Bq[0]-A[0],Bq[1]-A[1])||1e-3; a.p+=dt*.75/L; const f=Math.min(1,a.p);
-        a.g.position.x=A[0]+(Bq[0]-A[0])*f; a.g.position.z=A[1]+(Bq[1]-A[1])*f; a.g.rotation.y=AN.dang(a.g.rotation.y,Math.atan2(Bq[0]-A[0],Bq[1]-A[1]),9,dt); a.ph+=dt*.75*7.3; a.tile=[Math.floor(a.g.position.x),Math.floor(a.g.position.z)];
+      const step=(a,dt)=>{ const P=a.path; if(!P||a.k>=P.length-1) return true; const A=P[a.k], Bq=P[a.k+1]; const L=Math.hypot(Bq[0]-A[0],Bq[1]-A[1])||1e-3; a.p+=dt*1.15/L; const f=Math.min(1,a.p);
+        a.g.position.x=A[0]+(Bq[0]-A[0])*f; a.g.position.z=A[1]+(Bq[1]-A[1])*f; a.g.rotation.y=AN.dang(a.g.rotation.y,Math.atan2(Bq[0]-A[0],Bq[1]-A[1]),9,dt); a.ph+=dt*1.15*6.6; a.tile=[Math.floor(a.g.position.x),Math.floor(a.g.position.z)];
         if(a.p>=1){ a.k++; a.p=0; } return a.k>=P.length-1; };
       TICKS.push((dt,now)=>{ if(dt>.25) dt=.25; const tt=now/1000;
         for(const a of AG){ const c=a.c, t=tt+a.seed; a.t+=dt;
           if(a.st==="wait"){ if(a.t>0){ a.g.visible=true; a.g.position.set(ent.x+.5,0,D+1.8); a.tile=[ent.x,D]; goTo(a); } continue; }
           if(RM && a.st!=="do") { a.g.visible=false; continue; }
           if(a.st==="go"||a.st==="out"){ const done=step(a,dt); AN.walk(c,a.ph,.9,14,dt,false);
-            if(done){ if(a.st==="out"){ a.g.visible=false; a.st="wait"; a.t=-(4+Math.random()*10); } else { const q=a.slot; a.g.position.set(q.x,0,q.z); a.st="do"; a.t=0; a.dur=12+Math.random()*20; } } continue; }
+            if(done){ if(a.st==="out"){ a.g.visible=false; a.st="wait"; a.t=-(4+Math.random()*10); } else { const q=a.slot; a.g.position.set(q.x,0,q.z); a.st="do"; a.t=0; a.dur=5+Math.random()*6; } } continue; }
           if(a.st==="do"){ const q=a.slot; a.g.rotation.y=AN.dang(a.g.rotation.y,q.yaw,6,dt); const speak=a.spot.cur===a;
             if(q.pose==="sit"||q.pose==="ground"){ AN.sit(c,q.hy,t,6,dt,q.act==="read"?.38:q.act==="phone"?.42:.08,0);
               if(q.act==="drink" && (t%6)<1.6){ AN.arm(c,0,-.95,0,-.25,-1.95,6,dt); AN.arm(c,1,-.38,0,.14,-.78,5,dt); }
@@ -5411,7 +5411,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
               if(all){ if(a.st==="unload"){ a.st="parked"; a.t=0; a.dur=25+Math.random()*30; } else { a.st="out"; a.m.go([[a.stall.x,lz2(a)]].concat(a.inPath.slice().reverse()).concat([STREET])); } } continue; }
             if(a.st==="parked"){ if(a.t>a.dur){ a.st="load"; a.ppl.forEach((p,j)=>{ if(j>=a.nOut) return; p.g.visible=true; p.g.position.set(RD[0]+.5,0,RD[1]+.5); const back=walkerT(RD,E2(a)).concat([a.inPath[a.inPath.length-1],[a.stall.x,lz2(a)],[a.stall.x+(j?.35:-.35),a.stall.z+(a.stall.row?-.5:.5)]]); p.m.go(back); p.st="go"; }); } continue; }
             if(a.st==="out"){ if(a.m.step(dt,true)){ g.visible=false; a.stall.used=null; a.stall=null; a.st="wait"; a.t=-(6+Math.random()*14); } continue; } }
-          if(a.kind==="amb"){ const g=a.g, fl=(Math.floor(tt*4)%2)===0; a.bl.visible=a.st!=="home"&&a.st!=="wait"? fl : false; a.br.visible=a.st!=="home"&&a.st!=="wait"? !fl : false;
+          if(a.kind==="amb"){ const g=a.g, fl=KRM||(Math.floor(tt*4)%2)===0; a.bl.visible=a.st!=="home"&&a.st!=="wait"? fl : false; a.br.visible=a.st!=="home"&&a.st!=="wait"? !fl : false;
             if(a.st==="yolda") continue;
             if(a.st==="wait"&&TRF){ if(a.t>0){ const P=pathVeh([ent.x,D],RD), h0=TRF.ambulans(P.length>3? P.slice(0,-2) : P.slice(0,1),{vardi:q=>{ g.visible=true; g.position.set(q.x,0,q.z); g.rotation.y=q.y; TRF.H.sil(q); a.st="drop"; a.t=0; a.strt.visible=true; a.strt.position.set(q.x,0,q.z); a.strt.rotation.y=0; a.med.forEach(p=>{ p.g.visible=true; }); a.sm.go([[RD[0]+.5,RD[1]+.5]]); }}); if(h0) a.st="yolda"; else a.t=-4; } continue; }
             if(a.st==="wait"){ if(a.t>0){ g.visible=true; g.position.set(STREET[0],0,STREET[1]); g.rotation.y=carYaw(0,-1); { const P=pathVeh([ent.x,D],RD); a.m.go([GATE].concat(P.length>3? P.slice(0,-2) : P.slice(0,1))); } a.st="in"; pop(STREET[0],1.4,D-1,"🚨 Acil hasta geliyor"); } continue; }
@@ -5436,7 +5436,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const PT=[
       {k:"normal",ic:"🧑",w:46,pat:34,pay:1,speed:1,scale:1,dur:1},
       {k:"cocuk", ic:"🧒",w:16,pat:20,pay:.8,speed:1.25,scale:.74,dur:.8},
-      {k:"yasli", ic:"🧓",w:14,pat:46,pay:1.05,speed:.7,scale:.95,dur:1.2},
+      {k:"yasli", ic:"🧓",w:14,pat:46,pay:1.05,speed:.85,scale:.95,dur:1.2},
       {k:"korku", ic:"😰",w:12,pat:26,pay:1.1,speed:.95,scale:1,dur:1.45},
       {k:"vip",   ic:"👔",w:8, pat:18,pay:2.2,speed:1.1,scale:1,dur:1,gold:true},
       {k:"acil",  ic:"🚑",w:4, pat:14,pay:1.8,speed:1.3,scale:1,dur:1.1,rush:true}];
@@ -5844,10 +5844,10 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         if(w.drinkT>0){ w.drinkT-=dt; if(w.drinkT<=0){ w.drinkT=0; const seat=w.seat; if(w.wait&&!w.st&&seat){ move(w,tp(here(w),seat.tile).concat([[seat.x,seat.z]]),()=>{ w.errand=null; if(w.wait&&w.seat===seat){ pose(w,"sit"); w.yawT=seat.rot||0; } }); } else w.errand=null; } } });
       if(REC.water){ waterT-=dt; if(waterT<=0){ waterT=REC.water.fast? 6+Math.random()*8 : 11+Math.random()*14; const cands=walkers.filter(w=>w.active&&w.wait&&w.seat&&!w.seat.kid&&!w.path&&!w.st&&!w.hasTea&&!w.teaBy&&!w.errand&&w.pz==="sit"&&!(w.type&&w.type.k==="cocuk"));
           if(cands.length){ const w=cands[Math.floor(Math.random()*cands.length)], Wt=REC.water; w.errand="water"; pose(w,"stand"); move(w,tp(here(w),[Math.floor(Wt.sx),Math.floor(Wt.sz)]).concat([[Wt.sx,Wt.sz]]),()=>{ if(w.errand==="water"&&w.wait&&!w.st){ w.drinkT=3.2; w.yawT=Wt.face; } else w.errand=null; }); } } }
-      walkers.forEach(w=>{ if(!w.active||!w.path) return; const {P,seg,L}=w.path; const ox=w.g.position.x, oz=w.g.position.z; w.p+=dt*1.15*(w.type.speed||1); let dd=Math.min(w.p,L);
+      walkers.forEach(w=>{ if(!w.active||!w.path) return; const {P,seg,L}=w.path; const ox=w.g.position.x, oz=w.g.position.z; w.p+=dt*HASTA_HIZ*(w.type.speed||1); let dd=Math.min(w.p,L);
         for(let i=0;i<seg.length;i++){ if(dd<=seg[i]||i===seg.length-1){ const f=seg[i]?Math.min(1,dd/seg[i]):1; const x=P[i][0]+(P[i+1][0]-P[i][0])*f, z=P[i][1]+(P[i+1][1]-P[i][1])*f; const inB=x>=0&&x<=W&&z>=0&&z<=D;
             const y0=P[i][2], y1=P[i+1][2]; w.g.position.set(x,y0!=null||y1!=null? (y0==null?.04:y0)*(1-f)+(y1==null?(inB?.12:.04):y1)*f : (inB?.12:.04),z); if(seg[i]>.01) w.yawT=Math.atan2(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]); break; } dd-=seg[i]; }
-        w.ph=(w.ph||0)+Math.hypot(w.g.position.x-ox,w.g.position.z-oz)*7.3/((w.type.scale||1));
+        w.ph=(w.ph||0)+Math.hypot(w.g.position.x-ox,w.g.position.z-oz)*6.2/((w.type.scale||1));
         if(w.p>=L){ const cb=w.cb; w.path=null; w.cb=null; cb&&cb(); } });
       { const fr=++ANW, half=mob&&Q3<2; walkers.forEach((w,i)=>{ if(half && !w.path && ((i+fr)&1)) return; try{ animW(w,(half&&!w.path)?dt*2:dt,now); }catch(e){} }); }
       // sabır ve ruh hâli
@@ -5886,7 +5886,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   if(DOORL.length){ const G_ON=GLOW("#e53935",1.8), G_OFF=GLOW("#43a047",1.2), G_XR=GLOW("#ff1744",2.4), G_XO=GLOW("#5d4037",.4);
     TICKS.push((dt,now)=>{ DOORL.forEach(d=>{ let on=false; if(d.kind==="chair") on=CH_SLOTS.some(c=>c.room===d.room&&c.busy&&!c.busy.path&&c.dur!=null);
         else { const xs=STX.find(s=>s.type==="xray"); on=!!(xs&&xs.busy&&!xs.busy.path&&xs.dur!=null); }
-        const blink= d.kind==="xray"&&on&&!RM? (Math.floor(now/300)%2===0) : on; const want= d.kind==="xray"? (blink?"x":"o") : (on?"r":"g");
+        const blink= d.kind==="xray"&&on&&!KRM? (Math.floor(now/300)%2===0) : on; const want= d.kind==="xray"? (blink?"x":"o") : (on?"r":"g");
         if(d.on!==want){ d.on=want; d.lt.material= want==="r"? G_ON : want==="g"? G_OFF : want==="x"? G_XR : G_XO; } }); }); }
   if(REC.tv||REC.aq||REC.q){ let tvAcc=9, qAcc=0, ckS=-1; const slow=mob&&Q3<2;
     TICKS.push((dt,now)=>{ const t=now/1000;
@@ -5943,8 +5943,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       CAMPUS_OPEN.id=want;
       /* çatı kalkma animasyonu: açılırken yukarı kalkıp kaybolur, kapanırken yerine iner */
       const dt=Math.min(.1,(performance.now()-(BLD.__t||performance.now()))/1000); BLD.__t=performance.now();
-      Object.keys(BLD).forEach(id=>{ const b=BLD[id]; if(!b||!b.roof) return; const o=!showRoofs||want==="*"||id===want; const tgt=o?1:0; if(b.lift==null||RM||!showRoofs) b.lift=tgt;
-        if(b.lift!==tgt){ b.lift+= (tgt>b.lift?1:-1)*dt/(RM?.01:.35); b.lift=Math.max(0,Math.min(1,b.lift)); }
+      Object.keys(BLD).forEach(id=>{ const b=BLD[id]; if(!b||!b.roof) return; const o=!showRoofs||want==="*"||id===want; const tgt=o?1:0; if(b.lift==null||KRM||!showRoofs) b.lift=tgt;
+        if(b.lift!==tgt){ b.lift+= (tgt>b.lift?1:-1)*dt/(KRM?.01:.35); b.lift=Math.max(0,Math.min(1,b.lift)); }
         const L=b.lift, up=L*L*3.2; b.roof.position.y=up; if(b.anim) b.anim.position.y=up;
         if(b.bays) for(const wall of b.bays) wall.visible=L>=.15 && id===want && !snap.edit && Math.cos(st.yaw-wall.userData.angle)<-.14; const showTop=L<1; b.roof.visible=showTop; if(b.anim) b.anim.visible=showTop; b.tall.visible=L<.15; b.low.visible=L>=.15; if(b.inner) b.inner.visible=L>=.15; });
       if(want===openId) return; openId=want; }); }
@@ -5957,7 +5957,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   let follow=null; const stopFollowRef={f:null};
   /* yumuşak uçuş: açı en kısa yoldan döner; sure ms, son: varınca */
   const flyTo=(o,sure,son)=>{ if(follow&&stopFollowRef.f) stopFollowRef.f(); if(o&&o.yaw!=null){ const f=o.yaw-st.yaw; o=Object.assign({},o,{yaw:st.yaw+Math.atan2(Math.sin(f),Math.cos(f))}); }
-    if(RM){ Object.assign(st,o); tween=null; upd(); if(son) setTimeout(son,0); return; } tween={t0:performance.now(),a:Object.assign({},st),b:Object.assign({},st,o),s:sure||520,son}; };
+    if(KRM){ Object.assign(st,o); tween=null; upd(); if(son) setTimeout(son,0); return; } tween={t0:performance.now(),a:Object.assign({},st),b:Object.assign({},st,o),s:sure||520,son}; };
   // Hekim ve asistan, koltuğun iki yanında aynı karede kalsın.
   function roomView(room){
     const chair=CH_SLOTS.find(slot=>slot.room===room.id);
@@ -5981,7 +5981,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   function binaBak(room){ return {tx:room.x+room.w/2+(mob?.37:0), tz:room.y+room.d/2-(mob?.25:0), dist:Math.max(9,Math.max(room.w,room.d)*(mob?3.06:2.42)/Math.min(1,Math.max(.55,cam.aspect))),yaw:.61,pitch:.57}; }
   /* alttan bir sayfa açılınca görüntü yukarı kayar: seçili oda sayfanın üstünde, ortada kalır */
   let KAYH=0, KAYS=0, YANH=0, YANS=0; const kayKoy=()=>{ const w=stage.clientWidth, hh=stage.clientHeight; if(Math.abs(KAYS)<.5&&Math.abs(YANS)<.5) cam.clearViewOffset(); else cam.setViewOffset(w,hh,YANS,KAYS,w,hh); };
-  const kayTik=dt=>{ if(KAYH===KAYS&&YANH===YANS) return; const q=RM?1:1-Math.exp(-9*dt); KAYS+=(KAYH-KAYS)*q; YANS+=(YANH-YANS)*q; if(Math.abs(KAYH-KAYS)<.5) KAYS=KAYH; if(Math.abs(YANH-YANS)<.5) YANS=YANH; kayKoy(); };
+  const kayTik=dt=>{ if(KAYH===KAYS&&YANH===YANS) return; const q=KRM?1:1-Math.exp(-9*dt); KAYS+=(KAYH-KAYS)*q; YANS+=(YANH-YANS)*q; if(Math.abs(KAYH-KAYS)<.5) KAYS=KAYH; if(Math.abs(YANH-YANS)<.5) YANS=YANH; kayKoy(); };
   /* kalite yöneticisi: kare hızına göre çözünürlük ve kademe */
   let YP=800, GOLGE=true, GSAY=0, PIL=false, PILT=0;
   const uygula=d=>{ KAD=d.kademe; OLC=d.olcek; Q3=Math.min(2,KAD); if(KAD<1&&PH){ PH.birak(); PH=null; GX.sadeSec(true); CEV.sis(false); } if(PH) PH.kalite(KAD,OLC);
@@ -6272,7 +6272,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     if(!stage.isConnected||stage._birak){ idle++; if(idle>120||stage._birak){ alive=false; stage._bitti=true; if(SAHNE3D&&SAHNE3D.stage===stage) SAHNE3D=null; ro.disconnect(); if(AYR){ AYR.birak(); AYR=null; } scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material&&o.material.map) o.material.map.dispose(); }); try{ if(TES) TES.birak(); if(YASAM) YASAM.birak(); if(CENV&&CENV.deniz&&CENV.deniz.birak) CENV.deniz.birak(); if(PH) PH.birak(); if(CEV&&CEV.pat) CEV.pat.birak(); if(GX) GX.sahneBitti(); }catch(e){} renderer.dispose(); try{ renderer.forceContextLoss(); }catch(e){} MC.forEach(m=>m.dispose()); Object.values(GEO).forEach(g=>g.dispose()); return; } requestAnimationFrame(frame); return; } idle=0;
     if(ISO_STATE.uyku){ last=now; requestAnimationFrame(frame); return; }   /* üstünde tam ekran oyun açık: arkada boşuna çizilmez */
     if(YON){ if(now-PILT>1500){ PILT=now; PIL=GX.kalite.pil(); } if(PIL&&now-last<30){ requestAnimationFrame(frame); return; } }
-    const rawDt=(now-last)/1000; const dt=Math.min(.1,rawDt)*(window.__c3dSpeed||1); last=now;
+    const rawDt=(now-last)/1000; const dt=Math.min(.2,rawDt)*(window.__c3dSpeed||1); last=now;
     // otomatik grafik ayarı: kare hızı ölç, gerekirse kaliteyi düşür
     if(YON){ if(!window.__c3dSpeed&&!PIL) YON.tik(rawDt,now); perf.last=YON.fps(); }
     else if(rawDt>0 && rawDt<1 && !window.__c3dSpeed){ perf.t+=rawDt; perf.n++; if(perf.t>=2.5){ const fps=perf.n/perf.t; perf.t=0; perf.n=0; perf.last=fps;
@@ -6309,7 +6309,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         YZ? (YZ[2]? h("small",null,YZ[2]) : null) : newRooms.length? h("small",null,"Yeni: "+newRooms.map(r=>(ROOM_DEF[r.id]||{}).t||r.id).join(" · ")) : null,
         YZ? null : build<CLINIC_BUILDS.length? h("small",{class:"nx"},`Sıradaki: ${CLINIC_BUILDS[build].t}`) : h("small",{class:"nx"},"Bütün inşaat aşamaları bitti!"));
       overlay.append(el); setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),700); },5200); try{ confetti(70); }catch(e){} };
-    if(RM){ setTimeout(banner,250); return; }
+    if(KRM){ setTimeout(banner,250); return; }
     // odak: yeni odalar ya da tüm bina
     let fx=W/2, fz=D/2; if(newRooms.length){ fx=newRooms.reduce((a,r)=>a+r.x+r.w/2,0)/newRooms.length; fz=newRooms.reduce((a,r)=>a+r.y+r.d/2,0)/newRooms.length; }
     if(CAMPUS && newRooms.length){ const r0=newRooms[0]; fx=r0.x+r0.w/2; fz=r0.y+r0.d/2; BLD_FORCE={id:r0.id, done:false}; }   // iki yeni odanın ortası çoğu kez bir ağaçtır: ilk yeni odaya bakılır

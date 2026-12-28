@@ -160,7 +160,7 @@ function kur(C){
   if(KOL.length){ const Q=new GX.Kalem(false); Q.kutu("#ffffff",1.0,.055,.055,.5,-.027,0); for(let i=0;i<3;i++) Q.kutu("#e5484d",.15,.057,.057,.24+i*.29,-.0285,0); const g=Q.y.bitir(); KOL.forEach(k=>{ const m=new T.Mesh(g,MAL); m.position.set(k.px,.78,k.z); m.rotation.order="YZX"; m.rotation.y=k.yon>0?0:Math.PI; m.userData.dyn=true; scene.add(m); k.m=m; }); }
 
   /* --- akış --- */
-  const N=()=>C.kad()<1? 3 : C.mob? 5 : 7; let tG=1+R()*2, tT=8; const TIPLER=["kucuk","sedan","suv","sedan","kucuk","kamyonet","taksi","suv"]; const gecSaat=()=>{ const s=C.saat?C.saat():new Date().getHours(); return s<7||s>=23? .4 : s>=8&&s<10||s>=17&&s<20? 1.25 : 1; };
+  const N=()=>C.kad()<1? 5 : C.mob? 6 : 7; let tG=1+R()*2, tT=8; const TIPLER=["kucuk","sedan","suv","sedan","kucuk","kamyonet","taksi","suv"]; const gecSaat=()=>{ const s=C.saat?C.saat():new Date().getHours(); return s<7||s>=23? .65 : s>=8&&s<10||s>=17&&s<20? 1.25 : 1; };
   /* hasta araçla gelsin mi: oyun.js hasta doğuracağı an sorar; true ise hasta araçta, yanaşınca indir() çağrılır */
   function iste(w){ if(C.RM||!w) return false; const u=R(); let a=null; if(OP&&u<.56) a=H.otopark(["kucuk","sedan","suv"][Math.floor(R()*3)],w); if(!a&&u<.8) a=H.duran(R()<.62?"taksi":"minibus",w,3.6); if(!a) return false; w.yolda=true; w.arac=null; return true; }
   const kapiYan=a=>a.yer&&a.yer.x>OP.x+3.9? -.44 : .44;
@@ -170,12 +170,12 @@ function kur(C){
   function donus(w){ const a=w.arac; if(!a||!a.yer||a.durum!=="park") return null; return {kapi:C.yaya,path:yurume(a).slice(0,-1).reverse(),bitti:()=>{ w.arac=null; a.yolcu=null; H.cik(a); }}; }
   function basla(L){ (L||[]).slice(0,Math.max(1,H.YER.length-2)).forEach(w=>{ const a=H.parkEt(["sedan","kucuk","suv"][Math.floor(R()*3)],w); if(a&&w) w.arac=a; }); const n=N(); for(let i=0;i<n-1;i++){ const a=H.gecen(TIPLER[Math.floor(R()*TIPLER.length)]); if(a){ a.s=(i+.5)/n*a.Y.uz*.94; const q=yolda(a.Y,a.s,a._o); a.x=q.x; a.z=q.z; } } }
   let nL=0; const lamba=(a,u,v,y,c,s)=>{ if(nL>=96) return; const cs=Math.cos(a.y), sn=Math.sin(a.y); _p.set(a.x+u*cs+v*sn,y,a.z-u*sn+v*cs); _e.set(0,a.y,0); _s.set(s||1,s||1,s||1); _m.compose(_p,_q.setFromEuler(_e),_s); LAM.setMatrixAt(nL,_m); LAM.setColorAt(nL,c); nL++; };
-  let t=0; const kare=dt=>{ if(dt>.1) dt=.1; t+=dt;
+  let t=0; const kare=dt=>{ if(dt>.2) dt=.2; t+=dt;
     if(!C.RM){ tG-=dt; if(tG<=0){ tG=(2.4+R()*4)/gecSaat(); if(H.ARAC.filter(a=>a.durum==="cadde").length<N()*gecSaat()) H.gecen(TIPLER[Math.floor(R()*TIPLER.length)]); }
       tT-=dt; if(tT<=0){ tT=22+R()*26; if(R()<.7) H.duran(R()<.5?"minibus":"taksi",null,3.2); }
       H.ARAC.forEach(a=>{ if(a.durum==="park"&&a.yolcu){ const w=a.yolcu; if(!w.active&&!w.yolda||w.arac!==a){ a.sahipsiz=(a.sahipsiz||0)+dt; if(a.sahipsiz>5){ a.yolcu=null; H.cik(a); } } else a.sahipsiz=0; } });
-      H.adim(dt); while(H.OLAY.length) olay(H.OLAY.shift()); }
-    nL=0; let nF=0; const yan=Math.floor(t*2.6)%2===0, sr=Math.floor(t*7)%2;
+      if(dt>.1){ H.adim(dt/2); H.adim(dt/2); } else H.adim(dt); while(H.OLAY.length) olay(H.OLAY.shift()); }
+    nL=0; let nF=0; const yan=Math.floor(t*2.6)%2===0, sr=C.az?0:Math.floor(t*7)%2;
     for(const a of H.ARAC){ const m=agVer(a), iv=(a.v-(a._v||0))/Math.max(.001,dt); a._v=a.v; a.egim=(a.egim||0)+(kis(iv*.012,-.05,.05)-(a.egim||0))*Math.min(1,dt*7); a.yat=(a.yat||0)+(kis(aci(a.y-(a._y==null?a.y:a._y))/Math.max(.001,dt)*a.v*.028,-.06,.06)-(a.yat||0))*Math.min(1,dt*6); a._y=a.y;
       m.position.set(a.x,(a.z<D+3.05&&a.z>D-6?.06:.045)+(a.v>.1?Math.abs(Math.sin(t*13+a.no))*.006:0),a.z); m.rotation.set(-a.yat,a.y,a.egim);
       const L2=a.L/2+.012, W2=a.W/2-.1; if(a.durum!=="park"){ if(a.fren) [-1,1].forEach(s=>lamba(a,-L2,s*W2,.3,KR)); if(a.geri) [-1,1].forEach(s=>lamba(a,-L2,s*(W2-.1),.24,BY,.7)); if(a.sinyal&&yan) [-1,1].forEach(s=>{ if(a.sinyal===2||a.sinyal===s) [-L2,L2].forEach(u=>lamba(a,u,s*(a.W/2-.02),.24,TU,.8)); }); }
