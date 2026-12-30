@@ -1,7 +1,7 @@
 /* Tepsi önbellek çalışanı: oyun bir kez açıldıktan sonra internetsiz ve hızlı açılır.
    Yeni sürümde yalnız VER değişir (index.html'deki ?v= ile aynı olmalı); hangi js/css
    dosyalarının saklanacağını index.html'in kendisinden okur, ayrı liste tutulmaz. */
-const VER = "28.12-K56c";
+const VER = "30.12-K56d";
 const C_CORE = "tepsi-core-" + VER, C_IMG = "tepsi-gorsel-v1", C_YAZI = "tepsi-yazi-v1";
 const EK = ["manifest.webmanifest", "js/sehir-liman.js?v=" + VER, "js/liman-tesis.js?v=" + VER, "gorseller/simge-192.png"];   // index.html'de geçmeyen, sonradan yüklenenler
 const BEKLE = 3500;                                                                              // yavaş ağda sayfa en çok bu kadar beklenir (ms)

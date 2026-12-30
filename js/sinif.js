@@ -150,7 +150,7 @@ function ligVeri(){
   const G=A.leagueState(), S=A.S, L=A.leagueBots(A.weekKey(),G.tier).map(b=>({b,id:b.id,real:!!b.real,ad:String(b.nick||"Adsız").replace(/^🎓\s*/u,""),av:b.av,pts:A.botPts(b)}));
   L.push({me:true,ad:S.nick||"Sen",av:S.avatar||"🦷",pts:G.pts||0}); L.sort((a,b)=>b.pts-a.pts||(a.me?-1:b.me?1:0)); L.forEach((r,i)=>{ r.sira=i+1; });
   L.forEach(r=>{ r.evre=r.me?evreNo():r.real?satirEvre(r.id):karma(r.ad)%4; });
-  const n=L.length; return {G,L,n,tier:G.tier,ben:L.find(r=>r.me),dus:G.tier>0?Math.max(4,n-2):0,cik:G.tier<A.LEAGUES.length-1,enCok:Math.max(1,L[0].pts)};
+  const n=L.length; return {G,L,n,tier:G.tier,ben:L.find(r=>r.me),dus:G.tier>0?Math.max(4,n-2):0,cik:G.tier<A.LEAGUES.length-1,cp:A.LEAGUES[G.tier].base,kp:G.tier>0?A.LEAGUES[G.tier-1].base:0,enCok:Math.max(1,L[0].pts)};
 }
 const satirBul=id=>((A.NET&&A.NET.rows)||[]).find(r=>r.id===id)||null;
 function satirEvre(id){ const r=satirBul(id); return r?evreD(Math.round((Number(r.answered)||0)*(Number(r.acc)||0)/100)):0; }
@@ -202,22 +202,24 @@ function haftaCiz(K,ilk){
     if(!podyumKur(K.podKap,ilk3)) K.podKap.append(h("div",{class:"sf-duzpod"},[1,0,2].map(i=>ilk3[i]?h("div",{class:"b"+(i+1)},avatar(ilk3[i].av,54,{evre:ilk3[i].evre}),h("i",null,String(i+1))):null))); }); }
   K.adlar.hidden=false; K.adlar.replaceChildren(...[1,0,2].map(i=>{ const r=ilk3[i]; return r?h("button",{type:"button",class:"sf-ad"+(r.me?" ben":""),onclick:()=>rakipAc(r),"aria-label":`${r.sira}. ${r.ad}, ${sayi(r.pts)} puan`}, h("b",null,r.me?"Sen":r.ad), h("span",null,sayi(r.pts)+" puan")):h("span",null); }));
   /* ilk üç dik ekranda kürsüde, yatay ekranda listede görünür (css: .sf-yatay) */
-  const Y=ilk3.map(r=>{ const e=ligSatir(r,V); e.classList.add("sf-yatay"); return e; }); Y.push(V.cik?cizgi("ust",`İlk 3 ${LIGAD(t+1)} ligine çıkar`):cizgi("ust","En üst ligdesin, ilk 3'te kal"));
-  V.L.slice(3).forEach(r=>{ if(V.dus&&r.sira===V.dus) Y.push(cizgi("alt",`Son 3 ${LIGAD(t-1)} ligine düşer`)); Y.push(ligSatir(r,V)); });
+  const Y=ilk3.map(r=>{ const e=ligSatir(r,V); e.classList.add("sf-yatay"); return e; }); Y.push(V.cik?cizgi("ust",`İlk 3 ya da ${sayi(V.cp)} puan: ${LIGAD(t+1)} ligi`):cizgi("ust","En üst ligdesin, ilk 3'te kal"));
+  V.L.slice(3).forEach(r=>{ if(V.dus&&r.sira===V.dus) Y.push(cizgi("alt",`Son 3: ${sayi(V.kp)} puana ulaşamayan düşer`)); Y.push(ligSatir(r,V)); });
   Y.push(h("p",{class:"sf-dip"}, V.L.every(r=>r.real||r.me)?"Bu hafta listede yalnız sınıf arkadaşların var.":V.L.some(r=>r.real)?"Rakip klinikleri bilgisayar yönetir. Sınıftan daha çok kişi oynadıkça yerlerini arkadaşların alır.":"Rakip klinikleri bilgisayar yönetir. Bu hafta oynayan sınıf arkadaşların da bu listeye girer."));
   K.govde.replaceChildren(h("div",{class:"sf-liste"},Y)); if(ilk&&!az()) K.govde.querySelectorAll(".sf-s:not(.sf-yatay)").forEach((e,i)=>{ e.style.animationDelay=Math.min(i,9)*28+"ms"; e.classList.add("gel"); });
   /* alttaki satır: yerin ve bir sonraki hedef */
   const b=V.ben, L=V.L; let bas=`${b.sira}. sıradasın`, alt="", kotu=false;
   if(ilk){ const n=not_(), w=A.weekKey(), e=n.lig; K.fark=e&&e.w===w&&b.pts?e.s-b.sira:0; if(b.pts&&(!e||e.w!==w||e.s!==b.sira)){ n.lig={w,s:b.sira}; A.save(); } if(K.fark>0){ titres("odul"); ses("up"); } }
   if(!b.pts){ bas="Henüz puanın yok"; alt="Bir oyun bitir, sıraya gir"; }
+  else if(V.cik&&b.pts>=V.cp&&b.sira>1) alt=`${LIGAD(t+1)} ligine çıkıyorsun`;
   else if(b.sira===1){ bas="Birincisin!"; alt=L[1]?`${sayi(b.pts-L[1].pts)} puan öndesin`:""; }
   else if(b.sira<=3){ alt=V.cik?"Yükselme bölgesindesin":`Birinciye ${sayi(L[0].pts-b.pts)} puan`; }
-  else if(V.dus&&b.sira>=V.dus){ kotu=true; alt=`Kurtulmaya ${sayi(L[V.dus-2].pts-b.pts+1)} puan`; }
+  else if(V.dus&&b.sira>=V.dus&&b.pts<V.kp){ kotu=true; alt=`Kurtulmaya ${sayi(Math.min(V.kp-b.pts,L[V.dus-2].pts-b.pts+1))} puan`; }
+  else if(V.cik&&V.cp-b.pts<L[2].pts-b.pts+1) alt=`${LIGAD(t+1)} ligine ${sayi(V.cp-b.pts)} puan`;
   else alt=`İlk üçe ${sayi(L[2].pts-b.pts+1)} puan`;
   dokYaz(K,b.pts?String(b.sira):"–",bas,alt,b.pts&&b.sira===1?"Oyna":"Yüksel",kotu,K.fark);
 }
 function ligSatir(r,V){
-  return h("button",{type:"button",class:"sf-s"+(r.me?" ben":r.real?" gercek":"")+(V.dus&&r.sira>=V.dus?" dus":""),style:{"--w":Math.max(3,Math.round(100*oran(r.pts,V.enCok)))+"%"},onclick:()=>rakipAc(r),"aria-label":`${r.sira}. sırada ${r.me?"sen":r.ad}, ${sayi(r.pts)} puan`},
+  return h("button",{type:"button",class:"sf-s"+(r.me?" ben":r.real?" gercek":"")+(V.dus&&r.sira>=V.dus&&r.pts<V.kp?" dus":""),style:{"--w":Math.max(3,Math.round(100*oran(r.pts,V.enCok)))+"%"},onclick:()=>rakipAc(r),"aria-label":`${r.sira}. sırada ${r.me?"sen":r.ad}, ${sayi(r.pts)} puan`},
     h("i",{class:"sf-s-n n"+(r.sira<4?r.sira:0)},String(r.sira)), avatar(r.av,42,{evre:r.evre}), h("span",{class:"sf-s-o"}, h("b",null,r.ad), h("small",null,r.me?"Sen":r.real?"Sınıf arkadaşın":"Rakip klinik")), h("b",{class:"sf-s-p"},sayi(r.pts)));
 }
 function dokYaz(K,no,bas,alt,dugme,kotu,fark){
@@ -229,7 +231,7 @@ function dokYaz(K,no,bas,alt,dugme,kotu,fark){
 function ligBilgi(){
   const V=ligVeri(), G=V.G, OD=[300,200,150], s=sayfa({baslik:"Haftalık lig",im:"kupa",renk:"sari",sinif:"sf-alt"}), madde=(i,r,t)=>h("div",{class:"satir sf-madde"},h("span",{class:"ikon-kare r-"+r},ik(i,24)),h("p",{class:"orta"},t));
   s.doldur(h("div",{class:"kart sf-odul"}, [1,0,2].map(i=>h("div",{class:"o"+(i+1)}, h("i",null,String(i+1)), resim("jeton",34,"jeton"), h("b",null,String(OD[i]))))),
-    h("div",{class:"kart sf-maddeler"}, madde("oyna","tea","Her oyunda aldığın puanın onda biri lig puanı olur. Kliniğinde tedavi ettiğin hastalar da puan getirir."), madde("ust2","yesil","Hafta pazar gecesi biter. İlk üç bir üst lige çıkar, katılan herkes en az 50 jeton alır."), madde("alt2","mercan",V.dus?`Son üç sıra ${LIGAD(V.tier-1)} ligine iner.`:"Bronz ligden aşağı düşülmez."), madde("bina","mavi","Sınıf arkadaşların yetmezse boş yerleri bilgisayarın yönettiği rakip klinikler doldurur.")),
+    h("div",{class:"kart sf-maddeler"}, madde("oyna","tea","Her oyunda aldığın puanın onda biri lig puanı olur. Kliniğinde tedavi ettiğin hastalar da puan getirir."), madde("ust2","yesil",`Hafta pazar gecesi biter. ${V.cik?`İlk üç ve ${sayi(V.cp)} puana ulaşan herkes ${LIGAD(V.tier+1)} ligine çıkar`:"En üst ligdesin"}, katılan herkes en az 50 jeton alır.`), madde("alt2","mercan",V.dus?`Son üç sırada kalıp ${sayi(V.kp)} puana ulaşamayan ${LIGAD(V.tier-1)} ligine iner.`:"Bronz ligden aşağı düşülmez."), madde("bina","mavi","Sınıf arkadaşların yetmezse boş yerleri bilgisayarın yönettiği rakip klinikler doldurur.")),
     h("div",{class:"kart sf-merdiven"}, A.LEAGUES.map((l,i)=>h("div",{class:i===V.tier?"on":i<V.tier?"gec":""}, arma(i,46), h("b",null,l.t), i===V.tier?h("small",null,"Buradasın"):null)).reverse()),
     (G.hist||[]).length?h("div",{class:"kart"}, h("h3",{class:"bas2"},"Geçen haftaların"), h("div",{class:"sf-gecmis"}, G.hist.slice(-6).reverse().map(x=>h("div",{class:"satir"}, arma(Math.max(0,Math.min(4,x.from||0)),34), h("b",{class:"orta"},x.pts>0?`${x.place}. sıra`:"Katılmadın"), h("span",{class:"soluk minik"},x.pts>0?sayi(x.pts)+" puan":""), x.to>x.from?cip("Yükseldin","yesil"):x.to<x.from?cip("Düştün","mercan"):cip("Kaldın"))))):null);
 }
