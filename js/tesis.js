@@ -250,7 +250,7 @@ function hasta(t){ const r=GX.tohum(t*31+7), kd=r()<.5, ya=r()<.28; return {ten:
 /* s: görünüş · p: duruş {hy,govde,bas,ust:[sağ,sol],on,but,diz,hep:bütün eklemler kemik,kol:[1,0] yalnız o kol kemik,elde(f,i)} */
 const EL0=[[.03,0,-.07],[.03,0,.07]];
 function insan(K,ad,x,y,z,yaw,s,p){ p=p||{}; const F=K.F, kk=p.kol||[0,0], S0=[0,0,0], ek=(nm,kemik,px,py,pz,r,f,ust)=>kemik?K.parca(ad+nm,px,py,pz,r,f,ust):F.ic(px,py,pz,r,1,f), kol=s.ten2?s.ten:s.ust, bld=s.ten2?s.ten:s.alt;
-  F.ic(x,y,z,yaw,s.boy||1,()=>K.parca(ad,0,p.hy==null?.48:p.hy,0,p.kalca||S0,f=>{ f.ku(s.alt,[.166,.10,.134],0,.028,0,{n:6}); f.si(s.ten2&&s.ust!==s.alt?s.ten:s.ust,.174,.12,0,.035,0,{n:8,rz:.139,acik:true});
+  F.ic(x,y,z,yaw,(s.boy||1)*(window.TEPSI_KBOY||1),()=>K.parca(ad,0,p.hy==null?.48:p.hy/(window.TEPSI_KBOY||1),0,p.kalca||S0,f=>{ f.ku(s.alt,[.166,.10,.134],0,.028,0,{n:6}); f.si(s.ten2&&s.ust!==s.alt?s.ten:s.ust,.174,.12,0,.035,0,{n:8,rz:.139,acik:true});
     ek("g",true,0,.13,0,p.govde||S0,f=>{ f.ciz(tornaG("govde",TORSO,8),s.ust,0,-.013,0,1,1,.8,{pur:.8}); f.si(s.ten,.075,.1,0,.27,0,{n:5,acik:true}); if(s.serit) (s.sapka||s.sirt?[.075,.15]:[.10]).forEach(q=>f.si(s.serit,.181,.034,0,q-.02,0,{n:8,rz:.146,acik:true})); if(s.onluk) f.pk(s.onluk,.25,.36,.02,0,-.16,.147,{p:.008});
       if(p.sirt) p.sirt(f);
       ek("b",true,0,.335,0,p.bas||S0,f=>{ f.ku(s.ten,[.253,.21,.207],0,.167,.008,{n:9}); [-1,1].forEach(q=>{ f.ciz(cicG(0),s.ten,q*.246,.157,.012,.05,.058,.04); if(!s.gozluk){ f.ciz(discG(8),"#2d2033",q*.090,.185,.206,.030,.039,1,{a:q*.40,pur:.3}); f.ciz(discG(5),"#ffffff",q*.090-.006,.199,.211,.010,.011,1,{a:q*.40}); } f.ciz(discG(7),"#ff8f86",q*.148,.120,.178,.040,.022,1,{a:q*.72}); }); f.ciz(gz("gulus",()=>new T.TorusGeometry(.036,.009,3,5,PI)),"#793340",0,.112,.212,1,1,1,{r:[0,0,PI]});
@@ -543,7 +543,7 @@ function otoparkResim(K){ const {F,lv}=K,c="#1f7fb8"; { const Y=new Levha(); Y.d
 /* 9) KURULUŞ                                                          */
 /* ------------------------------------------------------------------ */
 /* oyunun iskeletli kişisi: duruşu doğrudan verilir (resepsiyondaki görevli, yalnız çatı açıkken çizilir) */
-function pozla(c,p){ p=p||{}; const S0=[0,0,0], u=p.ust||[[.03,0,-.07],[.03,0,.07]], o=p.on||[-.14,-.14], b=p.but||[0,0], d=p.diz||[.04,.04]; c.hips.position.y=p.hy!=null?p.hy:c.hipH; c.hips.rotation.set(...S0); c.spine.rotation.set(...(p.govde||[.03,0,0])); c.head.rotation.set(...(p.bas||S0)); [0,1].forEach(i=>{ c.upper[i].rotation.set(...u[i]); c.fore[i].rotation.set(o[i],0,0); c.thigh[i].rotation.set(b[i],0,0); c.shin[i].rotation.set(d[i],0,0); }); }
+function pozla(c,p){ p=p||{}; const S0=[0,0,0], u=p.ust||[[.03,0,-.07],[.03,0,.07]], o=p.on||[-.14,-.14], b=p.but||[0,0], d=p.diz||[.04,.04]; c.hips.position.y=p.hy!=null?p.hy/(window.TEPSI_KBOY||1):c.hipH; c.hips.rotation.set(...S0); c.spine.rotation.set(...(p.govde||[.03,0,0])); c.head.rotation.set(...(p.bas||S0)); [0,1].forEach(i=>{ c.upper[i].rotation.set(...u[i]); c.fore[i].rotation.set(o[i],0,0); c.thigh[i].rotation.set(b[i],0,0); c.shin[i].rotation.set(d[i],0,0); }); }
 function hazirla(A){ T=A.T; GX=A.GX; V1=new T.Vector3(); V2=new T.Vector3(); V3=new T.Vector3(); Q1=new T.Quaternion(); E1=new T.Euler(); M1=new T.Matrix4(); YK=new T.Vector3(0,1,0); }
 const ZY=.05;   // parsel zemini oyunun çakılının üstünde durur
 let ESKI=null;

@@ -815,7 +815,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 30.12-K56d";
+const BUILD_ID="sürüm 30.12-K56e";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -2143,6 +2143,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
   const TOPS=["#fd7968","#468ad1","#ffb43c","#93c962","#af78ca","#31bbad","#ee6187","#8573cf","#dc8e50","#5384a6"], PANTS=["#315068","#6c4451","#304486","#43709c","#895943","#263863"];
   /* İnci Koyu • hareketli yüz ve giysiler de aynı iskeletin parçası.
      Kemik eksenleri, tutuş noktaları ve koltuk pozları K49 ölçülerinde. */
+  /* kişilerin sahnedeki ortak ölçüsü: iskeletliler, yaşam motoru, tesis ve gemi kişileri aynı sayıyı okur */
+  const KBOY=window.TEPSI_KBOY=.82;
   const CK=(()=>{
     const cache=new Map(), blinking=[];
     const fabric=new T.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:.72,metalness:0});
@@ -2372,14 +2374,14 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       if(!geometry){ hips.updateMatrixWorld(true);geometry=shape(sp,bones);cache.set(key,geometry); }
       const mesh=new T.SkinnedMesh(geometry,fabric);
       mesh.add(hips);mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bones));mesh.castShadow=GX?KAD>=2:!mob;
-      mesh.frustumCulled=true;g.add(mesh);g.scale.setScalar(sp.h||1);
+      mesh.frustumCulled=true;g.add(mesh);g.scale.setScalar((sp.h||1)*KBOY);
       const c={g,hips,spine,head,upper,fore,thigh,shin,mouth,hipH,mesh,limbs:[...thigh,...upper]};
       g.userData.char=c;g.userData.limbs=c.limbs;return c;
     }
-    const POSES={
+    const POSES={   /* oturma ve yatma yüksekliği eşyanındır: kişi küçülünce değişmez */
       stand:{},
-      sit:{hipY:.42,spine:.05,head:0,thigh:[-1.52,-1.52],shin:[1.5,1.5],up:[-.4,-.4],upZ:[.12,.12],fo:[-.75,-.75]},
-      lie:{hipY:.51,spine:-1.08,head:.5,thigh:[-1.22,-1.22],shin:[.26,.26],up:[-.15,-.15],upZ:[.32,.32],fo:[-1.35,-1.35]},
+      sit:{hipY:.42/KBOY,spine:.05,head:0,thigh:[-1.52,-1.52],shin:[1.5,1.5],up:[-.4,-.4],upZ:[.12,.12],fo:[-.75,-.75]},
+      lie:{hipY:.51/KBOY,spine:-1.08,head:.5,thigh:[-1.22,-1.22],shin:[.26,.26],up:[-.15,-.15],upZ:[.32,.32],fo:[-1.35,-1.35]},
       lean:{spine:.34,head:.28,up:[-1.0,-1.1],upZ:[.12,.12],fo:[-.55,-.65]},
       hand:{spine:.12,head:.1,up:[-.55,-1.2],upZ:[.18,.05],fo:[-1.05,-.15]}
     };
@@ -2615,7 +2617,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       if(!carry){ arm(c,0,s*.42*amp,0,-.07,-.16-Math.max(0,s)*.32*amp,k,dt); arm(c,1,-s*.42*amp,0,.07,-.16-Math.max(0,-s)*.32*amp,k,dt); } }
     /* hazır duruşlar */
     function stand(c,t,k,dt,look){ const br=Math.sin(t*1.7)*.018; body(c,c.hipH-.004+br*.15,.02+br,Math.sin(t*.31)*.05,Math.sin(t*.47)*.015,.02+br*.6,(look||0),0,0,.04,.04,k,dt); }
-    function sit(c,hy,t,k,dt,hx,hyaw){ const br=Math.sin(t*1.6)*.015; body(c,hy,.06+br,0,0,(hx||0)+br*.5,hyaw||0,-1.5,-1.5,1.48,1.48,k,dt); }
+    function sit(c,hy,t,k,dt,hx,hyaw){ const br=Math.sin(t*1.6)*.015; body(c,hy/KBOY,.06+br,0,0,(hx||0)+br*.5,hyaw||0,-1.5,-1.5,1.48,1.48,k,dt); }
     function relaxArms(c,k,dt,t){ const sw=Math.sin((t||0)*1.1)*.03; arm(c,0,.03+sw,0,-.07,-.14,k,dt); arm(c,1,.03-sw,0,.07,-.14,k,dt); }
     return {fk,dmp,dang,wrap,body,arm,ik,walk,stand,sit,relaxArms};
   })();
@@ -4670,11 +4672,11 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         dd=person(g,dL[0],dL[1],hY(dL[0],dL[1]),"dentist",sdH); dd.userData.dyn=true; C1=dd.userData.char; stl.userData.follow=dd;
         if(C1){ HP=tool(C1.fore[0],o=>{ o.position.set(0,-.24,.03); o.rotation.x=.55; Cy(o,.012,.13,"#eceff1",0,-.13,0); Cy(o,.016,.03,"#90a4ae",0,0,0); const hd=Cy(o,.012,.035,"#cfd8dc",0,-.15,.012); hd.rotation.x=Math.PI/2; });
           MR=tool(C1.fore[1],o=>{ o.position.set(0,-.24,.03); o.rotation.x=.6; Cy(o,.006,.12,"#cfd8dc",0,-.12,0); const ds=Cy(o,.017,.004,"#e1f5fe",0,-.125,.012); ds.rotation.x=Math.PI/2-.4; }); }
-        if(qH && qH.lv>=3){ const sp=label("★".repeat(Math.min(5,qH.lv)),"#b8860b"); const p=L2W(dL[0],dL[1]); sp.position.set(p[0],1.45,p[1]); sp.scale.multiplyScalar(.42); scene.add(sp); dd.userData.yldz=sp; } }
+        if(qH && qH.lv>=3){ const sp=label("★".repeat(Math.min(5,qH.lv)),"#b8860b"); const p=L2W(dL[0],dL[1]); sp.position.set(p[0],.47+.98*KBOY,p[1]); sp.scale.multiplyScalar(.42); scene.add(sp); dd.userData.yldz=sp; } }
       if(aL){ aa=person(g,aL[0],aL[1],hY(aL[0],aL[1]),"assistant",sdA); aa.userData.dyn=true; C2=aa.userData.char;
         if(C2){ SU=tool(C2.fore[1],o=>{ o.position.set(0,-.24,.03); o.rotation.x=.45; Cy(o,.011,.12,"#fafafa",0,-.12,0); Cy(o,.013,.03,"#1e88e5",0,0,0); });
           SY=tool(C2.fore[0],o=>{ o.position.set(0,-.24,.03); o.rotation.x=.5; Cy(o,.008,.11,"#cfd8dc",0,-.11,0); Cy(o,.014,.04,"#78909c",0,0,0); }); }
-        if(qA && qA.lv>=3){ const sp=label("★".repeat(Math.min(5,qA.lv)),"#b8860b"); const p=L2W(aL[0],aL[1]); sp.position.set(p[0],1.75,p[1]); sp.scale.multiplyScalar(.42); scene.add(sp); aa.userData.yldz=sp; } }
+        if(qA && qA.lv>=3){ const sp=label("★".repeat(Math.min(5,qA.lv)),"#b8860b"); const p=L2W(aL[0],aL[1]); sp.position.set(p[0],1.75*KBOY,p[1]); sp.scale.multiplyScalar(.42); scene.add(sp); aa.userData.yldz=sp; } }
       const slot=live? CH_SLOTS[CH_SLOTS.length-1] : null;
       if(slot){ slot.g=g; slot.side=sx; slot.lamp=chg&&chg.userData.lamp; slot.dent=dd&&C1? {g:dd,c:C1,hp:HP,mr:MR,stool:stl,home:new T.Vector3(dL[0],0,dL[1]),yaw:hY(dL[0],dL[1])} : null; slot.asst=aa&&C2? {g:aa,c:C2,su:SU,sy:SY} : null;
         if(slot.dent&&slot.asst){ const probe=new T.Group(); Cy(probe,.007,.13,"#d6e6ec",0,-.065,0); Cy(probe,.011,.04,"#276a73",0,-.02,0); probe.userData.dyn=true; probe.visible=false; scene.add(probe); slot.probe=probe; }
@@ -5121,10 +5123,10 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       if(!spots.length) return;
       window.__c3dLife=()=>({spots:spots.map(s=>[s.ty,s.cx,s.cz,s.slots.filter(q=>q.who).length]),agents:AG.map(a=>[a.st,+a.g.position.x.toFixed(1),+a.g.position.z.toFixed(1)])});
       // insanlar
-      const NSL=spots.reduce((n,s)=>n+s.slots.length,0), NA=Math.max(0,Math.min(NSL-2, mob? 3 : 5)), AG=[];
+      const NSL=spots.reduce((n,s)=>n+s.slots.length,0), NA=Math.max(0,Math.min(NSL-2, mob? 1 : 2)), AG=[];
       const approach=(sx,sz)=>{ let best=null, bd=1e9; for(let dy=-3;dy<=3;dy++) for(let dx=-3;dx<=3;dx++){ const x=Math.floor(sx)+dx, y=Math.floor(sz)+dy; if(!walk(x,y)) continue; const d=Math.hypot(x+.5-sx,y+.5-sz); if(d<bd){ bd=d; best=[x,y]; } } return best; };
       const freeSlot=a=>{ const S=spots.filter(s=>s!==a.spot&&s.slots.some(q=>!q.who)); if(!S.length) return null; const s=S[Math.floor(Math.random()*S.length)]; const f=s.slots.filter(q=>!q.who); return [s,f[Math.floor(Math.random()*f.length)]]; };
-      const seat=(a,s,q)=>{ q.who=a; a.spot=s; a.slot=q; a.g.position.set(q.x,0,q.z); a.g.rotation.y=q.yaw; a.st="do"; a.t=0; a.dur=4+Math.random()*5; };
+      const seat=(a,s,q)=>{ q.who=a; a.spot=s; a.slot=q; a.g.position.set(q.x,0,q.z); a.g.rotation.y=q.yaw; a.st="do"; a.t=0; a.dur=14+Math.random()*16; };
       const goTo=(a)=>{ const fs=freeSlot(a); if(!fs){ if(a.g.position.z>D){ a.g.visible=false; a.st="wait"; a.t=-6; } else leave(a); return; } const [s,q]=fs; q.who=a; a.spot=s; a.slot=q; const ap=approach(q.x,q.z);
         a.path=(ap? tp(here(a),ap) : []).concat([[q.x,q.z]]); a.path.unshift([a.g.position.x,a.g.position.z]); a.path=gecYol(a.path,{r:.24}); a.k=0; a.p=0; a.st="go"; };
       const leave=a=>{ a.path=gecYol([[a.g.position.x,a.g.position.z]].concat(tp(here(a),[ent.x,D])).concat([[ent.x+.5,D+2.2]]),{r:.24}); a.k=0; a.p=0; a.st="out"; };
@@ -5133,14 +5135,14 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         if(i<Math.ceil(NA*.7)){ const fs=freeSlot(a); if(fs) seat(a,fs[0],fs[1]); else { g.visible=false; a.t=-Math.random()*6; } } else { g.visible=false; a.t=-i*2.5; } }
       const release=a=>{ if(a.slot){ a.slot.who=null; a.slot=null; } };
       const step=(a,dt)=>{ const P=a.path; if(!P||a.k>=P.length-1) return true; const A=P[a.k], Bq=P[a.k+1]; const L=Math.hypot(Bq[0]-A[0],Bq[1]-A[1])||1e-3; a.p+=dt*1.15*gecHiz(a.g)/L; const f=Math.min(1,a.p);
-        a.g.position.x=A[0]+(Bq[0]-A[0])*f; a.g.position.z=A[1]+(Bq[1]-A[1])*f; a.g.rotation.y=AN.dang(a.g.rotation.y,Math.atan2(Bq[0]-A[0],Bq[1]-A[1]),9,dt); a.ph+=dt*1.15*6.6; a.tile=[Math.floor(a.g.position.x),Math.floor(a.g.position.z)];
+        a.g.position.x=A[0]+(Bq[0]-A[0])*f; a.g.position.z=A[1]+(Bq[1]-A[1])*f; a.g.rotation.y=AN.dang(a.g.rotation.y,Math.atan2(Bq[0]-A[0],Bq[1]-A[1]),9,dt); a.ph+=dt*1.15*6.6/KBOY; a.tile=[Math.floor(a.g.position.x),Math.floor(a.g.position.z)];
         if(a.p>=1){ a.k++; a.p=0; } return a.k>=P.length-1; };
       TICKS.push((dt,now)=>{ if(dt>.25) dt=.25; const tt=now/1000;
         for(const a of AG){ const c=a.c, t=tt+a.seed; a.t+=dt;
           if(a.st==="wait"){ if(a.t>0){ a.g.visible=true; a.g.position.set(ent.x+.5,0,D+1.8); a.tile=[ent.x,D]; goTo(a); } continue; }
           if(RM && a.st!=="do") { a.g.visible=false; continue; }
           if(a.st==="go"||a.st==="out"){ const done=step(a,dt); AN.walk(c,a.ph,.9,14,dt,false);
-            if(done){ if(a.st==="out"){ a.g.visible=false; a.st="wait"; a.t=-(4+Math.random()*10); } else { const q=a.slot; a.g.position.set(q.x,0,q.z); a.st="do"; a.t=0; a.dur=5+Math.random()*6; } } continue; }
+            if(done){ if(a.st==="out"){ a.g.visible=false; a.st="wait"; a.t=-(20+Math.random()*30); } else { const q=a.slot; a.g.position.set(q.x,0,q.z); a.st="do"; a.t=0; a.dur=16+Math.random()*18; } } continue; }
           if(a.st==="do"){ const q=a.slot; a.g.rotation.y=AN.dang(a.g.rotation.y,q.yaw,6,dt); const speak=a.spot.cur===a;
             if(q.pose==="sit"||q.pose==="ground"){ AN.sit(c,q.hy,t,6,dt,q.act==="read"?.38:q.act==="phone"?.42:.08,0);
               if(q.act==="drink" && (t%6)<1.6){ AN.arm(c,0,-.95,0,-.25,-1.95,6,dt); AN.arm(c,1,-.38,0,.14,-.78,5,dt); }
@@ -5156,79 +5158,10 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         // balonlar: en az bir kişi oturuyorsa sırayla emoji
         for(const s of spots){ s.bt-=dt; const occ=s.slots.filter(q=>q.who&&q.who.st==="do").map(q=>q.who);
           if(s.bt<=0){ s.bub.forEach(b=>b.visible=false); s.cur=null; if(occ.length&&!RM){ const w=occ[Math.floor(Math.random()*occ.length)], b=s.bub[Math.floor(Math.random()*s.bub.length)]; s.cur=w; b.visible=true; b.userData.w=w; s.bt=2.2+Math.random()*1.5; s.gap=true; } else s.bt=1; }
-          else if(s.cur){ const b=s.bub.find(x=>x.visible); if(b){ const w=b.userData.w; b.position.set(w.g.position.x,(w.slot&&w.slot.pose!=="stand"? 1.55:1.95)+Math.sin(tt*3)*.03,w.g.position.z); if(s.bt<.4) b.visible=false; } } } });
+          else if(s.cur){ const b=s.bub.find(x=>x.visible); if(b){ const w=b.userData.w; b.position.set(w.g.position.x,(w.slot&&w.slot.pose!=="stand"? .47+1.08*KBOY:1.95*KBOY)+Math.sin(tt*3)*.03,w.g.position.z); if(s.bt<.4) b.visible=false; } } } });
     })(); }catch(e){ console.warn("kampüs hayatı",e); } }
-    /* 🚚 K45 lojistik: binalar arası kuryeler (sterilizasyon arabası, laboratuvar kuryesi, tedarik aracı). Dokununca hızlanır ve küçük bahşiş verir (günlük kasa sınırı içinde). */
-    if(CAMPUS && built && !snap.edit){ try{ (()=>{
-      const KY=(x,y)=>x+","+y, CP=CAMPUS_PATH||new Set(), RB={}; rooms.forEach(r=>{ if(r.ok!==false) RB[r.id]=r; });
-      const doorOut=r=>{ const d=DOORS(r)[0]; if(!d) return null; const t= d.side==="s"?[r.x+d.k,r.y+r.d]: d.side==="n"?[r.x+d.k,r.y-1]: d.side==="e"?[r.x+r.w,r.y+d.k]:[r.x-1,r.y+d.k];
-        return {t, face: d.side==="s"?Math.PI: d.side==="n"?0: d.side==="e"?-Math.PI/2:Math.PI/2}; };
-      const CLIN=["op1","op2","endo","perio","surgery","implant","xray"].filter(id=>RB[id]&&doorOut(RB[id]));
-      const V3=new T.Vector3(); let popN=0, saveT=0;
-      const pop=(x,y,z,txt,big)=>{ try{ if(popN>4) return; V3.set(x,y,z).project(cam); if(Math.abs(V3.x)>1||Math.abs(V3.y)>1) return; const el=document.createElement("div"); el.className="c3d-pop"+(big?"":" sm"); el.textContent=txt; overlay.append(el); el.style.left=((V3.x+1)/2*stage.clientWidth)+"px"; el.style.top=((1-V3.y)/2*stage.clientHeight)+"px"; popN++; setTimeout(()=>{ el.remove(); popN--; },1600); }catch(e){} };
-      const tip=(x,z)=>{ if(RO){ pop(x,2.2,z,"⚡",true); return; } let left=0, net=0; try{ left=clinicDailyLeft(); }catch(e){} try{ net=clinicNetPerHour(); }catch(e){}
-        const n=Math.min(left,Math.max(3,Math.round(net*.03))); if(n<=0){ pop(x,2.2,z,"⚡ Hızlandı",true); sinirBildir(); return; }
-        S.coins+=n; S.clinic.totalClaimed=(S.clinic.totalClaimed||0)+n; try{ resetDaily(); }catch(e){} S.daily.clinicClaimed=(S.daily.clinicClaimed||0)+n; try{ noteClinicPayment("patient",n); liveCoins(); }catch(e){}
-        try{ sfx&&sfx("up"); }catch(e){} pop(x,2.2,z,`⚡ +${n} 🪙`,true); if(!saveT) saveT=setTimeout(()=>{ saveT=0; try{ save(); pushBoard(); }catch(e){} },3000); };
-      const pathOn=(a,b,veh)=>{ let t=null; if(veh){ const ok=(x,y)=>CP.has(KY(x,y))||(x===a[0]&&y===a[1])||(x===b[0]&&y===b[1])||(x===ent.x&&y>=D-1&&y<=D); t=navPath(a,b,ok); if(t) t=t.map(q=>[q[0]+.5,q[1]+.5]); } return t||tp(a,b); };
-      const AGs=REC.kurye=[], BOLT_TX=(()=>{ const s=label("⚡","#ffd166","#5a3a00"); return s; })();
-      function mkBolt(par,y){ const s=new T.Sprite(BOLT_TX.material); s.scale.copy(BOLT_TX.scale).multiplyScalar(.55); s.position.y=y; s.renderOrder=6; par.add(s); return s; }
-      function mkPick(a,par,w,h,d){ const pk=new T.Mesh(GEO.box,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})); pk.scale.set(w,h,d); pk.position.y=h/2; pk.userData.keep=true; pk.userData.courier=()=>{ if(!a.ready) return; a.ready=false; a.bolt.visible=false; a.boost=2.3; tip(a.g.position.x,a.g.position.z); }; par.add(pk); pickable.push(pk); }
-      const trolley=(par)=>{ const tg=new T.Group(); tg.position.set(0,0,.62); par.add(tg); const IR=M("#90a4ae",{metalness:.6,roughness:.35}); B(tg,.62,.05,.44,IR,0,.42,0); B(tg,.62,.05,.44,IR,0,.12,0); [[-.28,-.19],[.28,-.19],[-.28,.19],[.28,.19]].forEach(([x,z])=>{ Cy(tg,.015,.42,IR,x,.08,z); Cy(tg,.05,.04,"#263238",x,0,z).rotation.z=Math.PI/2; }); B(tg,.62,.04,.04,IR,0,.62,-.22);
-        const box=B(tg,.5,.18,.34,M("#4fb3e8",{roughness:.5}),0,.47,0); const box2=B(tg,.4,.12,.28,M("#4fb3e8",{roughness:.5}),0,.17,0); box.userData.keep=box2.userData.keep=true; if(GX) GX.birlestir(tg,{}); return {tg,set:(col)=>{ box.material=M(col,{roughness:.5}); box2.material=box.material; }}; };
-      // 1) sterilizasyon kuryesi
-      if(RB.steri && doorOut(RB.steri) && CLIN.length){ const g=person(scene,0,0,0,"assistant",71); const a={type:"steri",g,c:g.userData.char,ph:0,seed:1.3,stops:[],si:0,speed:.62,boost:1}; const tr=trolley(g); a.cargo=tr;
-        CLIN.forEach(id=>{ a.stops.push({id,msg:"🧺 Kirli set alındı",col:"#e76f51"}); a.stops.push({id:"steri",msg:"✨ Temiz set hazır",col:"#4fb3e8",wait:3.5}); }); AGs.push(a); }
-      // 2) laboratuvar kuryesi
-      const LABT=["op1","op2","implant","surgery","endo"].filter(id=>RB[id]&&doorOut(RB[id]));
-      if(RB.lab && doorOut(RB.lab) && LABT.length){ const g=person(scene,0,0,0,"tech",83); const a={type:"lab",g,c:g.userData.char,ph:0,seed:2.7,stops:[],si:0,speed:.7,boost:1,carry:true};
-        const bx=new T.Group(); bx.position.set(0,.62,.3); g.add(bx); B(bx,.34,.22,.26,M("#ffb703",{roughness:.5}),0,-.11,0); B(bx,.36,.03,.06,"#e63946",0,.1,0); if(GX) GX.birlestir(bx,{}); a.box=bx;
-        LABT.forEach(id=>{ a.stops.push({id,msg:"🦷 Protez teslim",give:true}); a.stops.push({id:"lab",msg:"🧪 Yeni ölçü alındı",take:true,wait:2.5}); }); AGs.push(a); }
-      // 3) tedarik aracı (kapıdan girer, kabule ya da steriliyasyona boşaltır, çıkar)
-      const VT=["reception","steri","lab"].filter(id=>RB[id]&&doorOut(RB[id]));
-      if(VT.length){ const g=new T.Group(); scene.add(g); const body=new T.Group(); g.add(body);
-        B(body,.9,.55,1.5,M("#ffffff",{roughness:.45}),0,.18,-.15); B(body,.9,.42,.55,M("#2a9d8f",{roughness:.45}),0,.18,.8); B(body,.84,.3,.04,M("#1d3557",{roughness:.2}),0,.42,1.07); B(body,.92,.08,1.52,"#2a9d8f",0,.73,-.15);
-        const whs=[]; [[-.47,-.55],[.47,-.55],[-.47,.75],[.47,.75]].forEach(([x,z])=>{ const w=Cy(body,.16,.1,"#263238",x,.16,z); w.rotation.z=Math.PI/2; whs.push(w); });
-        Sp(body,.06,GLOW("#fff3c4",night?2:.6),-.3,.35,1.08); Sp(body,.06,GLOW("#fff3c4",night?2:.6),.3,.35,1.08);
-        const lb=label("📦 Tepsi Lojistik","#2a9d8f"); lb.scale.multiplyScalar(.45); lb.position.set(0,1.05,-.15); body.add(lb);
-        const crates=[]; [[-.2,-.5],[.2,-.5],[0,.05]].forEach(([x,z],i)=>{ crates.push(B(body,.34,.3,.34,M(i%2?"#c8a06a":"#d9b07a",{roughness:.8}),x,.81,z)); }); crates.forEach(c=>c.userData.keep=true); if(GX) GX.birlestir(body,{});
-        const a={type:"van",g,veh:true,whs,crates,stops:[],si:0,speed:1.5,boost:1,seed:0};
-        VT.forEach(id=>{ a.stops.push({id,msg:"📦 Malzeme geldi",drop:true,wait:3}); a.stops.push({id:"__out",wait:0}); }); AGs.push(a); }
-      if(!AGs.length) return;
-      AGs.forEach(a=>{ a.g.userData.dyn=true; if(a.veh) a.g.userData.gez=true; gecEkle(a.veh? {o:a.g,r:.46,sira:2,enc:0,dur:true,sab:6,ek2:q=>{ const u=Math.sin(a.g.rotation.y)*.5, v=Math.cos(a.g.rotation.y)*.5; return [[q.x+u,q.z+v,.46],[q.x-u,q.z-v,.46]]; }} : a.cargo? {o:a.g,r:.24,sira:1,enc:.12,dur:true,sabit:()=>a.st==="stop",ek2:q=>[[q.x+Math.sin(a.g.rotation.y)*.62,q.z+Math.cos(a.g.rotation.y)*.62,.3]]} : {o:a.g,r:.24,sabit:()=>a.st==="stop"}); a.bolt=mkBolt(a.g,a.veh?1.55:2.15); a.ready=true; mkPick(a,a.g,a.veh?1.1:.8,a.veh?1.2:1.9,a.veh?2:.9);
-        if(a.veh){ a.g.position.set(ent.x+.5,0,D+2.5); a.tile=[ent.x,D]; a.g.visible=false; a.st="park"; a.t=-3-Math.random()*4; }
-        else { const r0=RB[a.stops[a.stops.length-1].id], o=doorOut(r0); a.g.position.set(o.t[0]+.5,0,o.t[1]+.5); a.tile=o.t.slice(); a.st="stop"; a.t=0; a.wait=1+Math.random()*2; a.si=0; } });
-      const agizX=()=>{ const x0=ent.x+.5; if(!GEC||!GEC.hazir) return x0; if(DUR.ax!=null&&DUR.axM===GEC.M) return DUR.ax; let en=x0, eb=-9; for(let u=0;u<=1.2;u+=.1) for(const y of [1,-1]){ let m=9; for(let z=D+.6;z<=D+3;z+=.12) m=Math.min(m,GEC.net(x0+u*y,z)); m=Math.min(m,.75)-u*.05; if(m>eb+.02){ eb=m; en=x0+u*y; } } DUR.axM=GEC.M; return DUR.ax=en; };
-      /* durma yeri: kapının önünü kapatmadan, aracın sığdığı en yakın açıklık */
-      const DUR=new Map(); const durak=(a,id,t)=>{ const k=a.type+id; if(DUR.M!==GEC.M){ DUR.clear(); DUR.M=GEC.M; } if(DUR.has(k)) return DUR.get(k); const r=a.veh?.78:a.cargo?.42:.27, KP=DOORS(RB[id]).map(o=>[o.ox+.5,o.oy+.5]); let en=null, eb=1e9; KP.forEach(([dx,dz])=>{ for(let u=-3.4;u<=3.4;u+=.2) for(let v=-3.4;v<=3.4;v+=.2){ const x=dx+u, z=dz+v, l=Math.hypot(u,v); if(l<(a.veh?1.1:.45)||l>3.4||gzon(Math.floor(x),Math.floor(z))!==0||GEC.net(x,z)<r) continue; const s=Math.abs(l-(a.veh?1.6:.8))+(GEC.acik(x,z,dx,dz,.1)?0:1.5); if(s<eb){ eb=s; en=[x,z]; } } });
-        if(en&&a.veh){ const Y=pathOn([ent.x,D],[Math.floor(en[0]),Math.floor(en[1])],true), Z=GEC.rota([[ent.x+.5,D+.4]].concat(Y,[en]),{r:.52,kati:true,sag:0,alan:(x,z)=>gzon(Math.floor(x),Math.floor(z))===0}); if(!Z) en=null; } DUR.set(k,en); return en; };
-      const izKur=P=>{ const S=[0]; for(let i=1;i<P.length;i++) S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])); return {P,S,L:S[S.length-1]}; }, izde=(I,s)=>{ s=Math.max(0,Math.min(I.L,s)); let i=1; while(i<I.S.length-1&&I.S[i]<s) i++; const a=I.P[i-1], b=I.P[i], f=(s-I.S[i-1])/(I.S[i]-I.S[i-1]||1); return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]; };
-      const startLeg=a=>{ a.atla=a.atla||0; const s=a.stops[a.si]; let tgt, fin=null;
-        if(s.id==="__out"){ tgt=[ent.x,D]; fin=[agizX(),D+2.5]; } else { const o=doorOut(RB[s.id]); tgt=o.t; a.face=o.face; }
-        const P=pathOn(a.tile,tgt,a.veh); if(!fin&&GEC&&GEC.hazir){ const q=durak(a,s.id,tgt); if(!q){ if(++a.atla<a.stops.length){ a.si=(a.si+1)%a.stops.length; if(a.veh&&a.stops[a.si].id==="__out"&&a.tile[1]>=D-1) a.si=(a.si+1)%a.stops.length; startLeg(a); return; } a.atla=0; a.t=-8; a.st=a.veh?"park":"stop"; if(a.veh) a.g.visible=false; return; } { const P2=pathOn(a.tile,[Math.floor(q[0]),Math.floor(q[1])],a.veh); P.length=0; P2.slice(0,-1).forEach(k=>P.push(k)); P.push(q); } a.face=null; } a.atla=0;
-        a.path=[[a.g.position.x,a.g.position.z]].concat(P); if(fin) a.path.push(fin); if(GEC&&GEC.hazir){ if(a.cargo){ /* yolu araba izler, iten kişi arkasından gelir */ a.iz=izKur(gecYol(a.path,{r:.36,sag:.12})); a.is=Math.min(.62,a.iz.L); a.don=true; } else a.path=gecYol(a.path,{r:a.veh?.74:.24,sag:a.veh?0:.2}); } else a.iz=null; a.k=0; a.p=0; a.st="go"; a.ready=true; a.bolt.visible=!RM; };
-      const step=(a,dt)=>{ if(a.iz){ const sp=a.speed*a.boost*gecHiz(a.g); let k=izde(a.iz,a.is); const yn=()=>Math.atan2(k[0]-a.g.position.x,k[1]-a.g.position.z); if(a.don){ const h=yn(), f=Math.atan2(Math.sin(h-a.g.rotation.y),Math.cos(h-a.g.rotation.y)), w=2.8*dt; a.g.rotation.y+=Math.max(-w,Math.min(w,f)); a.ph=(a.ph||0)+Math.min(w,Math.abs(f))*2.2; if(Math.abs(f)<=w+.02) a.don=false; return false; }
-        const x0=a.g.position.x, z0=a.g.position.z; a.is=Math.min(a.iz.L,a.is+dt*sp); k=izde(a.iz,a.is); const q=izde(a.iz,a.is-.62); a.g.position.x=q[0]; a.g.position.z=q[1]; a.g.rotation.y=AN.dang(a.g.rotation.y,yn(),14,dt); a.ph=(a.ph||0)+Math.hypot(q[0]-x0,q[1]-z0)*7.3; const tx=Math.floor(q[0]), tz=Math.floor(q[1]); if(tx>=0&&tx<W&&tz>=0&&tz<D) a.tile=[tx,tz]; return a.is>=a.iz.L-.001; }
-        const P=a.path; if(!P||a.k>=P.length-1) return true; const A=P[a.k], Bq=P[a.k+1]; const L=Math.hypot(Bq[0]-A[0],Bq[1]-A[1])||1e-3; const sp=a.speed*a.boost*gecHiz(a.g); a.p+=dt*sp/L; const f=Math.min(1,a.p);
-        a.g.position.x=A[0]+(Bq[0]-A[0])*f; a.g.position.z=A[1]+(Bq[1]-A[1])*f; if(L>.05) a.g.rotation.y=AN.dang(a.g.rotation.y,Math.atan2(Bq[0]-A[0],Bq[1]-A[1]),a.veh?5:9,dt); a.ph=(a.ph||0)+dt*sp*7.3;
-        const tx=Math.floor(a.g.position.x), tz=Math.floor(a.g.position.z); if(tx>=0&&tx<W&&tz>=0&&tz<=D) a.tile=[tx,Math.min(tz,D)]; if(a.whs) a.whs.forEach(w=>w.rotation.x+=dt*sp*6);
-        if(a.p>=1){ a.k++; a.p=0; } return a.k>=P.length-1; };
-      const arrive=a=>{ const s=a.stops[a.si]; a.boost=1; a.bolt.visible=false; a.ready=false;
-        if(s.id==="__out"){ a.g.visible=false; a.st="park"; a.t=-(6+Math.random()*10); a.si=(a.si+1)%a.stops.length; a.crates.forEach(c=>c.visible=true); return; }
-        if(a.face!=null) a.g.rotation.y=a.face; if(a.cargo) a.cargo.set(s.col); if(a.box){ if(s.give) a.box.visible=false; if(s.take) a.box.visible=true; } if(s.drop) a.crates.forEach(c=>c.visible=false);
-        if(s.msg) pop(a.g.position.x,a.veh?1.6:2.1,a.g.position.z,s.msg); a.st="stop"; a.t=0; a.wait=s.wait||1.6; a.si=(a.si+1)%a.stops.length; };
-      TICKS.push((dt,now)=>{ if(dt>.25) dt=.25; const tt=now/1000;
-        for(const a of AGs){ const c=a.c, t=tt+a.seed;
-          if(a.bolt.visible) a.bolt.position.y=(a.veh?1.55:2.15)+Math.sin(tt*4)*.06;
-          if(a.st==="park"){ a.t+=dt; if(GEC&&!GEC.hazir&&(a.bekT=(a.bekT||0)+dt)<9) continue; if(a.t>0&&!RM){ a.g.visible=true; a.g.position.set(agizX(),0,D+2.5); a.g.rotation.y=Math.PI; a.tile=[ent.x,D]; startLeg(a); } continue; }
-          if(GEC&&!a.veh&&!a.yerli){ if(!GEC.hazir&&(a.bekT=(a.bekT||0)+dt)<9){ a.g.visible=false; continue; } a.yerli=true; a.g.visible=true; if(GEC.hazir&&a.st==="stop"){ const q=durak(a,a.stops[a.stops.length-1].id); if(q){ a.g.position.set(q[0],0,q[1]); a.tile=[Math.floor(q[0]),Math.floor(q[1])]; if(a.cargo){ let en=-1; for(let k=0;k<8;k++){ const f=k*.785, u=GEC.net(q[0]+Math.sin(f)*.62,q[1]+Math.cos(f)*.62); if(u>en+.05){ en=u; a.g.rotation.y=f; } } } } } }
-          if(a.st==="stop"){ a.t+=dt; if(c){ AN.stand(c,t,6,dt); if(a.cargo||a.box&&a.box.visible){ AN.arm(c,0,-.55,0,-.12,-.25,8,dt); AN.arm(c,1,-.55,0,.12,-.25,8,dt); } else AN.relaxArms(c,6,dt,t); }
-            if(a.t>a.wait && !RM) startLeg(a); continue; }
-          if(a.st==="go"){ const done=step(a,dt); if(c){ const hold=a.cargo||(a.box&&a.box.visible); AN.walk(c,a.ph,.9,14,dt,!!hold); if(hold){ AN.arm(c,0,-.55,0,-.12,-.25,8,dt); AN.arm(c,1,-.55,0,.12,-.25,8,dt); } }
-            if(done) arrive(a); } } });
-      window.__c3dFF=(sec)=>{ const n0=performance.now(); for(let i=0;i<sec*10;i++) for(let k=0;k<TICKS.length;k++){ try{ TICKS[k](.1,n0+i*100); }catch(e){} } };
-      window.__c3dCour=()=>AGs.map(a=>[a.type,a.st,a.si,+(a.t||0).toFixed(2),a.wait,+a.g.position.x.toFixed(1),+a.g.position.z.toFixed(1),a.ready]);
-    })(); }catch(e){ console.warn("kuryeler",e); } }
+    /* sınama yardımcısı: sahne saatini ileri sarar (binalar arası kuryeler K56e'de kaldırıldı) */
+    window.__c3dFF=(sec)=>{ const n0=performance.now(); for(let i=0;i<sec*10;i++) for(let k=0;k<TICKS.length;k++){ try{ TICKS[k](.1,n0+i*100); }catch(e){} } };
     /* 🚗 K47 trafik: ziyaretçi arabaları otoparka girer, park eder; inenler kabule yürür. 🚑 Ambulans acil hasta getirir. */
     if(CAMPUS && built && !snap.edit && snap.fac && snap.fac.exp){ try{ (()=>{
       const RB={}; rooms.forEach(r=>{ if(r.ok!==false) RB[r.id]=r; }); const rec=RB.reception; if(!rec) return;
@@ -5244,7 +5177,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const mover=(o,sp,gr)=>({o,path:null,k:0,p:0,sp,
         go(P){ this.path=gecYol([[o.position.x,o.position.z]].concat(P),{r:gr||.24,sag:gr?0:.2}); this.k=0; this.p=0; },
         step(dt,veh){ const P=this.path; if(!P||this.k>=P.length-1) return true; const A=P[this.k], Bq=P[this.k+1]; const L=Math.hypot(Bq[0]-A[0],Bq[1]-A[1])||1e-3; this.p+=dt*this.sp*gecHiz(o)/L; const f=Math.min(1,this.p);
-          o.position.x=A[0]+(Bq[0]-A[0])*f; o.position.z=A[1]+(Bq[1]-A[1])*f; if(L>.05){ const dx=Bq[0]-A[0], dz=Bq[1]-A[1]; o.rotation.y=AN.dang(o.rotation.y, veh? carYaw(dx,dz) : Math.atan2(dx,dz), veh?6:9, dt); } this.ph=(this.ph||0)+dt*this.sp*7.3;
+          o.position.x=A[0]+(Bq[0]-A[0])*f; o.position.z=A[1]+(Bq[1]-A[1])*f; if(L>.05){ const dx=Bq[0]-A[0], dz=Bq[1]-A[1]; o.rotation.y=AN.dang(o.rotation.y, veh? carYaw(dx,dz) : Math.atan2(dx,dz), veh?6:9, dt); } this.ph=(this.ph||0)+dt*this.sp*7.3/KBOY;
           if(this.p>=1){ this.k++; this.p=0; } return this.k>=P.length-1; } });
       const walkerT=(a,b)=>tp(a,b);
       // ---- otopark ----
@@ -5367,7 +5300,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const upright=o=>{ o.parent.updateWorldMatrix(true,false); o.parent.getWorldQuaternion(QI); o.quaternion.copy(QI.invert()); };
     const showP=(w,k)=>{ const P=w.props; if(!P) return; for(const n in P){ const v=k.indexOf(n)>=0; if(P[n].visible!==v) P[n].visible=v; } };
     const mouthAt=(c,out)=>boneW(c.head,0,.06,.12,out);
-    const LIE={hy:.51,sx:-1.08,hx:.5,t:-1.22,s:.26};
+    const LIE={hy:.51/KBOY,sx:-1.08,hx:.5,t:-1.22,s:.26};
     const animW=(w,dt,now)=>{ const c=w.stand.userData.char; if(!c||!w.active||!w.g.visible) return; const t=now/1000+w.seed*1.37;
       if(w.fresh){ w.fresh=false; CK.pose(c, w.pz==="sit"?"sit":"stand"); if(w.yawT!=null) w.g.rotation.y=w.yawT; }
       if(w.yawT!=null) w.g.rotation.y=AN.dang(w.g.rotation.y,w.yawT,w.path?9:6,dt);
@@ -5383,9 +5316,9 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         else { showP(w,["cup"]); const sip=u>1.6&&u<2.6; if(sip){ mouthAt(c,V3a); V3a.y-=.03; fwdOf(w.g,V3b); V3a.addScaledVector(V3b,.07); AN.ik(c,0,V3a,-.6,-.5,-.2,7,dt); c.head.rotation.x+=(-.25-c.head.rotation.x)*AN.fk(5,dt); } else AN.arm(c,0,-.45,0,-.12,-1.2,6,dt); }
         upright(w.props.cup); AN.arm(c,1,-.05,0,.08,-.2,5,dt); return; }
       // koltuğa yandan oturma
-      if(w.binT>0&&w.st){ w.binT-=dt; const k=1-Math.max(0,w.binT)/.7, f=k*k*(3-2*k), s0=w.st; w.g.position.set(w.yanP[0]+(s0.x-w.yanP[0])*f,.12,w.yanP[1]+(s0.z-w.yanP[1])*f); w.yawT=s0.rot; showP(w,[]); AN.body(c,.3+.18*f,-.1*f,0,0,0,0,-1.4,-1.4,1.3,1.3,9,dt); AN.arm(c,0,-.5,0,-.2,-.8,7,dt); AN.arm(c,1,-.5,0,.2,-.8,7,dt); if(w.binT<=0){ w.binT=0; serve(w,s0); } return; }
+      if(w.binT>0&&w.st){ w.binT-=dt; const k=1-Math.max(0,w.binT)/.7, f=k*k*(3-2*k), s0=w.st; w.g.position.set(w.yanP[0]+(s0.x-w.yanP[0])*f,.12,w.yanP[1]+(s0.z-w.yanP[1])*f); w.yawT=s0.rot; showP(w,[]); AN.body(c,(.3+.18*f)/KBOY,-.1*f,0,0,0,0,-1.4,-1.4,1.3,1.3,9,dt); AN.arm(c,0,-.5,0,-.2,-.8,7,dt); AN.arm(c,1,-.5,0,.2,-.8,7,dt); if(w.binT<=0){ w.binT=0; serve(w,s0); } return; }
       // koltuktan kalkış
-      if(w.rising>0){ w.rising-=dt; showP(w,[]); const u=w.rising; if(u>.45){ AN.body(c,.44,.04,0,0,0,0,-1.5,-1.5,1.46,1.46,4.5,dt); AN.arm(c,0,-.5,0,-.15,-.9,5,dt); AN.arm(c,1,-.5,0,.15,-.9,5,dt); }
+      if(w.rising>0){ w.rising-=dt; showP(w,[]); const u=w.rising; if(u>.45){ AN.body(c,.44/KBOY,.04,0,0,0,0,-1.5,-1.5,1.46,1.46,4.5,dt); AN.arm(c,0,-.5,0,-.15,-.9,5,dt); AN.arm(c,1,-.5,0,.15,-.9,5,dt); }
         else { AN.stand(c,t,7,dt); AN.relaxArms(c,7,dt,t); }
         if(w.yanP&&u<=.6){ const k=1-Math.max(0,w.rising)/.6, f0=k*k*(3-2*k); w.g.position.x=w.inX+(w.yanP[0]-w.inX)*f0; w.g.position.z=w.inZ+(w.yanP[1]-w.inZ)*f0; w.yawT=Math.atan2(w.yanP[0]-w.inX,w.yanP[1]-w.inZ); } if(w.rising<=0){ w.rising=0; w.yanP=null; const f=w.afterRise; w.afterRise=null; f&&f(); } return; }
       const st=w.st;
@@ -5526,7 +5459,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const tileOf=g=>[Math.floor(g.position.x),Math.floor(g.position.z)];
     /* yol takibi: yürüme evresi, yumuşak dönüş, varınca durur */
     const follow=(a,sp,dt)=>{ if(!a.path||a.k>=a.path.length-1) return true; const A=a.path[a.k], Bq=a.path[a.k+1]; const L=Math.hypot(Bq[0]-A[0],Bq[1]-A[1])||1e-3; a.p+=dt*sp*gecHiz(a.g)/L; const f=Math.min(1,a.p);
-      const ox=a.g.position.x, oz=a.g.position.z; a.g.position.set(A[0]+(Bq[0]-A[0])*f,.12,A[1]+(Bq[1]-A[1])*f); a.ph=(a.ph||0)+Math.hypot(a.g.position.x-ox,a.g.position.z-oz)*7.3;
+      const ox=a.g.position.x, oz=a.g.position.z; a.g.position.set(A[0]+(Bq[0]-A[0])*f,.12,A[1]+(Bq[1]-A[1])*f); a.ph=(a.ph||0)+Math.hypot(a.g.position.x-ox,a.g.position.z-oz)*7.3/KBOY;
       if(L>.02) a.yaw=Math.atan2(Bq[0]-A[0],Bq[1]-A[1]); if(a.p>=1){ a.p=0; a.k++; } return a.k>=a.path.length-1; };
     const goPath=(a,pts)=>{ a.path=gecYol([[a.g.position.x,a.g.position.z]].concat(pts),{r:a.cart?.33:.22}); a.k=0; a.p=0; };
     const faceTo=(a,x,z)=>{ a.yaw=Math.atan2(x-a.g.position.x,z-a.g.position.z); };
@@ -5537,7 +5470,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         if(r&&r.id!=="reception"&&!inRs) return false; if(OCC.has(x+","+y)&&!inRs) return false; return true; };
       const t=navPath(a,b,ok); return t? t.map(q=>[q[0]+.5,q[1]+.5]) : null; };
     const badgeOf=(p,txt,bg)=>{ if(!p.bdg){ p.bdg={}; } if(!p.bdg[txt]){ const sp=label(txt,bg); sp.scale.multiplyScalar(.36); sp.visible=false; sp.userData.dyn=true; scene.add(sp); p.bdg[txt]=sp; } return p.bdg[txt]; };
-    const showBadge=(p,txt,bg)=>{ const keys=p.bdg? Object.keys(p.bdg) : []; keys.forEach(k=>{ if(k!==txt) p.bdg[k].visible=false; }); if(!txt) return; const sp=badgeOf(p,txt,bg); p.g.getWorldPosition(_bv); sp.position.set(_bv.x,_bv.y+1.62*(p.g.scale.x||1),_bv.z); sp.visible=true; };
+    const showBadge=(p,txt,bg)=>{ const keys=p.bdg? Object.keys(p.bdg) : []; keys.forEach(k=>{ if(k!==txt) p.bdg[k].visible=false; }); if(!txt) return; const sp=badgeOf(p,txt,bg); p.g.getWorldPosition(_bv); sp.position.set(_bv.x,_bv.y+1.62*KBOY,_bv.z); sp.visible=true; };
     const cupOf=(p,c)=>{ if(!p.cupM){ const g=new T.Group(); Cy(g,.026,.065,M("#ffffff",{roughness:.5}),0,-.03,0); Cy(g,.022,.004,M("#6d4c41",{roughness:.3}),0,.034,0); const hd=new T.Mesh(new T.TorusGeometry(.016,.005,6,10),M("#ffffff",{roughness:.5})); hd.position.set(.03,0,0); g.add(hd); g.position.set(0,-.245,.04); c.fore[0].add(g); g.visible=false; p.cupM=g; } return p.cupM; };
     const homeOf=(p,out)=>{ const sl=p.st; if(p.kind==="hekim"&&sl.dent){ out.copy(sl.dent.home); } else out.copy(p.home0); return sl.g.localToWorld(out); };
     const goBackB=p=>{ const B0=p.brk, R=REST; if(B0.seat&&B0.seat.busy===p) B0.seat.busy=null; if(B0.coffee&&B0.coffee.busy===p) B0.coffee.busy=null;
@@ -5599,7 +5532,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     const mkSign=()=>{ const g=new T.Group(); g.userData.dyn=true; scene.add(g); [-1,1].forEach(s=>{ const p=B(g,.24,.4,.012,"#fdd835",0,0,s*.06); p.rotation.x=s*.25; const k=B(g,.05,.12,.004,"#212121",0,.17,s*.068); k.rotation.x=s*.25; }); if(GX) GX.birlestir(g,{}); g.visible=false; return g; };
     const mops=[], ekleM=KADRO.temizlik=(q,ci)=>{ if(ci==null) ci=mops.length; if(!sCorr.length) return null; const t0=sCorr[(ci*11+3)%sCorr.length];
       const g=person(scene,t0[0]+.5,t0[1]+.5,0,"cleaner",ci*11+5); g.position.y=.12; g.userData.dyn=true;
-      mops.push({g,c:g.userData.char,seed:ci*11+5,pow:STAFF_LV_MULT[q.lv||1]||1,st:"seek",t:0,cart:mkCart(),mop:mkMop(),sign:mkSign(),inHand:0,tgt:null,yaw:0}); { const a=mops[mops.length-1]; [a.cart,a.mop,a.sign].forEach(o=>{ o.userData.gez=true; }); gecEkle({o:g,r:.23,enc:.4,ek:[a.cart,a.mop],sabit:()=>a.st!=="go"&&a.st!=="wander",ek2:()=>[[a.cart.position.x,a.cart.position.z,.22]]}); } return g; }; (snap.staff||[]).filter(q=>q.role==="temizlik").forEach((q,ci)=>ekleM(q,ci));
+      mops.push({g,c:g.userData.char,seed:ci*11+5,pow:STAFF_LV_MULT[q.lv||1]||1,st:"seek",t:0,cart:mkCart(),mop:mkMop(),sign:mkSign(),inHand:0,tgt:null,yaw:0}); { const a=mops[mops.length-1]; [a.cart,a.mop,a.sign].forEach(o=>{ o.userData.gez=true; }); a.cart.visible=false; /* kova arabası yalnız yer tutar, çizilmez */ gecEkle({o:g,r:.23,enc:.4,ek:[a.cart,a.mop],sabit:()=>a.st!=="go"&&a.st!=="wander"}); } return g; }; (snap.staff||[]).filter(q=>q.role==="temizlik").forEach((q,ci)=>ekleM(q,ci));
     /* 🫖 çaycı: tepsi iki elinde; bekleyen hastaya çay ikram eder, bitince semaverden doldurur */
     const teas=[]; { const inRec=t=>{ const r=inRoom(t[0],t[1]); return !!(r&&r.id==="reception"); };
       const near=sCorr.filter(t=>inRec(t) && SEATS.some(sq=>Math.hypot(sq.x-(t[0]+.5),sq.z-(t[1]+.5))<2.4)), near2=sCorr.filter(t=>SEATS.some(sq=>Math.hypot(sq.x-(t[0]+.5),sq.z-(t[1]+.5))<2.6));
@@ -5621,7 +5554,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     function steriStep(a,dt,now){ const c=a.c, t=now/1000+a.seed; a.t+=dt;
       if(a.C && a.t>9+a.seed%4 && !(YASAM&&YASAM.steriDolu&&YASAM.steriDolu())){ a.t=0; a.side=a.side? 0 : (Math.random()<.5?-.38:.38); }
       if(a.C){ const lx=Math.cos(a.C.rot), lz=-Math.sin(a.C.rot); const tx=a.home[0]+lx*a.side, tz=a.home[1]+lz*a.side; const dx=tx-a.g.position.x, dz=tz-a.g.position.z, dd=Math.hypot(dx,dz);
-        if(dd>.02){ const s=Math.min(dd,dt*.6); a.g.position.x+=dx/dd*s; a.g.position.z+=dz/dd*s; a.ph=(a.ph||0)+s*7.3; AN.walk(c,a.ph,.6,10,dt,true); }
+        if(dd>.02){ const s=Math.min(dd,dt*.6); a.g.position.x+=dx/dd*s; a.g.position.z+=dz/dd*s; a.ph=(a.ph||0)+s*7.3/KBOY; AN.walk(c,a.ph,.6,10,dt,true); }
         else AN.stand(c,t,5,dt,Math.sin(t*.4)*.15);
         a.g.rotation.y=AN.dang(a.g.rotation.y,a.yaw0,6,dt); const kf=AN.fk(4,dt); c.spine.rotation.x+=(.24-c.spine.rotation.x)*kf; c.head.rotation.x+=(.34-c.head.rotation.x)*kf;
         SF.set(Math.sin(a.g.rotation.y),0,Math.cos(a.g.rotation.y)); SS.set(Math.cos(a.g.rotation.y),0,-Math.sin(a.g.rotation.y));
@@ -5630,6 +5563,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         SV2.copy(a.g.position).addScaledVector(SF,.34).addScaledVector(SS,.1-w2*.03); SV2.y=.9; AN.ik(c,1,SV2,.75,-.5,-.2,6,dt);
         a.pouch.position.copy(SV1).lerp(SV2,.5); a.pouch.position.y=.885; a.pouch.rotation.y=a.g.rotation.y; return; }
       AN.stand(c,t,5,dt,Math.sin(t*.5)*.3); AN.relaxArms(c,5,dt,t); a.pouch.visible=false; }
+    /* dinlenme yeri: kapı ağzı ve dar geçit değil */
+    let KAPN=null; const dinlenYer=q=>{ if(!KAPN){ KAPN=[[ent.x,D-1],[ent.x,D]]; rooms.forEach(r=>{ if(r.ok!==false) DOORS(r).forEach(o=>KAPN.push([o.ox,o.oy],[o.x,o.y])); }); } return !KAPN.some(k=>Math.hypot(k[0]+.5-q.x,k[1]+.5-q.z)<1.4)&&(!GEC||GEC.net(q.x,q.z)>=.45); };
     function mopStep(a,dt,now){ const c=a.c, t=now/1000+a.seed; a.t+=dt; const g=a.g;
       SF.set(Math.sin(g.rotation.y),0,Math.cos(g.rotation.y)); SS.set(Math.cos(g.rotation.y),0,-Math.sin(g.rotation.y));
       const walking=a.st==="go"||a.st==="wander";
@@ -5637,15 +5572,16 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         if(best){ best.userData.claim=a; a.tgt=best; const sx=best.position.x, sz=best.position.z; const tt=[Math.floor(sx),Math.floor(sz)];
           let pts=tp(tileOf(g),tt); const last=pts[pts.length-1]; const dx=sx-(last?last[0]:g.position.x), dz=sz-(last?last[1]:g.position.z); const dl=Math.hypot(dx,dz)||1;
           pts=pts.concat([[sx-dx/dl*.55,sz-dz/dl*.55]]); if(pts.length>1) pts=pts.slice(0,-2).concat(pts.slice(-1)); goPath(a,pts); a.st="go"; }
-        else { const t2=sCorr[Math.floor(Math.random()*sCorr.length)]; goPath(a,tp(tileOf(g),t2)); a.st="wander"; a.t=0; } }
-      if(walking){ const done=follow(a,a.st==="wander"?.5:.62,dt); yawStep(a,dt,6); AN.walk(c,a.ph||0,.85,12,dt,true);
+        else if(Math.random()<.7&&dinlenYer(g.position)){ a.st="dinlen"; a.t=0; a.dn=10+Math.random()*12; } else { const t2=sCorr[Math.floor(Math.random()*sCorr.length)]; goPath(a,tp(tileOf(g),t2)); a.st="wander"; a.t=0; } }
+      if(walking){ const done=follow(a,a.st==="wander"?.5:.62,dt); yawStep(a,dt,6); AN.walk(c,a.ph||0,.85,12,dt);
         if(done){ if(a.st==="go"&&a.tgt&&a.tgt.visible){ a.st="prep"; a.t=0; faceTo(a,a.tgt.position.x,a.tgt.position.z); } else { a.st=a.st==="wander"? (Math.random()<.4?"idlemop":"seek") : "seek"; a.t=0; if(a.st==="idlemop"){ a.tgtP=g.position.clone().addScaledVector(SF,.55); } } } }
       else { yawStep(a,dt,5); AN.stand(c,t,5,dt,0); }
       // araba: yürürken önde itilir, dururken yerinde kalır
       if(walking){ let ku=.52, ky=0; if(GEC&&GEC.hazir){ let en=-1; for(const [u,y] of [[.52,0],[.5,.2],[.5,-.2],[.42,.3],[.42,-.3],[.36,0]]){ const q=Math.min(.24,GEC.net(g.position.x+SF.x*u+SS.x*y,g.position.z+SF.z*u+SS.z*y)); if(q>en+.05){ en=q; ku=u; ky=y; } if(q>=.23) break; } } a.ku=AN.dmp(a.ku==null?ku:a.ku,ku,6,dt); a.ky=AN.dmp(a.ky||0,ky,6,dt); a.cart.position.copy(g.position).addScaledVector(SF,a.ku).addScaledVector(SS,a.ky); a.cart.position.y=.12; a.cart.rotation.y=g.rotation.y; }
+      if(a.st==="dinlen"&&(a.t>a.dn||stains.some(q=>q.visible&&!q.userData.claim))){ a.st="seek"; a.t=0; }
       const mopping=a.st==="mop"||a.st==="idlemop"; const holdMop=a.st==="prep"||mopping||a.st==="stow";
       // eller: arabanın tutacağı ya da paspas sapı
-      if(!holdMop){ SV1.set(-.12,.92,-.15); a.cart.localToWorld(SV1); SV2.set(.12,.92,-.15); a.cart.localToWorld(SV2); AN.ik(c,0,SV1,-.7,-.5,-.3,8,dt); AN.ik(c,1,SV2,.7,-.5,-.3,8,dt); }
+      a.mop.visible=a.inHand>.05; if(!holdMop&&!walking) AN.relaxArms(c,6,dt,t);
       if(a.st==="prep"){ a.inHand=Math.min(1,a.inHand+dt*1.6); if(a.t>.3){ const sg=a.sign; if(!sg.visible&&a.tgt){ sg.visible=true; sg.position.copy(a.tgt.position).addScaledVector(SS,.5); sg.position.y=.12; sg.rotation.y=g.rotation.y; sg.scale.setScalar(.01); } }
         if(a.t>1.1){ a.st=a.tgt? "mop" : "seek"; a.t=0; if(a.tgt) a.tgtP=a.tgt.position.clone(); } }
       if(a.st==="mop" && a.tgt){ const sp=a.tgt; if(sp.userData.trash){ sp.visible=false; } else { sp.material.opacity-=dt*.16*a.pow; if(sp.material.opacity<=.04) sp.visible=false; }
@@ -5704,7 +5640,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     setTimeout(()=>{ try{ seedStart(); }catch(e){} if(TRF) try{ TRF.basla(walkers.filter(w=>w.active&&!w.foreign).slice(0,3)); }catch(e){ console.warn("trafik",e); } },0);
     let waterT=8;
     var stepWalkers=(dt,now)=>{ clk+=dt; ST.forEach(st=>{ const R=st.ring; if(R&&R.fl>0){ R.fl-=dt; const k=Math.min(1,1-R.fl/.45); R.fg.geometry.setDrawRange(0,R.n*6); R.fg.scale.setScalar(1+k*.3); R.fg.material.opacity=.92*(1-k); if(R.fl<=0){ R.fg.visible=false; R.fg.scale.setScalar(1); } } });
-      passers.forEach(q=>{ q.x+=q.dir*q.v*dt; if(q.x>W+16) q.x=-16; if(q.x<-16) q.x=W+16; q.g.position.set(q.x,.04,q.z); q.g.rotation.y=q.dir>0?Math.PI/2:-Math.PI/2; q.ph=(q.ph||0)+q.v*dt*7.3; const qc=q.g.userData.char; if(qc) AN.walk(qc,q.ph,1,14,dt); });
+      passers.forEach(q=>{ q.x+=q.dir*q.v*dt; if(q.x>W+16) q.x=-16; if(q.x<-16) q.x=W+16; q.g.position.set(q.x,.04,q.z); q.g.rotation.y=q.dir>0?Math.PI/2:-Math.PI/2; q.ph=(q.ph||0)+q.v*dt*7.3/KBOY; const qc=q.g.userData.char; if(qc) AN.walk(qc,q.ph,1,14,dt); });
       spawnT-=dt; if(spawnT<=0&&!depts.length) spawnT=3; if(spawnT<=0){ const idle=walkers.find(w=>!w.active&&!w.tour&&!w.yolda); const queued=walkers.filter(w=>w.yolda||w.active&&w.need==="desk"&&w.phase==="reg").length; if(idle && (burst>0||queued<4)){ const tw=(FRATE && burst<=0 && Math.random()<FRATE)? walkers.find(q=>!q.active&&q.tour) : null; if(!(tw && spawnF(tw)) && !(TRF && burst<=0 && TRF.iste(idle))) spawn(idle); if(burst>0){ burst--; spawnT=.8; } else spawnT=(3+Math.random()*2.5)*(["grip","okul"].indexOf(olayNe())>=0?.45:1)/((snap.dist&&snap.dist.flow)||1); } else spawnT=1.2; }
       // dağıtıcı: boş istasyona sıradaki hasta
       ST.forEach(st=>{ if(st.busy) return; let best=null; const pri=w=>w.phase==="pay"?0:1; walkers.forEach(w=>{ if(!w.active||!w.wait||w.need!==st.type) return; if(st.type==="chair"&&w.dept!==st.room&&!(w.dept&&w.cpl&&w.cpl.rooms.includes(st.room))) return; if(!best||pri(w)<pri(best)||(pri(w)===pri(best)&&w.since<best.since)) best=w; }); if(best) goTo(best,st); });
@@ -5717,8 +5653,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       if(me){ const mc=me.p.userData.char; if(me.wait>0){ me.wait-=dt; if(mc){ AN.stand(mc,now/1000,5,dt,Math.sin(now/2100)*.4); AN.relaxArms(mc,5,dt,now/1000); } } else { const a=me.corr[me.i], b2=me.corr[me.next==null? (me.next=Math.floor(Math.random()*me.corr.length)) : me.next];
           if(!me.path){ const t=gridPath(a,b2,(x,y)=>inArea(x,y)&&!inRoom(x,y)&&!BLOCK.has(x+","+y)&&!OCC.has(x+","+y)); me.path=t&&t.length>1? (GEC&&GEC.hazir? gecYol(t.map(q=>[q[0]+.5,q[1]+.5]),{r:.24}).map(q=>[q[0]-.5,q[1]-.5]) : t) : null; me.k=0; me.p2=0; if(!me.path){ me.next=null; me.wait=1; } }
           if(me.path){ const A=me.path[me.k], Bq=me.path[me.k+1]; me.p2+=dt*1.2*gecHiz(me.g)/Math.max(.05,Math.hypot(Bq[0]-A[0],Bq[1]-A[1])); const f=Math.min(1,me.p2); const x=A[0]+.5+(Bq[0]-A[0])*f, z=A[1]+.5+(Bq[1]-A[1])*f;
-            const mox=me.g.position.x, moz=me.g.position.z; me.g.position.set(x,.12,z); me.g.rotation.y=AN.dang(me.g.rotation.y,Math.atan2(Bq[0]-A[0],Bq[1]-A[1]),9,dt); me.ph=(me.ph||0)+Math.hypot(x-mox,z-moz)*7.3; if(mc) AN.walk(mc,me.ph,1,14,dt);
-            if(me.p2>=1){ me.p2=0; me.k++; if(me.k>=me.path.length-1){ me.i=me.corr.indexOf(b2); if(me.i<0) me.i=0; me.path=null; me.next=null; me.wait=2+Math.random()*3; } } } } }
+            const mox=me.g.position.x, moz=me.g.position.z; me.g.position.set(x,.12,z); me.g.rotation.y=AN.dang(me.g.rotation.y,Math.atan2(Bq[0]-A[0],Bq[1]-A[1]),9,dt); me.ph=(me.ph||0)+Math.hypot(x-mox,z-moz)*7.3/KBOY; if(mc) AN.walk(mc,me.ph,1,14,dt);
+            if(me.p2>=1){ me.p2=0; me.k++; if(me.k>=me.path.length-1){ me.i=me.corr.indexOf(b2); if(me.i<0) me.i=0; me.path=null; me.next=null; me.wait=9+Math.random()*9; } } } } }
       steri.forEach(a=>{ try{ steriStep(a,dt,now); }catch(e){ if(!a.err){ a.err=1; console.warn("steril",e); } } });
       mops.forEach(a=>{ try{ mopStep(a,dt,now); }catch(e){ if(!a.err){ a.err=1; console.warn("temizlik",e); } } });
       teas.forEach(a=>{ try{ teaStep(a,dt,now); }catch(e){ if(!a.err){ a.err=1; console.warn("çaycı",e); } } });
@@ -5730,7 +5666,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       walkers.forEach(w=>{ if(!w.active||!w.path) return; const {P,seg,L}=w.path; const ox=w.g.position.x, oz=w.g.position.z; w.p+=dt*HASTA_HIZ*(w.type.speed||1)*gecHiz(w.g); let dd=Math.min(w.p,L);
         for(let i=0;i<seg.length;i++){ if(dd<=seg[i]||i===seg.length-1){ const f=seg[i]?Math.min(1,dd/seg[i]):1; const x=P[i][0]+(P[i+1][0]-P[i][0])*f, z=P[i][1]+(P[i+1][1]-P[i][1])*f; const inB=x>=0&&x<=W&&z>=0&&z<=D;
             const y0=P[i][2], y1=P[i+1][2]; w.g.position.set(x,y0!=null||y1!=null? (y0==null?.04:y0)*(1-f)+(y1==null?(inB?.12:.04):y1)*f : (inB?.12:.04),z); if(seg[i]>.01) w.yawT=Math.atan2(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]); break; } dd-=seg[i]; }
-        w.ph=(w.ph||0)+Math.hypot(w.g.position.x-ox,w.g.position.z-oz)*6.2/((w.type.scale||1));
+        w.ph=(w.ph||0)+Math.hypot(w.g.position.x-ox,w.g.position.z-oz)*6.2/KBOY/((w.type.scale||1));
         if(w.p>=L){ const cb=w.cb; w.path=null; w.cb=null; cb&&cb(); } });
       { const fr=++ANW, half=mob&&Q3<2; walkers.forEach((w,i)=>{ if(half && !w.path && ((i+fr)&1)) return; try{ animW(w,(half&&!w.path)?dt*2:dt,now); }catch(e){} }); }
       // sabır ve ruh hâli
@@ -5742,7 +5678,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
         if(!w.angry && w.wait){ const f=w.mood; w.el.classList.toggle("warn",f<=.5&&f>.2); w.el.classList.toggle("bad",f<=.2); } });
       // rozetler
       { const cw2=stage.clientWidth, ch2=stage.clientHeight; walkers.forEach(w=>{ if(!w.active||!w.g.visible||(w.st&&w.st.type==="chair")||(opts.rozet&&!opts.rozet(w,st.dist))){ if(w.el.style.display!=="none") w.el.style.display="none"; return; }
-        V.set(w.g.position.x,w.g.position.y+1.45*(w.type.scale||1),w.g.position.z).project(cam); if(V.z>1){ w.el.style.display="none"; return; }
+        V.set(w.g.position.x,w.g.position.y+1.45*KBOY*(w.type.scale||1),w.g.position.z).project(cam); if(V.z>1){ w.el.style.display="none"; return; }
         w.el.style.display=""; w.el.style.transform=`translate(${((V.x+1)/2*cw2).toFixed(1)}px,${((1-V.y)/2*ch2).toFixed(1)}px) translate(-50%,-50%)`; }); }
       // halkaları ekrana yerleştir
       const cw=stage.clientWidth, chh=stage.clientHeight; ST.forEach(st=>{ if(st.el.style.display==="none") return; V.set(st.x,st.y,st.z).project(cam); if(V.z>1){ st.el.style.visibility="hidden"; return; } st.el.style.visibility=""; st.el.style.transform=`translate(${((V.x+1)/2*cw).toFixed(1)}px,${((1-V.y)/2*chh).toFixed(1)}px) translate(-50%,-50%)`; });
@@ -6108,7 +6044,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       else if(act==="inspect"){ boneW(D.c.fore[0],0,-.25,.03,_a); pr.position.copy(_a); D.c.fore[0].getWorldQuaternion(pr.quaternion); pr.visible=true; } else pr.visible=false; } }
   function dentAnim(p,c,t,dt){ const sl=p.st, D=sl.dent; const act=sl.act||"idle"; const work=act!=="idle"&&act!=="wait", busy=work&&act!=="end";
     const h=c.g.scale.x||1, hy=.47/h;
-    if(D.geri==null){ D.geri=.15; const q=sl.g.localToWorld(new T.Vector3(D.home.x-Math.sin(D.yaw)*.15,0,D.home.z-Math.cos(D.yaw)*.15)); CH_SLOTS.forEach(o=>{ if(o!==sl&&o.dent){ const u=o.g.localToWorld(o.dent.home.clone()); if(Math.hypot(u.x-q.x,u.z-q.z)<.7) D.geri=0; } }); } const back=work? 0 : D.geri; p.g.position.x=AN.dmp(p.g.position.x,D.home.x-Math.sin(D.yaw)*back,3,dt); p.g.position.z=AN.dmp(p.g.position.z,D.home.z-Math.cos(D.yaw)*back,3,dt);
+    if(D.geri==null){ D.geri=.15; const q=sl.g.localToWorld(new T.Vector3(D.home.x-Math.sin(D.yaw)*.15,0,D.home.z-Math.cos(D.yaw)*.15)); CH_SLOTS.forEach(o=>{ if(o!==sl&&o.dent){ const u=o.g.localToWorld(o.dent.home.clone()); if(Math.hypot(u.x-q.x,u.z-q.z)<.7) D.geri=0; } }); } const back=work? -.83*(1-KBOY) : D.geri; /* kısa kol ağza yetişsin diye çalışırken yaklaşır */ p.g.position.x=AN.dmp(p.g.position.x,D.home.x-Math.sin(D.yaw)*back,3,dt); p.g.position.z=AN.dmp(p.g.position.z,D.home.z-Math.cos(D.yaw)*back,3,dt);
     if(D.stool){ D.stool.position.x=p.g.position.x; D.stool.position.z=p.g.position.z; }
     p.g.rotation.y=AN.dang(p.g.rotation.y, D.yaw+(work?0:(.55+Math.sin(t*.22)*.35)*(-sl.side)), 2.5, dt);
     AN.body(c,hy,(busy?.5:.06)+Math.sin(t*1.5)*.012,busy?.08*sl.side:0,0,busy?.42:.06+Math.sin(t*.4)*.06,busy?0:Math.sin(t*.33)*.45,-1.42,-1.42,1.4,1.4,4,dt);
@@ -6125,6 +6061,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     else { AN.arm(c,0,-.5,0,-.12,-1.2,3.5,dt); AN.arm(c,1,-.55,0,.12,-1.3,3.5,dt); } }
   function asstAnim(p,c,t,dt){ const sl=p.st, A=sl.asst; if(!A) return; const act=sl.act||"idle"; const work=act!=="idle"&&act!=="wait", busy=work&&act!=="end";
     const pat=sl.busy, pc=pat&&!pat.path&&pat.stand.userData.char;
+    { const q=p.g.position; if(!p.home0){ p.home0=q.clone(); p.rot0=p.g.rotation.y; } const k=busy? .72*(1-KBOY) : 0, ya=p.g.rotation.y; q.x=AN.dmp(q.x,p.home0.x+Math.sin(ya)*k,3,dt); q.z=AN.dmp(q.z,p.home0.z+Math.cos(ya)*k,3,dt); }
     AN.stand(c,t,4,dt,0); const kf=AN.fk(4,dt); c.spine.rotation.x+=((busy?.3:.04)-c.spine.rotation.x)*kf; c.head.rotation.x+=((busy?.32:.04)-c.head.rotation.x)*kf;
     if(A.su) A.su.visible=busy; if(A.sy) A.sy.visible=busy;
     if(busy && pc){ mouthW(pc,_m); p.g.updateWorldMatrix(true,false); _a.setFromMatrixPosition(p.g.matrixWorld); _a.sub(_m); _a.y=0; _a.normalize(); _l.set(_a.z,0,-_a.x);
@@ -6348,8 +6285,8 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const pd=q=>q.p-Math.abs(q.r-.62)*3-Math.max(0,q.b+.1)*2.4-(Math.abs(q.a)<.34?1.2:0), pa=q=>q.p-Math.abs(q.r-.68)*1.9-(Math.abs(q.a)<.3?.5:0); let en=null, eb=-1e9;
       const LD=D0?AD.slice().sort((x,y)=>pd(y)-pd(x)).slice(0,26):[null], LA=A0?AD.slice().sort((x,y)=>pa(y)-pa(x)).slice(0,70):[null]; if(D0&&!LD.length||A0&&!LA.length) return;
       LD.forEach(d=>LA.forEach(a=>{ let p=(d?pd(d):0)+(a?pa(a):0); if(d&&a){ const u=Math.hypot(d.x-a.x,d.z-a.z); if(u<.5) return; p+=(d.a*a.a<0?1:0)+Math.min(u,.95)*1.2-(u<.62?1.6:0); } if(p>eb){ eb=p; en=[d,a]; } })); if(!en) return;
-      const [d,a]=en, yon=(x,z)=>Math.atan2(-x,-.45-z); if(d){ D0.home.set(d.a,0,d.b); D0.yaw=yon(d.a,d.b); D0.g.position.set(d.a,D0.g.position.y,d.b); D0.g.rotation.y=D0.yaw; sl.side=d.a<=0?1:-1; dolu.push([d.x,d.z]); D0.geri=0; for(const g0 of [.15,.1,.05]){ const q=DW(d.a-Math.sin(D0.yaw)*g0,d.b-Math.cos(D0.yaw)*g0); if(H.net(q[0],q[1])>=Math.min(.19,d.n)&&!(a&&Math.hypot(q[0]-a.x,q[1]-a.z)<.5)&&kom(q[0],q[1])>.45&&!dolu.some(w=>w[0]!==d.x&&Math.hypot(w[0]-q[0],w[1]-q[1])<.5)){ D0.geri=g0; break; } } if(D0.stool){ D0.stool.position.x=d.a; D0.stool.position.z=d.b; } if(D0.g.userData.yldz) D0.g.userData.yldz.position.set(d.x,1.45,d.z); }
-      if(a){ A0.g.position.x=a.a; A0.g.position.z=a.b; A0.g.rotation.y=yon(a.a,a.b); dolu.push([a.x,a.z]); if(sl.asstP){ sl.asstP.home0=A0.g.position.clone(); sl.asstP.rot0=A0.g.rotation.y; } if(!d) sl.side=a.a>=0?1:-1; if(A0.g.userData.yldz) A0.g.userData.yldz.position.set(a.x,1.75,a.z); } });
+      const [d,a]=en, yon=(x,z)=>Math.atan2(-x,-.45-z); if(d){ D0.home.set(d.a,0,d.b); D0.yaw=yon(d.a,d.b); D0.g.position.set(d.a,D0.g.position.y,d.b); D0.g.rotation.y=D0.yaw; sl.side=d.a<=0?1:-1; dolu.push([d.x,d.z]); D0.geri=0; for(const g0 of [.15,.1,.05]){ const q=DW(d.a-Math.sin(D0.yaw)*g0,d.b-Math.cos(D0.yaw)*g0); if(H.net(q[0],q[1])>=Math.min(.19,d.n)&&!(a&&Math.hypot(q[0]-a.x,q[1]-a.z)<.5)&&kom(q[0],q[1])>.45&&!dolu.some(w=>w[0]!==d.x&&Math.hypot(w[0]-q[0],w[1]-q[1])<.5)){ D0.geri=g0; break; } } if(D0.stool){ D0.stool.position.x=d.a; D0.stool.position.z=d.b; } if(D0.g.userData.yldz) D0.g.userData.yldz.position.set(d.x,.47+.98*KBOY,d.z); }
+      if(a){ A0.g.position.x=a.a; A0.g.position.z=a.b; A0.g.rotation.y=yon(a.a,a.b); dolu.push([a.x,a.z]); if(sl.asstP){ sl.asstP.home0=A0.g.position.clone(); sl.asstP.rot0=A0.g.rotation.y; } if(!d) sl.side=a.a>=0?1:-1; if(A0.g.userData.yldz) A0.g.userData.yldz.position.set(a.x,1.75*KBOY,a.z); } });
     /* koltuksuz çalışanlar: dolu yerdeyse en yakın boşluğa */
     LIVE.forEach(p=>{ if(p.room!==oda||p.chair||p.brk||p.ev||p.g.parent!==scene) return; const x=p.g.position.x, z=p.g.position.z, iyi=(a,b,u)=>H.net(a,b)>=u&&!dolu.some(w=>w[2]!==p&&Math.hypot(w[0]-a,w[1]-b)<.5)&&SL.every(o=>Math.hypot(o.x-a,o.z-b)>.62); if(iyi(x,z,.2)) return; for(let r=.12;r<3;r+=.12) for(let k=0;k<16;k++){ const a=x+Math.sin(k*.3927)*r, b=z+Math.cos(k*.3927)*r; if(a<R0.x+.25||b<R0.y+.25||a>R0.x+R0.w-.25||b>R0.y+R0.d-.25||!iyi(a,b,.24)) continue; p.g.position.x=a; p.g.position.z=b; const w=dolu.find(q=>q[2]===p); if(w){ w[0]=a; w[1]=b; } return; } }); };
   const personelDuzen=ilk=>{ if(!GEC) return; try{ const L=rooms.filter(r=>CH_SLOTS.some(c=>c.room===r.id)); if(!L.length) return; const H=ilk||!GEC.hazir? GEC.oda([Math.min(...L.map(r=>r.x))-.5,Math.min(...L.map(r=>r.y))-.5,Math.max(...L.map(r=>r.x+r.w))+.5,Math.max(...L.map(r=>r.y+r.d))+.5],[].concat(...L.map(r=>DOORS(r).map(o=>[o.x+.5,o.y+.5])))) : GEC; L.forEach(r=>personelYer(r.id,H,null,ilk)); }catch(e){ console.warn("personel yeri",e); } };
