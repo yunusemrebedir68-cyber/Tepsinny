@@ -128,11 +128,11 @@ function lambalar(T,GX,n){ const g=new T.BoxGeometry(.07,.07,.13), m=new T.MeshB
 /* ------------------------------------------------------------------ */
 function kur(C){
   const {T,GX,scene,W,D}=C, ex=C.ent.x+.5, gece=!!C.gece, OP=C.op, H=hesap({W,D,ex,op:OP?{x:OP.x,y:OP.y,sv:OP.lv}:null,ic:C.ic||null,uc:33.5}), R=Math.random;
-  const MAL=GX.koseMalzeme(false), G=new Map(), BOS=new Map(), LAM=lambalar(T,GX,96), _m=new T.Matrix4(), _q=new T.Quaternion(), _e=new T.Euler(0,0,0,"YZX"), _p=new T.Vector3(), _s=new T.Vector3(1,1,1), KR=GX.lin("#ff2a2a"), TU=GX.lin("#ffa11f"), BY=GX.lin("#f4f8ff"), MV=GX.lin("#2f7bff"); scene.add(LAM);
+  const MAL=GX.koseMalzeme(false), G=new Map(), BOS=new Map(), LAM=lambalar(T,GX,96), _m=new T.Matrix4(), _q=new T.Quaternion(), _e=new T.Euler(0,0,0,"YZX"), _p=new T.Vector3(), _s=new T.Vector3(1,1,1), KR=GX.lin("#ff2a2a"), TU=GX.lin("#ffa11f"), BY=GX.lin("#f4f8ff"), MV=GX.lin("#2f7bff"); LAM.userData.gez=true; scene.add(LAM);
   const geo=k=>{ let g=G.get(k); if(!g){ const [tip,r]=k.split("|"); g=arac(GX,tip,r,gece); G.set(k,g); } return g; };
   const renkSec=tip=>tip==="taksi"?"#ffc52e":tip==="minibus"?(R()<.5?"#2f80d8":"#2fa37c"):tip==="ambulans"?"#ffffff":RENK[Math.floor(R()*RENK.length)];
   /* ağ havuzu: aynı tip ve renkte boşta duran ağ yeniden kullanılır */
-  const agVer=a=>{ if(a.ag) return a.ag; if(!a.renk) a.renk=renkSec(a.tip); const k=a.tip+"|"+a.renk, L=BOS.get(k); let m=L&&L.pop(); if(!m){ m=new T.Mesh(geo(k),MAL); m.userData.dyn=true; m.receiveShadow=true; m.rotation.order="YZX"; m.frustumCulled=true; scene.add(m); } m.castShadow=C.kad()>=2; m.visible=true; m.userData.k=k; a.ag=m; return m; };
+  const agVer=a=>{ if(a.ag) return a.ag; if(!a.renk) a.renk=renkSec(a.tip); const k=a.tip+"|"+a.renk, L=BOS.get(k); let m=L&&L.pop(); if(!m){ m=new T.Mesh(geo(k),MAL); m.userData.dyn=true; m.userData.gez=true; m.receiveShadow=true; m.rotation.order="YZX"; m.frustumCulled=true; scene.add(m); } m.castShadow=C.kad()>=2; m.visible=true; m.userData.k=k; a.ag=m; return m; };
   const agAl=a=>{ const m=a.ag; if(!m) return; a.ag=null; m.visible=false; const k=m.userData.k; if(!BOS.has(k)) BOS.set(k,[]); BOS.get(k).push(m); };
   /* gece farların yere vuran ışığı: tek örneklenmiş çizim */
   let FAR=null; if(gece){ const g=new T.PlaneGeometry(2.9,1.7); g.rotateX(-Math.PI/2); g.translate(1.45,0,0); FAR=new T.InstancedMesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending,uniforms:{uC:{value:GX.lin("#ffdf9e")}},vertexShader:"varying vec2 q; void main(){ q=vec2(position.x/2.9,position.z/.85); gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }",
@@ -157,7 +157,7 @@ function kur(C){
     if(sv>=3) [1.6,2.5,3.4].forEach(u=>{ K.yumusak("#fdfefe",.16,.62,.12,x+u-.44,.05,y+3.78,null,{yari:.03}); K.kutu("#57e39a",.08,.1,.02,x+u-.44,.5,y+3.715,null,{isi:["#3dff9a",gece?2:.9]}); }); }
   const M=K.bitir(); M.userData.dyn=true; M.castShadow=false; M.receiveShadow=true; M.name="trafik zemini"; scene.add(M);
   /* bariyer kolları */
-  if(KOL.length){ const Q=new GX.Kalem(false); Q.kutu("#ffffff",1.0,.055,.055,.5,-.027,0); for(let i=0;i<3;i++) Q.kutu("#e5484d",.15,.057,.057,.24+i*.29,-.0285,0); const g=Q.y.bitir(); KOL.forEach(k=>{ const m=new T.Mesh(g,MAL); m.position.set(k.px,.78,k.z); m.rotation.order="YZX"; m.rotation.y=k.yon>0?0:Math.PI; m.userData.dyn=true; scene.add(m); k.m=m; }); }
+  if(KOL.length){ const Q=new GX.Kalem(false); Q.kutu("#ffffff",1.0,.055,.055,.5,-.027,0); for(let i=0;i<3;i++) Q.kutu("#e5484d",.15,.057,.057,.24+i*.29,-.0285,0); const g=Q.y.bitir(); KOL.forEach(k=>{ const m=new T.Mesh(g,MAL); m.position.set(k.px,.78,k.z); m.rotation.order="YZX"; m.rotation.y=k.yon>0?0:Math.PI; m.userData.dyn=true; m.userData.gez=true; scene.add(m); k.m=m; }); }
 
   /* --- akış --- */
   const N=()=>C.kad()<1? 5 : C.mob? 6 : 7; let tG=1+R()*2, tT=8; const TIPLER=["kucuk","sedan","suv","sedan","kucuk","kamyonet","taksi","suv"]; const gecSaat=()=>{ const s=C.saat?C.saat():new Date().getHours(); return s<7||s>=23? .65 : s>=8&&s<10||s>=17&&s<20? 1.25 : 1; };

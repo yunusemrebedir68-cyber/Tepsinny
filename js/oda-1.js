@@ -353,9 +353,10 @@ TEPSI_ODA.tanim("implant",{
   esya:{guideprinter(g,lv,A){ if(sahnede(A,g)&&g.parent===A.scene) A.o1p=[g.position.x,g.position.z,g.rotation.y]; /* reçine yazıcı: seviyeyle yıkama ünitesi, büyük hazne, ikinci kule */ const s=sus(A,lv), be=A.M("#ffffff",{roughness:.22}), or=A.M("#ff9a3c",{transparent:true,opacity:.5,roughness:.1}); A.RB(g,.8,.6,.52,.06,be,0,0,-.1); A.B(g,.72,.02,.012,A.GLOW("#c79bff",1.1),0,.5,.206); [-.2,.2].forEach(x=>{ A.B(g,.34,.36,.012,IM.la,x,.08,.206); A.B(g,.1,.02,.02,s,x,.38,.216); }); A.RB(g,.84,.045,.56,.02,A.M(IM.mo,{roughness:.35}),0,.6,-.1);
       const x0=lv>=2?-.16:0, b=lv>=3?1.15:1; A.RB(g,.38*b,.14,.36,.04,A.M("#3a2470",{roughness:.35}),x0,.645,-.1); A.B(g,.12,.05,.008,A.GLOW(IM.ho,1.1),x0,.69,.113); A.B(g,.05,.42*b,.05,s,x0,.785,-.23); A.B(g,.24,.02,.2,"#d7dee8",x0,.795,-.08); const k=A.RB(g,.34*b,.44*b,.32,.05,or,x0,.785,-.1); k.castShadow=false; A.RB(g,.36*b,.03,.34,.014,s,x0,.785+.44*b,-.1);
       if(lv>=2){ sil(A,g,.1,.1,.2,A.M("#bfeaf5",{roughness:.12}),.26,.645,-.06,16); sil(A,g,.11,.11,.03,IM.mo,.26,.845,-.06,16); } if(lv>=4){ A.RB(g,.24,.3,.24,.05,be,.26,.88,-.12); A.B(g,.15,.12,.01,A.GLOW("#ffcf7a",1),.26,.97,.038); } if(lv>=5){ A.RB(g,.27,.03,.27,.012,altin(A),.26,1.18,-.12); A.RB(g,.42,.03,.06,.012,altin(A),x0,.64,.09); } } },
-  yer:(r,id,free)=>{ const t=esyaYer(r,free,(x,z)=>(x<1?1.2:0)+(z<1.6?.8:0)+(x>r.w-1&&r.w>2?1:0),.66); return t&&{t}; },
+  yer:(r,id,free)=>{ const t=esyaYer(r,free,(x,z)=>r.w<3?(x>1&&z>3?4:0)-(z<2?3:0):(x<1?1.2:0)+(z<1.6?.8:0)+(x>r.w-1&&r.w>2?1:0),.66); return t&&{t}; },
   ic(X){ const A=X.A, r=X.r, kk=X.koltuk[0], plv=()=>X.adet("implantplan")?X.seviye("implantplan"):0;
-    const mpP=(x,z)=>(kk?-Math.abs(Math.hypot(x-kk.x,z-kk.z)-1.5):0)+(x<1?.5:0), mp=yerAl(X,mpP,.9)||yerAl(X,mpP,.55), ik=mp&&r.w>=3?yerAl(X,(x,z)=>(x>r.w-1?.4:0)+(x<1?.6:0)-Math.abs(z-r.d*.6)*.2,.8):null;
+    const mpP=(x,z)=>r.w<3?-Math.abs(z-2.5)*2-x:(kk?-Math.abs(Math.hypot(x-kk.x,z-kk.z)-1.5):0)+(x<1?.5:0), mp=yerAl(X,mpP,.9)||yerAl(X,mpP,.55), ik=mp&&r.w>=3?yerAl(X,(x,z)=>(x>r.w-1?.4:0)+(x<1?.6:0)-Math.abs(z-r.d*.6)*.2,.8):null;
+    if(mp&&r.w<3){ mp[0]-=.07; mp[1]-=.17; }
     const ek=duvarYer(X,1.5,{tezgahsiz:true,puan:(x,z)=>mp?-Math.hypot(mp[0]-x,mp[1]-z)*1.2:0})||duvarYer(X,.78,{tezgahsiz:true}), ew=ek?ek.en-.12:0, eh=ew*280/512, ey=1.5+eh/2, tk=ek&&duvarYer(X,.56,{uzak:[ek],tezgahsiz:true,puan:(x,z)=>-Math.hypot(ek.x-x,ek.z-z)*.8}), bi=tk&&duvarYer(X,.6,{uzak:[ek,tk],tezgahsiz:true});
     const my=.78, mr=.36;
     X.katman("ana",g=>{ const lv=plv(), s=sus(A,lv||1);
