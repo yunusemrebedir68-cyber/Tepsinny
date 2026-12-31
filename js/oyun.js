@@ -815,7 +815,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 31.12-K56f";
+const BUILD_ID="sürüm 31.12-K56g";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -2006,8 +2006,12 @@ function use3D(opts){ return ISO_STATE.mode3d!==false && webglOK(); }
 /* KALICI SAHNE: paneller, alışveriş, işe alma ve toplama sahneyi baştan kurmaz. Son kurulan sahne burada durur;
    çizimi belirleyen her şey imzadadır. İmza aynıysa eski sahne geri verilir, yalnız canlı değerler tazelenir. */
 let SAHNE3D=null;
+/* girişteki tabelanın adı: S.clinic.ad (şube başına, en çok 18 harf). Boşsa kendi adı yazar */
+const TABELA_ILK={ana:"Tepsi Kampüsü",liman:"Mavi Liman Kliniği"};
+function tabelaTemiz(v){ return String(v==null?"":v).replace(/[^\p{L}\p{N} .&'’!+-]/gu,"").replace(/\s+/g," ").trim().slice(0,18).trim(); }
+function tabelaAdi(c){ c=c||S.clinic; return tabelaTemiz(c.ad)||TABELA_ILK[c.city==="liman"?"liman":"ana"]; }
 const SAHNE_CANLI=["pending","cases","dirt","ev","deskMult","roomMult","resPay","pspd","staff","mgr","rk","fac","certs","champs","resVip","resCpl","yanHiz"];
-function sahneImza(sn){ const c=sn.c; return JSON.stringify([sn.campus,sn.area,sn.BX,sn.BY,sn.layout,c.landTier,c.buildTier,c.city||"ana",c.decor||[],c.owned||{},c.lv||{},c.recUp||{},c.roomColors||{},sn.floorStyle||{},sn.look||{},
+function sahneImza(sn){ const c=sn.c; return JSON.stringify([sn.campus,sn.area,sn.BX,sn.BY,sn.layout,c.landTier,c.buildTier,c.city||"ana",c.ad||"",c.decor||[],c.owned||{},c.lv||{},c.recUp||{},c.roomColors||{},sn.floorStyle||{},sn.look||{},
   sn.staff.map(q=>[q.id,q.role,q.dept]),sn.fac&&[sn.fac.exp,sn.fac.PW0,sn.fac.list.map(f=>[f.id,f.pos,f.lv])],campusSeason(),ISO_STATE.night,todIsNight(),todIsSunset()]); }
 function sahneDegerler(K,sn){ SAHNE_CANLI.forEach(k=>{ K.snap[k]=sn[k]; }); Object.assign(K.snap.c,sn.c); }
 /* sahneye canlı eklenen bir değişiklikten sonra çağrılır: imza yeni duruma çekilir, sahne kurulmaz */
@@ -3805,7 +3809,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     for(let y=.8;y<hh-.4;y+=1.1) for(let k=.6;k<w-.4;k+=1.1){ B(g,.55,.6,.02,(night&&((i+k+y)|0)%3)?GLOW("#ffd966",1.2):M("#a9d6f0",{roughness:.2,metalness:.3}),k,y,d+.01); }
     for(let y=.8;y<hh-.4;y+=1.1) for(let k=.6;k<d-.4;k+=1.1){ B(g,.02,.6,.55,(night&&((i+k*2+y)|0)%3)?GLOW("#ffd966",1.2):M("#8fc3de",{roughness:.2,metalness:.3}),w+.01,y,k); } });
   const FZONE=(snap.fac&&hasLand&&snap.fac.exp)? {x0:snap.fac.PW0+1-snap.BX, z0:-snap.BY, x1:snap.fac.PW0+1-snap.BX+17.5, z1:D+1.3} : null;
-  if(CITY&&(KIYI||!LIMAN)){ try{ CENV=CITY[LIMAN?"kampus":"clinicEnv"]({GX,CEV,cam,ses:ad=>amb(ad),kad:()=>KAD,sunset,mevsim:MEVSIM,kapi:LIMAN_KAPI,snap,RO:!!opts.readOnly,RM:false,MERGE,T,scene,W,D,marina:MAR,facZone:FZONE,person,lyingPatient,M,mk,GEO,G,B,Cy,Sp,tree,lamp,bench,car,GLOW,TM,texPave,texGrass,night,mob,Q3,NB,shade,label:(typeof label==="function"? (t,bg,fg)=>{ const o=label(t,bg,fg); return o&&o.isObject3D? o : null; } : null),onTick:f=>TICKS.push(f),
+  if(CITY&&(KIYI||!LIMAN)){ try{ CENV=CITY[LIMAN?"kampus":"clinicEnv"]({GX,CEV,cam,ses:ad=>amb(ad),kad:()=>KAD,sunset,mevsim:MEVSIM,kapi:LIMAN_KAPI,snap,tabela:tabelaAdi(snap.c),RO:!!opts.readOnly,RM:false,MERGE,T,scene,W,D,marina:MAR,facZone:FZONE,person,lyingPatient,M,mk,GEO,G,B,Cy,Sp,tree,lamp,bench,car,GLOW,TM,texPave,texGrass,night,mob,Q3,NB,shade,label:(typeof label==="function"? (t,bg,fg)=>{ const o=label(t,bg,fg); return o&&o.isObject3D? o : null; } : null),onTick:f=>TICKS.push(f),
       addLight:(col,int,dist,x,y,z)=>{ if(PLN>=PLMAX) return null; PLN++; const pl=new T.PointLight(col,int,dist,2); pl.position.set(x,y,z); scene.add(pl); return pl; }}); }catch(e){ console.warn("Şehir çevresi kurulamadı",e); } }
   /* ⛴️ ana şehir: sağlık oteli kurulunca sahil iskelesine küçük hasta vapuru gelir (js/deniz.js) */
   const VAPUR=CAMPUS&&!LIMAN&&!opts.readOnly&&!!CEV&&built&&!!window.TEPSI_DENIZ&&!!snap.fac&&snap.fac.list.some(f=>f.id==="turizm"&&f.st&&f.st.built);
@@ -4266,12 +4270,13 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       const gate=G(ent.x+.5,D+.3,0); const STN=M(night?"#9e958a":SC.stone,{roughness:.9}), STN2=M(night?"#8a8277":shade(SC.stone,-.12),{roughness:.9});
       [-1.75,1.75].forEach(dx=>{ B(gate,.75,.35,.75,STN2,dx,0,0); B(gate,.6,2.3,.6,STN,dx,.35,0); B(gate,.78,.2,.78,STN2,dx,2.65,0); const lt=Sp(gate,.16,night?GLOW("#ffe08a",2):M("#fff3c4",{roughness:.4}),dx,2.2,.42); });
       /* 🪧 giriş tabelası: iki direğin üstünde, yazısı yüzeyde duran levha (önü ve arkası). Yukarıdan bakan kameraya doğru hafif yatıktır */
-      { const TG=G(0,0,0,gate); TG.position.y=2.86; TG.rotation.x=-.3; const AK=M(night?"#cfc8ba":"#fffaf0",{roughness:.55}), YS=SC.accent;
+      { let AD=tabelaAdi(snap.c).toLocaleUpperCase("tr"); const TG=G(0,0,0,gate); TG.position.y=2.86; TG.rotation.x=-.3; const AK=M(night?"#cfc8ba":"#fffaf0",{roughness:.55}), YS=SC.accent;
         B(TG,4.7,1.2,.26,AK,0,0,0); B(TG,4.46,.98,.34,YS,0,.11,0,{roughness:.5});
         const cv=document.createElement("canvas"), cx=cv.getContext("2d"); cv.width=1024; cv.height=192; const tx=new T.CanvasTexture(cv); tx.encoding=T.sRGBEncoding; tx.anisotropy=4;
-        const ciz=()=>{ cx.fillStyle=YS; cx.fillRect(0,0,1024,192); cx.fillStyle="#ffffff"; cx.textAlign="center"; cx.textBaseline="middle"; let b=150; do{ b-=2; cx.font=`700 ${b}px Fredoka,system-ui,sans-serif`; } while(b>40&&cx.measureText("TEPSİ KAMPÜSÜ").width>950); cx.fillText("TEPSİ KAMPÜSÜ",512,104); tx.needsUpdate=true; };
-        ciz(); try{ const f=document.fonts; if(f&&f.load&&!f.check("700 20px Fredoka","İÜ")) f.load("700 20px Fredoka","TEPSİ KAMPÜSÜ").then(ciz,()=>{}); }catch(e){}
-        const ym=new T.MeshBasicMaterial({map:tx}); [1,-1].forEach(s=>{ const p=new T.Mesh(new T.PlaneGeometry(4.4,.825),ym); p.position.set(0,.6,s*.176); if(s<0) p.rotation.y=Math.PI; p.userData.keep=true; TG.add(p); });
+        const ciz=()=>{ cx.fillStyle=YS; cx.fillRect(0,0,1024,192); cx.fillStyle="#ffffff"; cx.textAlign="center"; cx.textBaseline="middle"; let b=150; do{ b-=2; cx.font=`700 ${b}px Fredoka,system-ui,sans-serif`; } while(b>40&&cx.measureText(AD).width>950); cx.fillText(AD,512,104); tx.needsUpdate=true; };
+        ciz(); try{ const f=document.fonts; if(f&&f.load&&!f.check("700 20px Fredoka","İÜ")) f.load("700 20px Fredoka","TEPSİ KAMPÜSÜ "+AD).then(ciz,()=>{}); }catch(e){}
+        const ym=new T.MeshBasicMaterial({map:tx}); [1,-1].forEach(s=>{ const p=new T.Mesh(new T.PlaneGeometry(4.4,.825),ym); p.position.set(0,.6,s*.176); if(s<0) p.rotation.y=Math.PI; p.userData.keep=true; if(!opts.readOnly&&!snap.edit){ p.userData.courier=()=>{ const U=window.TEPSI_UI; if(U&&U.tabela) U.tabela(); }; pickable.push(p); } TG.add(p); });
+        if(!opts.readOnly) ISO_STATE.tabelaCiz=ad=>{ if(!alive) return false; AD=ad.toLocaleUpperCase("tr"); ciz(); return true; };
         /* tepedeki diş amblemi */
         const dr=(r,h,m)=>{ const o=Cy(TG,r,h,m,0,0,0); o.position.set(0,1.42,0); o.rotation.x=Math.PI/2; return o; }; dr(.5,.24,AK); dr(.42,.3,M(YS,{roughness:.5}));
         const D=[[-.30,.30],[-.36,.10],[-.30,-.10],[-.22,-.42],[-.10,-.40],[-.05,-.16],[.05,-.16],[.10,-.40],[.22,-.42],[.30,-.10],[.36,.10],[.30,.30],[.16,.38],[0,.31],[-.16,.38]], sh=new T.Shape(); D.forEach((q,i)=>i?sh.lineTo(q[0]*.7,q[1]*.7):sh.moveTo(q[0]*.7,q[1]*.7)); sh.closePath();
@@ -6002,6 +6007,7 @@ function scene3D(T,stage,tools,overlay,opts,snap){
     if(drag){ const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>5){ moved=true; if(follow){ stopFollow(); drag.tx=st.tx; drag.tz=st.tz; drag.x=e.clientX; drag.y=e.clientY; return; } } const k=st.dist*.0021;
       st.tx=drag.tx-(dx*Math.cos(st.yaw)+dy*Math.sin(st.yaw)*1.25)*k; st.tz=drag.tz-(-dx*Math.sin(st.yaw)+dy*Math.cos(st.yaw)*1.25)*k; upd(); } });
   /* görünmez dokunma kutuları çizilmez (ışın yine bulur); kapalı çatıya dokununca o bina seçilir */
+  if(KIYI&&!opts.readOnly&&!snap.edit&&CENV&&CENV.plan&&CENV.plan.gx!=null){ const kp=mk(GEO.box,M("#fff",{transparent:true,opacity:0,depthWrite:false}),3.9,1.6,.8,CENV.plan.gx,3.0,-.32,null,false); kp.userData.keep=true; kp.userData.courier=()=>{ const U=window.TEPSI_UI; if(U&&U.tabela) U.tabela(); }; kp.updateMatrixWorld(true); pickable.push(kp); }   /* Liman'ın adlı kapısı */
   pickable.forEach(m=>{ const q=m.material; if(q&&q.transparent&&q.opacity===0&&!m.userData.courier) m.visible=false; });
   const KUTU=CAMPUS&&!snap.edit? rooms.filter(r=>BLD[r.id]).map(r=>{ const m=mk(GEO.box,M("#fff",{transparent:true,opacity:0}),r.w+.5,3.2,r.d+.5,r.x+r.w/2,1.72,r.y+r.d/2,null,false); m.userData.room=r.id; m.visible=false; m.updateMatrixWorld(true); return m; }) : [];
   const up=e=>{ const tap=!moved&&ptrs.size===1; ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; if(!ptrs.size) drag=null; else if(ptrs.size===1){ const q=[...ptrs.values()][0]; drag={x:q.x,y:q.y,tx:st.tx,tz:st.tz}; moved=true; }
@@ -6637,6 +6643,7 @@ function openCase(cs, after){
 function clinicSnap(){ const sn=clinicSnap0(); try{ const ob=socialOutbox(); if(ob.length) sn.sent=ob; }catch(e){}
   try{ const c=S.clinic, T2=c.theme&&c.theme.cur? THEMES[c.theme.cur] : null; const rc=(c.roomColors||{}).reception;
     sn.fx={th:(c.theme&&c.theme.cur)||"", fs:((c.floorStyle||{}).reception)||"parke", ac: rc || (T2? ({modern:"#5c7c8a",cocuk:"#f28c28",luks:"#8d6e63",doga:"#43a047"})[c.theme.cur] : "#26a69a")}; }catch(e){}
+  { const ad=tabelaTemiz(S.clinic.ad); if(ad) sn.ad=ad; }
   return sn; }
 function clinicSnap0(){ const c=S.clinic, o={}; Object.keys(c.owned||{}).forEach(k=>{ if(c.owned[k]>0) o[k]=c.owned[k]; }); const mt=(typeof idMtAll==="function")?idMtAll().filter(M=>M.tier>0).map(M=>({0:M.sc.iso,1:M.sc.hc,2:M.tier})):[]; /* nesne: Firestore dizi içinde dizi kabul etmez; okuyan yer c[1], c[2] ile aynen okur */ return {land:c.landTier, build:c.buildTier, owned:o, rk:clinicRank().i, rep:clinicRep(), decor:(c.decor||[]).slice(0,80).map(d=>({t:d.t,x:d.x,y:d.y,id:d.id})), colors:c.roomColors||{}, layout:Array.isArray(c.layout)?c.layout:null, cp:campusOn()?1:0, lv:c.lv||{}, rec:Object.keys(c.recUp||{}).filter(k=>c.recUp[k]&&REC_BY[k]), mt, ch:(S.league&&S.league.champ)||0}; }
 function botSnap(b){ const r=rng(b.seed+"snap"), tier=S.league?S.league.tier:0, owned={starter:1};
@@ -6719,7 +6726,7 @@ function visitClinic(name, snap, back, entry){
   const saved=S.clinic, savedSel=ISO_STATE.sel; ISO_STATE.sel=null;
   /* gezilen klinik oyuncunun kendi kaydına yazılmaz: kayıt kilitli, gelen veri kopya, eski düzen çizimden önce kampüse çevrilir */
   snap=JSON.parse(JSON.stringify(snap||{}));
-  S.clinic=Object.assign({}, saved, {landTier:snap.land, buildTier:snap.build, owned:snap.owned||{}, decor:snap.decor||[], roomColors:snap.colors||{}, layout:snap.layout||null, campus:snap.cp?1:0, city:snap.city==="liman"?"liman":"ana", lk:snap.city==="liman"?1:0, floorStyle:snap.fx&&snap.fx.fs?{reception:String(snap.fx.fs)}:{}, theme:{owned:{},cur:(snap.fx&&snap.fx.th)||null}, facPos:{}, ev:null, up:{}, mgr:{}, staff:[], res:{}, _ziyaret:1, lv:snap.lv||{}, recUp:Object.fromEntries((Array.isArray(snap.rec)?snap.rec:[]).filter(k=>REC_BY[k]).map(k=>[k,1])), _visitMt:Array.isArray(snap.mt)?snap.mt:[], _visitCh:Number(snap.ch)||0, lastCollect:Date.now()});
+  S.clinic=Object.assign({}, saved, {ad:tabelaTemiz(snap.ad), landTier:snap.land, buildTier:snap.build, owned:snap.owned||{}, decor:snap.decor||[], roomColors:snap.colors||{}, layout:snap.layout||null, campus:snap.cp?1:0, city:snap.city==="liman"?"liman":"ana", lk:snap.city==="liman"?1:0, floorStyle:snap.fx&&snap.fx.fs?{reception:String(snap.fx.fs)}:{}, theme:{owned:{},cur:(snap.fx&&snap.fx.th)||null}, facPos:{}, ev:null, up:{}, mgr:{}, staff:[], res:{}, _ziyaret:1, lv:snap.lv||{}, recUp:Object.fromEntries((Array.isArray(snap.rec)?snap.rec:[]).filter(k=>REC_BY[k]).map(k=>[k,1])), _visitMt:Array.isArray(snap.mt)?snap.mt:[], _visitCh:Number(snap.ch)||0, lastCollect:Date.now()});
   let el; KAYIT_KILIT++; try{ try{ campusMigrate(); }catch(e){} el=renderClinicIso({readOnly:true, rk:snap.rk, visitName:name, onSelect:()=>{}}); } finally { S.clinic=saved; ISO_STATE.sel=savedSel; KAYIT_KILIT--; }
   const helpBar=h("div",{class:"visit-help"});
   const drawHelp=()=>{
@@ -7834,10 +7841,11 @@ function esitDevir(n){ if(DEMO||!(n>0)) return; DEVIR_XP+=n; try{ const a=JSON.p
 /* bir kopyada oyuncunun yaptığı işlerin kısa özeti. Jeton, saat ve kendiliğinden değişen alanlar girmez: yalnız oyunu açmak "ilerleme" sayılmaz. */
 function isOzeti(s,dus){ const c=(s&&s.clinic)||{}, n=v=>Number(v)||0, top=o=>o&&typeof o==="object"? Object.values(o).reduce((a,b)=>a+n(b),0) : 0;
   const diz=(o,f)=>Object.keys(o||{}).sort().map(k=>{ const v=f(o[k]); return v?k+v+";":""; }).join(""); let iz=0; const m=diz(s&&s.stats,v=>v&&v.a?v.a+"/"+v.c:"")+"#"+diz(s&&s.weak,v=>v||""); for(let i=0;i<m.length;i++) iz=(iz*31+m.charCodeAt(i))|0;   /* konu konu cevaplar ve yanlış listesi */
-  return [iz, n(s&&s.xp)-n(dus), n(s&&s.games), n(s&&s.answered), c.landTier==null?-1:n(c.landTier), n(c.buildTier), n(c.invested), top(c.owned), top(c.lv), Array.isArray(c.decor)?c.decor.length:0].join("|")+subeOzeti(s,c.city||"ana",n,top); }
+  return [iz, n(s&&s.xp)-n(dus), n(s&&s.games), n(s&&s.answered), c.landTier==null?-1:n(c.landTier), n(c.buildTier), n(c.invested), top(c.owned), top(c.lv), Array.isArray(c.decor)?c.decor.length:0].join("|")+adOzeti(c)+subeOzeti(s,c.city||"ana",n,top); }
 /* o an açık olmayan şubelerdeki iş, özetin "~" ile başlayan ikinci bölümüdür. Önceki sürümün yazdığı özette bu bölüm yoktur: o zaman yalnız ilk bölüm karşılaştırılır */
+function adOzeti(c){ const a=tabelaTemiz(c.ad); return a?"@"+a:""; }   /* tabela adı da iştir; ad yoksa özet eskisiyle aynı kalır */
 function subeOzeti(s,acik,n,top){ const st=s&&s.br&&s.br.store; if(!st||typeof st!=="object") return ""; const L=Object.keys(st).filter(id=>id!==acik&&st[id]&&typeof st[id]==="object").sort();
-  return L.length? "~"+L.map(id=>{ const c=st[id]; return [id, c.landTier==null?-1:n(c.landTier), n(c.buildTier), n(c.invested), top(c.owned), top(c.lv), Array.isArray(c.decor)?c.decor.length:0].join(","); }).join(";") : ""; }
+  return L.length? "~"+L.map(id=>{ const c=st[id]; return [id, c.landTier==null?-1:n(c.landTier), n(c.buildTier), n(c.invested), top(c.owned), top(c.lv), Array.isArray(c.decor)?c.decor.length:0].join(",")+adOzeti(c); }).join(";") : ""; }
 function ayniIs(im,s,dus){ const o=isOzeti(s,dus); return o===im || (typeof im==="string" && im.indexOf("~")<0 && o.split("~")[0]===im); }
 /* iki yerde de yeni iş yokken: hediye, sandık, kasa ötekinde toplandıysa onun kopyası daha dolu olur */
 function jetonOrada(c,e){ return ayniIs(e.im,S,e.d) && (Number(c.coins)||0)>(Number(S.coins)||0); }
@@ -10426,7 +10434,7 @@ function prestigeDo(district){
   P2.history=[{at:Date.now(),district:P2.district,invested:old.invested||0,stars:gain,patients:((S.prog||{}).tot||{}).patient||0}].concat(P2.history||[]).slice(0,12);
   P2.stars+=gain; P2.count++; P2.district=district;
   // kalıcı olanlar
-  const keep={kiyi:old.kiyi,res:old.res,rp:old.rp,mini:old.mini,theme:old.theme?{owned:old.theme.owned||{},cur:null}:undefined,decorInv:old.decorInv,ev:undefined};
+  const keep={ad:old.ad,kiyi:old.kiyi,res:old.res,rp:old.rp,mini:old.mini,theme:old.theme?{owned:old.theme.owned||{},cur:null}:undefined,decorInv:old.decorInv,ev:undefined};
   const fresh=freshClinic(); Object.keys(keep).forEach(k=>{ if(keep[k]!==undefined) fresh[k]=keep[k]; });
   S.clinic=fresh;
   const bonus=1500*P2.stars; S.coins+=bonus;
@@ -13164,7 +13172,7 @@ Object.assign(KOPRU_FN,{ clinicMain:[()=>clinicMain,f=>{clinicMain=f;}], renderC
   idPrCelebrate:[()=>idPrCelebrate,f=>{idPrCelebrate=f;}], idPerkBuy:[()=>idPerkBuy,f=>{idPerkBuy=f;}], idLvUp:[()=>idLvUp,f=>{idLvUp=f;}], autoStart:[()=>autoStart,f=>{autoStart=f;}], clinicSig:[()=>clinicSig,f=>{clinicSig=f;}] });
 /* yalnız okunan klinik işlevleri ve sabitleri */
 Object.entries({ clinicRawPerHour:()=>clinicRawPerHour, autoIncomeMult:()=>autoIncomeMult, resIncomeMult:()=>resIncomeMult, idAlbumMult:()=>idAlbumMult, idMtMult:()=>idMtMult, dirtCleanPow:()=>dirtCleanPow, dirtSet:()=>dirtSet, clinicSpend:()=>clinicSpend, clinicActivity:()=>clinicActivity, clinicMarginal:()=>clinicMarginal, clinicUpgradeGain:()=>clinicUpgradeGain, clinicAmbiance:()=>clinicAmbiance, clinicRepMult:()=>clinicRepMult, clinicCleanMult:()=>clinicCleanMult, itemLv:()=>itemLv, checkBadges:()=>checkBadges,
-  use3D:()=>use3D, sahneImzaYenile:()=>sahneImzaYenile, sahneGuncel:()=>sahneGuncel, sahne3D:()=>SAHNE3D, decorTileOk:()=>decorTileOk, decorThumb:()=>decorThumb, buildArea:()=>buildArea, getLayout:()=>getLayout, defaultLayout:()=>defaultLayout, layoutError:()=>layoutError, layoutConnected:()=>layoutConnected, facRectsOf:()=>facRectsOf,
+  use3D:()=>use3D, sahneImzaYenile:()=>sahneImzaYenile, tabelaTemiz:()=>tabelaTemiz, tabelaAdi:()=>tabelaAdi, tabelaIlk:()=>TABELA_ILK, sahneGuncel:()=>sahneGuncel, sahne3D:()=>SAHNE3D, decorTileOk:()=>decorTileOk, decorThumb:()=>decorThumb, buildArea:()=>buildArea, getLayout:()=>getLayout, defaultLayout:()=>defaultLayout, layoutError:()=>layoutError, layoutConnected:()=>layoutConnected, facRectsOf:()=>facRectsOf,
   campusOn:()=>campusOn, campusZoneName:()=>campusZoneName, staffList:()=>staffList, staffOf:()=>staffOf, staffCost:()=>staffCost, staffPayPerHour:()=>staffPayPerHour, staffIncomeBonus:()=>staffIncomeBonus, staffTrainNeed:()=>staffTrainNeed, staffTrainMod:()=>staffTrainMod, roomUnlockedId:()=>roomUnlockedId,
   dirtLabel:()=>dirtLabel, dirtNet:()=>dirtNet, dirtRepPen:()=>dirtRepPen, mgrCost:()=>mgrCost, hasMgr:()=>hasMgr, upLv:()=>upLv, upCost:()=>upCost, openRooms:()=>openRooms, roomOpen:()=>roomOpen, autoShare:()=>autoShare, resRP:()=>resRP, resLv:()=>resLv, resNext:()=>resNext, resEffects:()=>resEffects,
   themeState:()=>themeState, avatarLook:()=>avatarLook, evState:()=>evState, evCur:()=>evCur, evEnd:()=>evEnd, facState:()=>facState, facLv:()=>facLv, facS:()=>facS, facStatusText:()=>facStatusText, facNeedRk:()=>facNeedRk, facProdAmount:()=>facProdAmount, facCityInfo:()=>facCityInfo, facMaintOk:()=>facMaintOk, facIncomeBonus:()=>facIncomeBonus,
