@@ -815,7 +815,7 @@ function home(){
   ));
 }
 
-const BUILD_ID="sürüm 30.12-K56e";
+const BUILD_ID="sürüm 31.12-K56f";
 /* ---------- kuşbakışı izometrik klinik ---------- */
 const ISO = {TW:56, TH:28, ZH:24, BX:3, BY:3, PW:27, PD:19};
 const ISO_STATE = {zoom:1, px:0, py:0, sel:null, raf:0};
@@ -4264,10 +4264,18 @@ function scene3D(T,stage,tools,overlay,opts,snap){
       else fence(-.3,-.3,W+.3,-.3); fence(-.3,-.3,-.3,D+.3); fence(W+.3,-.3,W+.3,D+.3); [[-.3,gx0],[gx1,W+.3]].forEach(([a,b])=>{ let s=a; (TRF?TRF.acikliklar:[]).slice().sort((p,q)=>p-q).forEach(q=>{ if(q<=s||q>=b) return; fence(s,D+.3,q-.58,D+.3); s=q+.58; }); fence(s,D+.3,b,D+.3); });   /* otopark ağızlarında çit yok */
       // taş kemerli kampüs kapısı
       const gate=G(ent.x+.5,D+.3,0); const STN=M(night?"#9e958a":SC.stone,{roughness:.9}), STN2=M(night?"#8a8277":shade(SC.stone,-.12),{roughness:.9});
-      [-1.75,1.75].forEach(dx=>{ B(gate,.75,.35,.75,STN2,dx,0,0); B(gate,.6,2.3,.6,STN,dx,.35,0); B(gate,.78,.2,.78,STN2,dx,2.65,0); const lt=Sp(gate,.16,night?GLOW("#ffe08a",2):M("#fff3c4",{roughness:.4}),dx,2.95,0); });
-      const ar=new T.Mesh(GK("Tor|arch",()=>new T.TorusGeometry(1.75,.28,8,20,Math.PI)),STN); ar.position.set(0,2.65,0); ar.castShadow=true; gate.add(ar);
-      B(gate,3.2,.36,.5,SC.accent,0,3.05,0,{roughness:.5});
-      const sg=label("🦷 TEPSİ KAMPÜSÜ",SC.accent); sg.position.set(ent.x+.5,4.05,D+.3); scene.add(sg);
+      [-1.75,1.75].forEach(dx=>{ B(gate,.75,.35,.75,STN2,dx,0,0); B(gate,.6,2.3,.6,STN,dx,.35,0); B(gate,.78,.2,.78,STN2,dx,2.65,0); const lt=Sp(gate,.16,night?GLOW("#ffe08a",2):M("#fff3c4",{roughness:.4}),dx,2.2,.42); });
+      /* 🪧 giriş tabelası: iki direğin üstünde, yazısı yüzeyde duran levha (önü ve arkası). Yukarıdan bakan kameraya doğru hafif yatıktır */
+      { const TG=G(0,0,0,gate); TG.position.y=2.86; TG.rotation.x=-.3; const AK=M(night?"#cfc8ba":"#fffaf0",{roughness:.55}), YS=SC.accent;
+        B(TG,4.7,1.2,.26,AK,0,0,0); B(TG,4.46,.98,.34,YS,0,.11,0,{roughness:.5});
+        const cv=document.createElement("canvas"), cx=cv.getContext("2d"); cv.width=1024; cv.height=192; const tx=new T.CanvasTexture(cv); tx.encoding=T.sRGBEncoding; tx.anisotropy=4;
+        const ciz=()=>{ cx.fillStyle=YS; cx.fillRect(0,0,1024,192); cx.fillStyle="#ffffff"; cx.textAlign="center"; cx.textBaseline="middle"; let b=150; do{ b-=2; cx.font=`700 ${b}px Fredoka,system-ui,sans-serif`; } while(b>40&&cx.measureText("TEPSİ KAMPÜSÜ").width>950); cx.fillText("TEPSİ KAMPÜSÜ",512,104); tx.needsUpdate=true; };
+        ciz(); try{ const f=document.fonts; if(f&&f.load&&!f.check("700 20px Fredoka","İÜ")) f.load("700 20px Fredoka","TEPSİ KAMPÜSÜ").then(ciz,()=>{}); }catch(e){}
+        const ym=new T.MeshBasicMaterial({map:tx}); [1,-1].forEach(s=>{ const p=new T.Mesh(new T.PlaneGeometry(4.4,.825),ym); p.position.set(0,.6,s*.176); if(s<0) p.rotation.y=Math.PI; p.userData.keep=true; TG.add(p); });
+        /* tepedeki diş amblemi */
+        const dr=(r,h,m)=>{ const o=Cy(TG,r,h,m,0,0,0); o.position.set(0,1.42,0); o.rotation.x=Math.PI/2; return o; }; dr(.5,.24,AK); dr(.42,.3,M(YS,{roughness:.5}));
+        const D=[[-.30,.30],[-.36,.10],[-.30,-.10],[-.22,-.42],[-.10,-.40],[-.05,-.16],[.05,-.16],[.10,-.40],[.22,-.42],[.30,-.10],[.36,.10],[.30,.30],[.16,.38],[0,.31],[-.16,.38]], sh=new T.Shape(); D.forEach((q,i)=>i?sh.lineTo(q[0]*.7,q[1]*.7):sh.moveTo(q[0]*.7,q[1]*.7)); sh.closePath();
+        const dg=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.38,bevelEnabled:false}),M("#ffffff",{roughness:.4})); dg.position.set(0,1.43,-.19); TG.add(dg); }
       // çiçeklik kasalar kapı önünde
       [-2.9,2.9].forEach(dx=>{ const pl=G(ent.x+.5+dx,D+.9,0); B(pl,1,.35,.5,WD,0,0,0); for(let k=0;k<4;k++) Sp(pl,.13,M(["#ff7aa2","#ffd166","#f25c54","#ffffff"][k],{roughness:.6}),-.36+k*.24,.42,0); });
       // low-poly çam ve meşe korusu (arka ve yanlar)
